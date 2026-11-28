@@ -745,3 +745,62 @@ def me_body():
 
 def build_me():
     return page('me', '', 'pt.me', 'c-ID', 'c-ID', 'c-ID', 'c-ID: one sign-in for the whole Clive orbit, through Telegram. Your galaxy ID card with your number, picture and progress.', me_body(), ME_CSS, ['assets/js/me.js','assets/js/cid.js'])
+
+# ================================================================== install
+INSTALL_CSS = '''
+.apps3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.apps3{grid-template-columns:1fr}}
+.app{display:flex;flex-direction:column;gap:14px}
+.app .top{display:flex;align-items:center;gap:14px}
+.app .top img{width:64px;height:64px;border-radius:18px;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--c) 70%,transparent)}
+.app .top small{display:block;color:var(--sub);font-weight:600}
+.app ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;flex:1}
+.app li{display:flex;gap:10px;align-items:flex-start;color:var(--sub)}
+.app li svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--c)}
+.app .btn{align-self:flex-start}
+.app.big{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.how3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.how3{grid-template-columns:1fr}}
+.how3 ol{margin:10px 0 0;padding-left:20px;color:var(--sub);display:grid;gap:6px}
+:root[data-standalone] .app .btn[data-install=site]{display:none}
+'''
+def install_body():
+    tick = ic('check')
+    def app(cls, c, img, name, tag, pts, btn, extra=''):
+        li = ''.join(f'<li>{tick}{p}</li>' for p in pts)
+        return f'<article class="card app {cls}" style="--c:var({c})" data-reveal><div class="top"><img src="{img}" alt="" width="64" height="64"><div><h3>{name}</h3><small>{tag}</small></div></div><ul>{li}</ul>{btn}{extra}</article>'
+    clive = app('big', '--blue', 'assets/img/icon-192.png', 'Clive', T('in.c.t','Everything in one app','Hammasi bitta ilovada','Всё в одном приложении'),
+        [T('in.c.1','Every page, your c-ID and all the products','Barcha sahifalar, c-ID va barcha mahsulotlar','Все страницы, ваш c-ID и все продукты'),
+         T('in.c.2','Reja and Vaqt open inside it','Reja va Vaqt uning ichida ochiladi','Reja и Vaqt открываются внутри'),
+         T('in.c.3','Pages you’ve opened still work offline','Ochgan sahifalaringiz internetsiz ham ishlaydi','Открытые страницы работают без интернета')],
+        f'<button class="btn primary" type="button" data-install="site" data-app="Clive">{ic("download")}{T("in.c.b","Install Clive","Clive’ni o‘rnatish","Установить Clive")}</button>')
+    reja = app('', '--violet', 'reja/icon-192.png', 'Reja', T('in.r.t','Study and life planner','O‘qish va hayot rejalashtirgichi','Планировщик учёбы и жизни'),
+        [T('in.r.1','Opens straight to today’s classes','To‘g‘ridan-to‘g‘ri bugungi darslarga ochiladi','Сразу открывает сегодняшние пары'),
+         T('in.r.2','Works fully offline','To‘liq internetsiz ishlaydi','Полностью работает без интернета'),
+         T('in.r.3','Its own icon, separate from Clive','Clive’dan alohida o‘z belgisi bilan','Своя иконка, отдельно от Clive')],
+        f'<button class="btn primary" type="button" data-install="reja" style="--c:var(--violet)">{ic("download")}{T("in.r.b","Install Reja","Reja’ni o‘rnatish","Установить Reja")}</button>')
+    vaqt = app('', '--green', 'vaqt/icon-192.png', 'Vaqt', T('in.v.t','Focus garden','Fokus bog‘i','Сад фокуса'),
+        [T('in.v.1','Opens straight to the timer','To‘g‘ridan-to‘g‘ri taymerga ochiladi','Сразу открывает таймер'),
+         T('in.v.2','Works fully offline','To‘liq internetsiz ishlaydi','Полностью работает без интернета'),
+         T('in.v.3','Your garden follows your c-ID','Bog‘ingiz c-ID bilan birga yuradi','Ваш сад привязан к c-ID')],
+        f'<button class="btn primary" type="button" data-install="vaqt" style="--c:var(--green);--ci:#03170d">{ic("download")}{T("in.v.b","Install Vaqt","Vaqt’ni o‘rnatish","Установить Vaqt")}</button>')
+    return f'''<section class="phero"><div class="wrap">
+{crumbs('nav.inst','Get the apps','Ilovalar','Приложения')}
+{T('in.h','Take Clive with you','Clive’ni o‘zingiz bilan olib yuring','Возьмите Clive с собой','h1')}
+{T('in.p','Install the whole site as one app, or just the part you use every day. No app store, nothing to pay, and it updates itself.','Butun saytni bitta ilova qilib o‘rnating yoki faqat har kuni ishlatadigan qismini. Ilovalar do‘koni ham, to‘lov ham kerak emas, o‘zi yangilanadi.','Установите весь сайт как одно приложение или только то, чем пользуетесь каждый день. Без магазина приложений и оплаты, обновляется само.','p','lead mt2')}
+<p class="small faint mt2" data-inst-state></p>
+</div></section>
+<section class="band tight" style="padding-top:0"><div class="wrap">
+<div class="grid apps3">{clive}{reja}{vaqt}</div>
+<p class="small faint mt2">{T('in.all','You can install all three. Each one gets its own icon on your home screen.','Uchalasini ham o‘rnatishingiz mumkin. Har biri bosh ekranda o‘z belgisiga ega bo‘ladi.','Можно установить все три. У каждого будет своя иконка на главном экране.')}</p>
+</div></section>
+<section class="band"><div class="wrap">
+{sh('in.how.l','Step by step','Qadamma-qadam','Пошагово','in.how.h','If the button shows steps instead','Agar tugma o‘rniga qadamlar chiqsa','Если вместо кнопки появились шаги')}
+<div class="grid how3">
+<div class="card" data-reveal><h3>{T('in.d.ios','iPhone and iPad','iPhone va iPad','iPhone и iPad')}</h3><ol><li>{T('in.ios.1','Open this page in Safari.','Bu sahifani Safari’da oching.','Откройте эту страницу в Safari.')}</li><li>{T('in.ios.2','Tap the Share button: the square with an arrow pointing up.','Ulashish tugmasini bosing: yuqoriga strelkali kvadrat.','Нажмите «Поделиться»: квадрат со стрелкой вверх.')}</li><li>{T('in.ios.3','Choose “Add to Home Screen”, then tap “Add”.','“Ekranga qo‘shish”ni tanlang, so‘ng “Qo‘shish”ni bosing.','Выберите «На экран “Домой”», затем «Добавить».')}</li></ol></div>
+<div class="card" data-reveal="60"><h3>{T('in.d.and','Android','Android','Android')}</h3><ol><li>{T('in.and.1','Open this page in Chrome or Samsung Internet.','Bu sahifani Chrome yoki Samsung Internet’da oching.','Откройте страницу в Chrome или Samsung Internet.')}</li><li>{T('in.oth.1','Open your browser’s menu (⋮ or ⋯).','Brauzer menyusini oching (⋮ yoki ⋯).','Откройте меню браузера (⋮ или ⋯).')}</li><li>{T('in.oth.2','Choose “Install app” or “Add to Home screen”.','“Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.','Выберите «Установить приложение» или «Добавить на главный экран».')}</li></ol></div>
+<div class="card" data-reveal="120"><h3>{T('in.d.pc','Computer','Kompyuter','Компьютер')}</h3><ol><li>{T('in.pc.1','In Chrome or Edge, click the install icon at the right end of the address bar.','Chrome yoki Edge’da manzil satrining o‘ng chetidagi o‘rnatish belgisini bosing.','В Chrome или Edge нажмите значок установки справа в адресной строке.')}</li><li>{T('in.mac.1','In the menu bar choose File, then “Add to Dock”.','Menyu satrida “Fayl”, so‘ng “Dock’ga qo‘shish”ni tanlang.','В строке меню выберите «Файл», затем «Добавить в Dock».')} (Safari, Mac)</li></ol></div>
+</div></div></section>'''
+
+def build_install():
+    return page('install', '', 'pt.inst', 'Get the apps', 'Ilovalarni o‘rnatish', 'Установить приложения', 'Install Clive as one app, or just Reja or Vaqt, on your phone or computer.', install_body(), INSTALL_CSS)

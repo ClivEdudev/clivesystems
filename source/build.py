@@ -25,6 +25,7 @@ pages = {
   'links.html': p_more.build_links(),
   'me.html': p_more.build_me(),
   '404.html': p_more.build_404(),
+  'install.html': p_more.build_install(),
 }
 pages.update(p_products.build())
 for k, v in pages.items():
@@ -43,9 +44,11 @@ w('assets/brand/clive-wordmark.svg', '<svg xmlns="http://www.w3.org/2000/svg" vi
 w('assets/brand/vaqt-icon.svg', p_more.vaqt_icon('vx', 256).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
 
 w('site.webmanifest', json.dumps({
-  'name': 'Clive', 'short_name': 'Clive', 'start_url': './index.html', 'display': 'standalone',
+  'id': 'index.html', 'name': 'Clive', 'short_name': 'Clive', 'start_url': './index.html', 'scope': './', 'display': 'standalone',
+  'description': 'Everything Clive in one app: classes, ClivEdu, Sprachwerk, Vaqt, Reja and your c-ID.',
   'background_color': '#070A18', 'theme_color': '#070A18',
-  'icons': [{'src': 'assets/img/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'assets/img/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]
+  'icons': [{'src': 'assets/img/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'assets/img/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}],
+  'shortcuts': [{'name': 'Vaqt focus', 'url': './vaqt/index.html#focus'}, {'name': 'Reja planner', 'url': './reja/'}, {'name': 'My c-ID', 'url': './me.html'}]
 }, indent=2))
 
 urls = [k for k in pages if k not in ('404.html',)] + ['vaqt/', 'reja/']
@@ -73,7 +76,7 @@ CSP = ("default-src 'self'; script-src 'self' " + ' '.join(sorted(_hashes)) + ";
        "img-src 'self' data: blob:; media-src 'self' blob: data:; "
        "connect-src 'self' https://clivedu.me https://*.netlify.app https://fonts.googleapis.com https://fonts.gstatic.com; "
        "worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests")
-w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n")
+w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n/sw.js\n  Cache-Control: no-cache\n/reja/sw.js\n  Cache-Control: no-cache\n/vaqt/sw.js\n  Cache-Control: no-cache\n")
 print('headers ok,', len(_hashes), 'inline script hash(es)')
 
 # pages point at i18n.js by its content hash; it is written last, so build once more if it changed
