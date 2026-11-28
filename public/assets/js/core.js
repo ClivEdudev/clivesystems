@@ -351,8 +351,70 @@
     toast('★ Clive');
   }
 
+
+  /* ---------- install: the whole site as one app, or Reja and Vaqt on their own ---------- */
+  var instEvt = null;
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEvt = e; root.setAttribute('data-installable', ''); document.dispatchEvent(new CustomEvent('clive:installable')); });
+  window.addEventListener('appinstalled', function () { instEvt = null; root.removeAttribute('data-installable'); toast(t('in.done')); });
+  function platform() {
+    var ua = navigator.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return 'ios';
+    if (/Firefox\//.test(ua)) return 'firefox';
+    if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) return 'mac';
+    return 'other';
+  }
+  function installHelp(name) {
+    var pf = platform(), steps;
+    if (pf === 'ios') steps = [t('in.ios.1'), t('in.ios.2'), t('in.ios.3')];
+    else if (pf === 'mac') steps = [t('in.mac.1')];
+    else if (pf === 'firefox') steps = [t('in.ff')];
+    else steps = [t('in.oth.1'), t('in.oth.2')];
+    var old = document.getElementById('insthelp'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'insthelp'; d.className = 'insthelp'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="box"><h3>' + esc(fmt(t('in.how'), { app: name })) + '</h3><ol>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button class="btn primary" type="button">' + esc(t('in.ok')) + '</button></div>';
+    document.body.appendChild(d);
+    function close() { d.remove(); }
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) close(); });
+    d.querySelector('button').focus();
+  }
+  function installHere(name) {
+    if (standalone) { toast(t('in.already')); return; }
+    if (instEvt) {
+      var ev = instEvt; instEvt = null; root.removeAttribute('data-installable');
+      ev.prompt(); if (ev.userChoice) ev.userChoice.then(function (c) { if (c && c.outcome !== 'accepted') { instEvt = ev; } }).catch(function () {});
+      return;
+    }
+    installHelp(name);
+  }
+  function installInit() {
+    var rt = root.getAttribute('data-root') || '';
+    var inVaqt = /\/vaqt\//.test(location.pathname);
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !inVaqt) { try { navigator.serviceWorker.register(rt + 'sw.js').catch(function () {}); } catch (e) {} }
+    if (standalone) root.setAttribute('data-standalone', '');
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-install]'); if (!b) return;
+      e.preventDefault();
+      var w = b.getAttribute('data-install');
+      if (w === 'site' || w === 'here') installHere(b.getAttribute('data-app') || 'Clive');
+      else if (w === 'reja') location.href = rt + 'reja/?install=1';
+      else if (w === 'vaqt') location.href = rt + 'vaqt/index.html?install=1';
+    });
+    /* arriving at Vaqt from the install page: offer it right here */
+    if (inVaqt && /[?&]install\b/.test(location.search) && !standalone) {
+      var bn = document.createElement('div'); bn.className = 'instbar';
+      bn.innerHTML = '<img src="icon-192.png" alt="" width="44" height="44"><div><b>' + esc(fmt(t('in.bar.h'), { app: 'Vaqt' })) + '</b><small>' + esc(t('in.bar.p')) + '</small></div><button class="btn primary sm" type="button" data-install="here" data-app="Vaqt">' + esc(t('in.btn')) + '</button><button class="iconbtn" type="button" aria-label="Close">×</button>';
+      document.body.appendChild(bn);
+      bn.querySelector('.iconbtn').addEventListener('click', function () { bn.remove(); });
+      document.addEventListener('appinstalled', function () { bn.remove(); });
+    }
+    function state() { $$('[data-inst-state]').forEach(function (el) { el.textContent = standalone ? t('in.st.app') : (instEvt ? t('in.st.ready') : t('in.st.steps')); }); }
+    state(); document.addEventListener('clive:installable', state);
+  }
+
   /* ---------- boot ---------- */
   window.Clive = { t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

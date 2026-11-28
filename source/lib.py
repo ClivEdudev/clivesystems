@@ -259,6 +259,7 @@ def drawer(root):
 <div class="field"><span>{T('dr.motion','Motion','Harakat','Анимация')}</span><div class="seg"><button data-set="motion=full">{T('dr.full','Full','To‘liq','Полная')}</button><button data-set="motion=reduced">{T('dr.calm','Calm','Sokin','Спокойная')}</button></div></div>
 <div class="field"><span>{T('dr.size','Text size','Matn o‘lchami','Размер текста')}</span><div class="seg"><button data-set="fs=0.92" aria-label="smaller">A−</button><button data-set="fs=1">A</button><button data-set="fs=1.1" aria-label="larger">A+</button></div></div>
 <a class="card glow" href="{root}me.html" style="--c:var(--acc)"><div class="row" style="flex-wrap:nowrap"><span class="ico" style="margin:0">{ic('id')}</span><div><b>c-ID</b><p class="small" style="margin:0">{T('dr.id','Your galaxy ID card: one sign-in for everything Clive','Galaktik ID kartangiz: Clive’ning hammasi uchun bitta kirish','Ваша галактическая ID-карта: один вход для всего Clive')}</p></div></div></a>
+<a class="card glow" href="{root}install.html" style="--c:var(--green)"><div class="row" style="flex-wrap:nowrap"><span class="ico" style="margin:0">{ic('download')}</span><div><b>{T('dr.inst','Get the apps','Ilovalarni o‘rnatish','Установить приложения')}</b><p class="small" style="margin:0">{T('dr.inst.p','Install the whole site, or just Reja or Vaqt','Butun saytni yoki faqat Reja yoki Vaqt’ni o‘rnating','Весь сайт или только Reja или Vaqt')}</p></div></div></a>
 <p class="small faint">{T('dr.keys','Press <span class="kbd">/</span> or <span class="kbd">Ctrl K</span> to search. Type “clive” anywhere for a surprise.','Qidirish uchun <span class="kbd">/</span> yoki <span class="kbd">Ctrl K</span> ni bosing. Istalgan joyda “clive” deb yozing — kutilmagan sovg‘a bor.','Нажмите <span class="kbd">/</span> или <span class="kbd">Ctrl K</span> для поиска. Наберите «clive» где угодно — будет сюрприз.')}</p>
 </div></aside>'''
 
@@ -271,6 +272,24 @@ for k in [('a.top','Back to top','Yuqoriga','Наверх'),('cmd.g.pages','Page
           ('cmd.focus25','Start a 25-minute focus','25 daqiqalik fokusni boshlash','Начать фокус на 25 минут'),('cmd.theme','Switch day / night','Kun / tunni almashtirish','Переключить день / ночь'),
           ('cmd.email','Copy email address','Email manzilini nusxalash','Скопировать email'),('cmd.none','Nothing found','Hech narsa topilmadi','Ничего не найдено'),('ui.copied','Copied','Nusxalandi','Скопировано')]:
     _reg(*k); JS_KEYS.add(k[0])
+for k in [('in.done','Installed. You’ll find it with your other apps.','O‘rnatildi. Uni boshqa ilovalaringiz orasida topasiz.','Установлено. Найдёте его среди других приложений.'),
+ ('in.ios.1','Open this page in Safari.','Bu sahifani Safari’da oching.','Откройте эту страницу в Safari.'),
+ ('in.ios.2','Tap the Share button: the square with an arrow pointing up.','Ulashish tugmasini bosing: yuqoriga strelkali kvadrat.','Нажмите «Поделиться»: квадрат со стрелкой вверх.'),
+ ('in.ios.3','Choose “Add to Home Screen”, then tap “Add”.','“Ekranga qo‘shish”ni tanlang, so‘ng “Qo‘shish”ni bosing.','Выберите «На экран “Домой”», затем «Добавить».'),
+ ('in.mac.1','In the menu bar choose File, then “Add to Dock”.','Menyu satrida “Fayl”, so‘ng “Dock’ga qo‘shish”ni tanlang.','В строке меню выберите «Файл», затем «Добавить в Dock».'),
+ ('in.ff','Firefox can’t install websites as apps. Open this page in Chrome, Edge or Safari to install it.','Firefox saytlarni ilova sifatida o‘rnata olmaydi. O‘rnatish uchun sahifani Chrome, Edge yoki Safari’da oching.','Firefox не умеет устанавливать сайты как приложения. Откройте страницу в Chrome, Edge или Safari.'),
+ ('in.oth.1','Open your browser’s menu (⋮ or ⋯).','Brauzer menyusini oching (⋮ yoki ⋯).','Откройте меню браузера (⋮ или ⋯).'),
+ ('in.oth.2','Choose “Install app” or “Add to Home screen”.','“Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang.','Выберите «Установить приложение» или «Добавить на главный экран».'),
+ ('in.how','How to install {app}','{app}ni qanday o‘rnatish mumkin','Как установить {app}'),
+ ('in.ok','Got it','Tushunarli','Понятно'),
+ ('in.already','You’re already using it as an app.','Siz uni allaqachon ilova sifatida ishlatyapsiz.','Вы уже пользуетесь им как приложением.'),
+ ('in.bar.h','Install {app} on this device','{app}ni shu qurilmaga o‘rnating','Установите {app} на это устройство'),
+ ('in.bar.p','It opens like an app and works offline.','U ilova kabi ochiladi va internetsiz ishlaydi.','Открывается как приложение и работает без интернета.'),
+ ('in.btn','Install','O‘rnatish','Установить'),
+ ('in.st.app','You’re in the app right now.','Hozir ilovadasiz.','Вы сейчас в приложении.'),
+ ('in.st.ready','Your browser can install these in one tap.','Brauzeringiz ularni bir bosishda o‘rnata oladi.','Браузер установит их в одно касание.'),
+ ('in.st.steps','Tap Install and you’ll see the two or three steps for your device.','“O‘rnatish”ni bosing va qurilmangiz uchun 2–3 qadamni ko‘rasiz.','Нажмите «Установить», и увидите 2–3 шага для вашего устройства.')]:
+    _reg(*k); JS_KEYS.add(k[0])
 
 def footer(root):
     P = lambda key,en,uz,ru,h: f'<li><a href="{root}{h}">{T(key,en,uz,ru)}</a></li>'
@@ -282,7 +301,7 @@ def footer(root):
 <p class="small faint mt1">{T('ft.time','Tashkent time','Toshkent vaqti','Время в Ташкенте')} · <span class="num" data-tash-clock>--:--</span></p></div>
 <div><h4>{T('ft.products','Products','Mahsulotlar','Продукты')}</h4><ul>{prods}</ul></div>
 <div><h4>{T('ft.explore','Explore','Ko‘rish','Обзор')}</h4><ul>{P('nav.orbit','Orbit','Orbita','Орбита','ecosystem.html')}{P('nav.work','Work','Ishlar','Работы','work.html')}{P('nav.learn','Learn','O‘rganish','Учёба','learn.html')}{P('nav.journal','Journal','Kundalik','Дневник','journal.html')}{P('nav.shop','Shop','Do‘kon','Магазин','shop.html')}{P('nav.brand','Brand kit','Brend to‘plami','Бренд-кит','brand.html')}</ul></div>
-<div><h4>{T('ft.me','Me','Men','Я')}</h4><ul>{P('nav.about','About','Men haqimda','Обо мне','about.html')}{P('nav.contact','Contact','Aloqa','Контакты','contact.html')}{P('nav.me','c-ID','c-ID','c-ID','me.html')}{P('nav.links','Links','Havolalar','Ссылки','links.html')}
+<div><h4>{T('ft.me','Me','Men','Я')}</h4><ul>{P('nav.about','About','Men haqimda','Обо мне','about.html')}{P('nav.contact','Contact','Aloqa','Контакты','contact.html')}{P('nav.me','c-ID','c-ID','c-ID','me.html')}{P('nav.inst','Get the apps','Ilovalar','Приложения','install.html')}{P('nav.links','Links','Havolalar','Ссылки','links.html')}
 <li><a href="{TG}" target="_blank" rel="noopener">Telegram</a></li><li><a href="{GH}" target="_blank" rel="noopener">GitHub</a></li></ul></div>
 </div>
 <div class="big" aria-hidden="true">Clive.</div>

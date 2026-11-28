@@ -950,6 +950,20 @@
   setInterval(function () { checkReminders(); if ($('#sheet').hidden && !document.hidden && (view === 'today' || view === 'calendar') && !(document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) quietRender(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkReminders(); if ($('#sheet').hidden && !(document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) quietRender(); } });
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').then(function (r) { reg = r; return navigator.serviceWorker.ready; }).then(function (r) { reg = r; }).catch(function () {});
+  /* install: arriving from clivesystems' "Get the apps" page offers Reja as its own app */
+  var instEvt = null, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEvt = e; var b = document.getElementById('rj-inst'); if (b) { b.hidden = false; var st = document.getElementById('rj-steps'); if (st) st.hidden = true; } });
+  window.addEventListener('appinstalled', function () { instEvt = null; toast('Reja is installed. You’ll find it with your other apps.'); });
+  function installSheet() {
+    var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var steps = ios ? ['Open this page in Safari.', 'Tap the Share button: the square with an arrow pointing up.', 'Choose “Add to Home Screen”, then tap “Add”.']
+      : /Firefox\//.test(ua) ? ['Firefox can’t install websites as apps. Open this page in Chrome, Edge or Safari to install it.']
+      : ['Open your browser’s menu (⋮ or ⋯).', 'Choose “Install app” or “Add to Home screen”.'];
+    sheet('Install Reja', '<p>Reja opens like an app, straight to today’s classes, and works offline. It gets its own icon, separate from Clive.</p><ol class="inststeps" id="rj-steps"' + (instEvt ? ' hidden' : '') + '>' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>',
+      '<button class="btn pri" id="rj-inst" type="button"' + (instEvt ? '' : ' hidden') + '>' + ic('check') + 'Install Reja</button>',
+      function () { var b = document.getElementById('rj-inst'); if (b) b.onclick = function () { if (instEvt) { var ev = instEvt; instEvt = null; ev.prompt(); } }; });
+  }
+  if (/[?&]install\b/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} if (!standalone) setTimeout(installSheet, 500); }
   applyTheme(); route(); checkReminders();
   if (!localStorage.getItem(KEY)) { save(); setTimeout(function () { toast('Your timetable is loaded. Check the class times in Settings.', 'spark', null, function () { go('settings'); }, 'Open'); }, 900); }
 })();

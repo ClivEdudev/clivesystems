@@ -1,6 +1,6 @@
 /* Reja service worker: works offline and shows reminders as system notifications */
-var CACHE = 'reja-2026-11-28-v7';
-var SHELL = ['./', 'index.html', 'reja.css?v=7', 'reja.js?v=7', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
+var CACHE = 'reja-2026-11-28-v8';
+var SHELL = ['./', 'index.html', 'reja.css?v=8', 'reja.js?v=8', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('reja-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

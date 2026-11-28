@@ -1,8 +1,11 @@
 {
+  "id": "index.html",
   "name": "Clive",
   "short_name": "Clive",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "description": "Everything Clive in one app: classes, ClivEdu, Sprachwerk, Vaqt, Reja and your c-ID.",
   "background_color": "#070A18",
   "theme_color": "#070A18",
   "icons": [
@@ -15,6 +18,20 @@
       "src": "assets/img/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Vaqt focus",
+      "url": "./vaqt/index.html#focus"
+    },
+    {
+      "name": "Reja planner",
+      "url": "./reja/"
+    },
+    {
+      "name": "My c-ID",
+      "url": "./me.html"
     }
   ]
 }
