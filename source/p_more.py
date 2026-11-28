@@ -350,7 +350,7 @@ def about_body():
 <div>{crumbs('nav.about','About','Men haqimda','Обо мне')}
 {T('a.h','Hi, I’m Clive.','Salom, men Clive.','Привет, я Clive.','h1')}
 <div class="story mt2">
-{T('a.s1','My name is <b>Baxriddin Imonqulov</b>. Online I go by Clive, just Clive. I teach English to Uzbek students, and I build the websites and apps that my students, my clients and I actually use.','Mening ismim <b>Baxriddin Imonqulov</b>. Internetda men Clive, shunchaki Clive. O‘zbek o‘quvchilariga ingliz tilini o‘rgataman va o‘quvchilarim, mijozlarim va o‘zim haqiqatan foydalanadigan sayt va ilovalarni quraman.','Меня зовут <b>Бахриддин Имонкулов</b>. В сети я Clive, просто Clive. Я преподаю английский узбекским ученикам и делаю сайты и приложения, которыми действительно пользуются мои ученики, клиенты и я сам.','p')}
+{T('a.s1','My name is <b>Baxriddin Imonqulov</b>. Online I go by Clive. I teach English to Uzbek students, and I build the websites and apps that my students, my clients and I actually use.','Mening ismim <b>Baxriddin Imonqulov</b>. Internetda meni Clive deb bilishadi. O‘zbek o‘quvchilariga ingliz tilini o‘rgataman va o‘quvchilarim, mijozlarim va o‘zim haqiqatan foydalanadigan sayt va ilovalarni quraman.','Меня зовут <b>Бахриддин Имонкулов</b>. В сети я Clive. Я преподаю английский узбекским ученикам и делаю сайты и приложения, которыми действительно пользуются мои ученики, клиенты и я сам.','p')}
 {T('a.s2','My classroom runs on a site I wrote. When a lesson starts, it opens on every student’s phone and on the smart board. When I decided to learn German, I didn’t look for a course. I built Sprachwerk and started from the first sound.','Sinfxonam o‘zim yozgan saytda ishlaydi. Dars boshlanganda u har bir o‘quvchining telefonida va aqlli doskada ochiladi. Nemis tilini o‘rganishga qaror qilganimda kurs qidirmadim. Sprachwerk’ni qurdim va birinchi tovushdan boshladim.','Мой класс работает на сайте, который я написал. Когда начинается урок, он открывается на телефоне каждого ученика и на доске. Решив учить немецкий, я не стал искать курс: я сделал Sprachwerk и начал с первого звука.','p')}
 {T('a.s3','For hotels, shops and cafés in Andijan I make sites that work on cheap phones and speak three languages. And when I need to focus, I grow a garden. That’s Vaqt, the newest planet here.','Andijondagi mehmonxonalar, do‘konlar va kafelar uchun arzon telefonlarda ishlaydigan va uch tilda gapiradigan saytlar yarataman. Diqqatimni jamlashim kerak bo‘lganda esa bog‘ o‘stiraman. Bu Vaqt — bu yerdagi eng yangi sayyora.','Для отелей, магазинов и кафе Андижана я делаю сайты, которые работают на дешёвых телефонах и говорят на трёх языках. А когда мне нужно сосредоточиться, я выращиваю сад. Это Vaqt — самая новая планета здесь.','p')}
 </div><div class="row mt2"><a class="btn primary" href="contact.html">{T('a.cta','Say hi','Salom deng','Напишите мне')}{ic('arrow')}</a><a class="btn ghost" href="journal.html">{T('h.hat4.a','Read the journal','Kundalikni o‘qish','Читать дневник')}</a></div></div>
@@ -605,29 +605,29 @@ ME_CSS = '''
 .cidwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
 @media(max-width:980px){.cidwrap{grid-template-columns:1fr}}
 .cidstage{perspective:1600px;padding:clamp(6px,2vw,24px) 0;position:relative}
-.cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--violet) 45%,transparent),transparent);filter:blur(40px);opacity:.7;z-index:-1}
+.cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.12),transparent);filter:blur(40px);opacity:.7;z-index:-1}
 .cidcard{--rx:0deg;--ry:0deg;--hx:50%;--hy:30%;--ha:40deg;width:min(100%,640px);margin:0 auto;aspect-ratio:1.586;container-type:inline-size;position:relative;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;transform-style:preserve-3d;cursor:grab}
 .cidin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .cidcard.flip .cidin{transform:rotateY(180deg)}
-.cidcard .face{position:absolute;inset:0;border-radius:5.4cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07071c;color:#fff;box-shadow:0 4cqw 9cqw -3cqw rgba(60,30,200,.65),0 0 0 1px rgba(255,255,255,.16) inset,0 1px 0 rgba(255,255,255,.35) inset}
+.cidcard .face{position:absolute;inset:0;border-radius:5.4cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07071c;color:#fff;box-shadow:0 4cqw 9cqw -3cqw rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.16) inset,0 1px 0 rgba(255,255,255,.35) inset}
 .cidcard .back{transform:rotateY(180deg)}
 .cidcard canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
-.cidcard .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:conic-gradient(from var(--ha) at var(--hx) var(--hy),#ff6fae,#f5c04a,#22cfc6,#9b7bff,#ff6fae);mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);-webkit-mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);transition:opacity .3s}
+.cidcard .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:conic-gradient(from var(--ha) at var(--hx) var(--hy),#ffffff,#6e6e78,#e6e6ee,#3a3a42,#ffffff);mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);-webkit-mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);transition:opacity .3s}
 .cidcard:hover .holo{opacity:.45}
 .cidcard .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:overlay}
 .specimen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:700 11cqw/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.22);pointer-events:none;z-index:3}
 .cf,.cb{position:absolute;inset:0;padding:4.6cqw 5.2cqw 3.6cqw;display:flex;flex-direction:column;z-index:2;font-size:2.4cqw;text-shadow:0 1px 3px rgba(4,3,20,.9),0 0 14px rgba(4,3,20,.85)}
 .cf header{display:flex;justify-content:space-between;align-items:flex-start}
 .cf .brand{display:flex;align-items:center;gap:1.2cqw;font:700 2.1cqw/1 var(--head);letter-spacing:.32em;opacity:.92}
-.cf .brand svg,.rank svg{width:3cqw;height:3cqw;color:#f5c04a;filter:drop-shadow(0 0 1cqw rgba(245,192,74,.7))}
+.cf .brand svg,.rank svg{width:3cqw;height:3cqw;color:#fff;filter:drop-shadow(0 0 1cqw rgba(255,255,255,.6))}
 .cf .ttl{text-align:right;line-height:1}
-.cf .ttl b{display:block;font:700 7.4cqw/1 var(--head);letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#cbbcff 40%,#7ff1e8 70%,#ffd6f0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2cqw rgba(155,123,255,.55))}
+.cf .ttl b{display:block;font:700 7.4cqw/1 var(--head);letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#bdbdc8 45%,#ffffff 70%,#8e8e9a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2cqw rgba(255,255,255,.35))}
 .cf .ttl small{display:block;margin-top:.8cqw;font-size:1.6cqw;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
 .cf .mid{flex:1;display:flex;gap:4.2cqw;align-items:center;position:relative;min-height:0}
-.cf .ph{flex:none;width:25cqw;aspect-ratio:1;border-radius:4.4cqw;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#2b1a6b,#0d1a3a);box-shadow:0 0 0 .5cqw rgba(255,255,255,.85),0 0 0 1.1cqw rgba(155,123,255,.55),0 0 6cqw rgba(155,123,255,.7)}
+.cf .ph{flex:none;width:25cqw;aspect-ratio:1;border-radius:4.4cqw;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#26262c,#0b0b0e);box-shadow:0 0 0 .5cqw rgba(255,255,255,.85),0 0 0 1.1cqw rgba(160,160,172,.5),0 0 6cqw rgba(255,255,255,.25)}
 .cf .ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cf .ph b{font:700 10cqw/1 var(--head)}
-.cf .ph.rk4,.cf .ph.rk5,.cf .ph.rk6{box-shadow:0 0 0 .5cqw #fff4c9,0 0 0 1.1cqw rgba(245,192,74,.75),0 0 7cqw rgba(245,192,74,.6)}
+.cf .ph.rk4,.cf .ph.rk5,.cf .ph.rk6{box-shadow:0 0 0 .5cqw #fff,0 0 0 1.1cqw rgba(255,255,255,.7),0 0 7cqw rgba(255,255,255,.5)}
 .cf .info{min-width:0;flex:1}
 .cf .info>small,.cf dt{display:block;font-size:1.5cqw;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
 .cf .nm{font:700 5cqw/1.05 var(--head);margin:.6cqw 0 1.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
@@ -635,7 +635,7 @@ ME_CSS = '''
 .cf dl{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 3cqw;margin:2.2cqw 0 0}
 .cf dl .wide{grid-column:1/-1}
 .cf dd{margin:.4cqw 0 0;font-weight:700;font-size:2.4cqw}
-.cf dd.num{font:600 3.6cqw/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff4d6;filter:drop-shadow(0 0 1.2cqw rgba(4,3,20,.95)) drop-shadow(0 0 .6cqw rgba(245,192,74,.45))}
+.cf dd.num{font:600 3.6cqw/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff;filter:drop-shadow(0 0 1.2cqw rgba(4,3,20,.95)) drop-shadow(0 0 .6cqw rgba(255,255,255,.35))}
 .cf .chip{width:7.4cqw;margin:.4cqw 2.6cqw 0 auto;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.5))}
 .cf .nm.long{font-size:3.8cqw;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .cidside p svg{display:inline-block;width:16px;height:16px;vertical-align:-3px}
@@ -674,7 +674,7 @@ ME_CSS = '''
 .cb .phead{position:relative;margin-top:8.4cqw;display:flex;justify-content:space-between;align-items:center}
 .cb .phead small{font-size:1.6cqw;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
 .cb .phead .emb{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 1.6cqw;border-radius:99px;font:700 1.8cqw/1 var(--head);background:rgba(10,8,40,.5);border:1px solid rgba(255,255,255,.25)}
-.cb .phead .emb svg{width:2.6cqw;height:2.6cqw;color:#f5c04a}
+.cb .phead .emb svg{width:2.6cqw;height:2.6cqw;color:#fff}
 .cb .pass{position:relative;margin-top:1.6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw}
 .cb .pt{position:relative;display:flex;flex-direction:column;gap:.25cqw;padding:1cqw 1.3cqw .9cqw;border-radius:2cqw;background:rgba(10,8,40,.5);border:1px solid color-mix(in srgb,var(--pc,#fff) 55%,transparent);backdrop-filter:blur(8px);min-width:0}
 .cb .pt svg{width:2.6cqw;height:2.6cqw;color:var(--pc,#fff);filter:drop-shadow(0 0 1cqw var(--pc,#fff))}

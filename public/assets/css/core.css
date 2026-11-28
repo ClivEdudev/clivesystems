@@ -2,17 +2,19 @@
 VOICE   personal, confident, a little playful; a maker showing his whole world
 IDEA    a star chart of one person's universe: Clive at the centre, every product a planet
 PICTURE the orbit (home), constellations, phones and browser frames holding the real work
-COLOUR  night ink ground, ClivEdu blue lead, one colour per planet, saffron star accents
+COLOUR  black and white galaxy: layered blacks (pitch to graphite), silver and pearl greys, white starlight; colour only for warnings
 TYPE    Unbounded for titles and numbers, Manrope for reading; both carry Cyrillic and Uzbek Latin
 LAYOUT  1240px column, full-bleed bands, bento grids that stack to one column under 640px
 */
 :root{
-  --bg:#070A18;--bg2:#0B1024;--bg3:#111834;
-  --card:#0E1430;--card2:#131A3A;--glass:rgba(10,14,34,.72);
-  --ink:#EEF1FF;--sub:#A9B1D6;--mute:#717AA3;--line:rgba(150,168,255,.15);--line2:rgba(150,168,255,.28);
-  --blue:#5B7CFF;--violet:#9B7BFF;--turq:#22CFC6;--gold:#F5C04A;--green:#3DDC97;--amber:#FF9B3D;--rose:#FF5C7A;
-  --acc:var(--blue);--acc-ink:#fff;
-  --shadow:0 20px 60px -20px rgba(0,0,0,.6);
+  /* blacks, from deepest to lightest: pitch, onyx, jet, coal, graphite, smoke */
+  --bg:#050506;--bg2:#09090B;--bg3:#101013;
+  --card:#0D0D10;--card2:#141418;--glass:rgba(9,9,11,.74);
+  --ink:#E8E8EC;--sub:#A3A3AB;--mute:#6F6F78;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.17);
+  /* the old planet colours become shades of silver, so every product keeps its own tone */
+  --blue:#E4E4E9;--violet:#C4C4CC;--turq:#A9A9B2;--gold:#F2F2F4;--green:#8F8F99;--amber:#B9B9C1;--rose:#D2CDD0;
+  --acc:#EDEDF0;--acc-ink:#08080A;
+  --shadow:0 24px 60px -22px rgba(0,0,0,.85);
   --r:22px;--r2:14px;--pill:999px;
   --head:"Unbounded","Manrope",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --fs:1;
@@ -20,18 +22,19 @@ LAYOUT  1240px column, full-bleed bands, bento grids that stack to one column un
   color-scheme:dark;
 }
 :root[data-theme=light]{
-  --bg:#F4F6FC;--bg2:#EAEEFA;--bg3:#DFE5F7;
-  --card:#FFFFFF;--card2:#F7F8FD;--glass:rgba(255,255,255,.78);
-  --ink:#0C1236;--sub:#4A5383;--mute:#7A82A8;--line:rgba(20,32,100,.12);--line2:rgba(20,32,100,.24);
-  --blue:#2F55E8;--violet:#6A45E0;--turq:#0B8E88;--gold:#9A7000;--green:#13884F;--amber:#B35A00;--rose:#D22A50;
-  --shadow:0 20px 50px -24px rgba(20,32,100,.35);
+  --bg:#F2F2F3;--bg2:#E9E9EB;--bg3:#DEDEE1;
+  --card:#FAFAFB;--card2:#F3F3F5;--glass:rgba(250,250,251,.8);
+  --ink:#0B0B0D;--sub:#46464E;--mute:#74747C;--line:rgba(0,0,0,.1);--line2:rgba(0,0,0,.2);
+  --blue:#121215;--violet:#2E2E34;--turq:#45454D;--gold:#1C1C20;--green:#55555E;--amber:#3A3A41;--rose:#C2304A;
+  --acc:#0E0E10;--acc-ink:#F5F5F6;
+  --shadow:0 20px 50px -24px rgba(0,0,0,.3);
   --star-op:.0;
   color-scheme:light;
 }
-:root[data-accent=turq]{--acc:var(--turq)}:root[data-accent=gold]{--acc:var(--gold);--acc-ink:#1a1400}
-:root[data-accent=green]{--acc:var(--green);--acc-ink:#03170d}:root[data-accent=amber]{--acc:var(--amber);--acc-ink:#1b0d00}
-:root[data-accent=rose]{--acc:var(--rose)}:root[data-accent=violet]{--acc:var(--violet)}
-:root[data-theme=light][data-accent=gold],:root[data-theme=light][data-accent=green],:root[data-theme=light][data-accent=amber]{--acc-ink:#fff}
+/* accent picks become tones of silver: pearl, silver, steel, pewter, smoke */
+:root[data-accent=turq]{--acc:#C9C9D0}:root[data-accent=gold]{--acc:#FFFFFF}:root[data-accent=green]{--acc:#A7A7B0}:root[data-accent=amber]{--acc:#D9D6CF}
+:root[data-accent=rose]{--acc:#BDB7BB}:root[data-accent=violet]{--acc:#C8C4D2}
+:root[data-theme=light][data-accent]{--acc:#0E0E10;--acc-ink:#F5F5F6}
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px;font-size:calc(16px * var(--fs))}
@@ -57,18 +60,24 @@ p:last-child{margin-bottom:0}
 /* sky: fixed layers behind everything */
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .sky::before{content:"";position:absolute;inset:-10%;background:
-  radial-gradient(60% 50% at 15% 0%,color-mix(in srgb,var(--blue) 22%,transparent),transparent 70%),
-  radial-gradient(50% 40% at 95% 10%,color-mix(in srgb,var(--violet) 16%,transparent),transparent 70%),
-  radial-gradient(40% 40% at 50% 100%,color-mix(in srgb,var(--turq) 8%,transparent),transparent 70%)}
+  radial-gradient(60% 46% at 12% -4%,rgba(255,255,255,.075),transparent 70%),
+  radial-gradient(44% 36% at 96% 8%,rgba(200,200,214,.06),transparent 72%),
+  radial-gradient(70% 22% at 55% 48%,rgba(255,255,255,.035),transparent 70%),
+  radial-gradient(38% 40% at 50% 104%,rgba(170,170,184,.05),transparent 70%),
+  linear-gradient(125deg,transparent 30%,rgba(255,255,255,.025) 46%,rgba(255,255,255,.045) 50%,rgba(255,255,255,.02) 55%,transparent 68%),
+  linear-gradient(180deg,#050506,#08080A 40%,#0B0B0E 75%,#060607);animation:skydrift 60s ease-in-out infinite alternate}
+@keyframes skydrift{to{transform:translate3d(-2%,1.5%,0) scale(1.03)}}
+:root[data-theme=light] .sky::before{background:radial-gradient(60% 46% at 12% -4%,rgba(0,0,0,.05),transparent 70%),radial-gradient(44% 36% at 96% 8%,rgba(0,0,0,.04),transparent 72%)}
+:root[data-motion=reduced] .sky::before{animation:none}
 .sky::after{content:"";position:absolute;inset:0;opacity:var(--star-op);background-image:
   radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),
   radial-gradient(1.5px 1.5px at 42% 66%,#fff,transparent),radial-gradient(1px 1px at 88% 72%,#fff,transparent),
-  radial-gradient(1px 1px at 25% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 30%,#cfd8ff,transparent),
+  radial-gradient(1px 1px at 25% 82%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 30%,#d6d6de,transparent),
   radial-gradient(1px 1px at 5% 50%,#fff,transparent),radial-gradient(1px 1px at 95% 40%,#fff,transparent),
   radial-gradient(1px 1px at 52% 8%,#fff,transparent),radial-gradient(1px 1px at 70% 90%,#fff,transparent);
   background-size:520px 520px}
-.girih{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23A9B8FF' stroke-width='1'%3E%3Cpath d='M48 20l8.3 11.7L70.6 34l-2.3 14.3L70.6 62.6 56.3 64.9 48 76.6 39.7 64.9 25.4 62.6l2.3-14.3L25.4 34l14.3-2.3z'/%3E%3Cpath d='M0 0l8.3 11.7M96 0l-8.3 11.7M0 96l8.3-11.7M96 96l-8.3-11.7'/%3E%3C/g%3E%3C/svg%3E");mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
-:root[data-theme=light] .girih{opacity:.09;filter:invert(.6) sepia(1) hue-rotate(190deg) saturate(3)}
+.girih{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23C9C9D1' stroke-width='1'%3E%3Cpath d='M48 20l8.3 11.7L70.6 34l-2.3 14.3L70.6 62.6 56.3 64.9 48 76.6 39.7 64.9 25.4 62.6l2.3-14.3L25.4 34l14.3-2.3z'/%3E%3Cpath d='M0 0l8.3 11.7M96 0l-8.3 11.7M0 96l8.3-11.7M96 96l-8.3-11.7'/%3E%3C/g%3E%3C/svg%3E");mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
+:root[data-theme=light] .girih{opacity:.08;filter:invert(1)}
 
 /* layout */
 .wrap{width:min(1240px,100% - 2*max(5vw,18px));margin-inline:auto}
@@ -286,7 +295,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .nav{top:10px;margin:10px auto 0;width:min(1260px,calc(100% - 2*max(2vw,10px)));border-radius:22px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);view-transition-name:nav}
 .nav .wrap{width:auto;padding:0 8px 0 16px;min-height:62px}
 .nav.scrolled{border-bottom-color:var(--line);box-shadow:0 20px 44px -26px rgba(0,0,0,.7)}
-:root[data-theme=light] .nav.scrolled{box-shadow:0 20px 44px -26px rgba(20,32,100,.35)}
+:root[data-theme=light] .nav.scrolled{box-shadow:0 20px 44px -26px rgba(0,0,0,.35)}
 .nav::after{content:"";position:absolute;left:18px;right:18px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--violet),var(--turq));transform-origin:left;transform:scaleX(var(--sp,0));opacity:.9}
 .navlinks a{border-radius:12px;position:relative}
 .navlinks a[aria-current=page]{background:color-mix(in srgb,var(--acc) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
@@ -302,7 +311,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 
 /* cards: light edge, gradient rim on hover */
 .card{border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
-:root[data-theme=light] .card{box-shadow:0 1px 2px rgba(20,32,100,.06),0 10px 30px -18px rgba(20,32,100,.18)}
+:root[data-theme=light] .card{box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px -18px rgba(0,0,0,.18)}
 .card.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(140deg,color-mix(in srgb,var(--c,var(--acc)) 80%,transparent),transparent 38%,transparent 62%,color-mix(in srgb,var(--c,var(--acc)) 45%,transparent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .45s}
 .card.glow:hover::after{opacity:1}
 a.card:hover{transform:translateY(-4px)}
@@ -344,3 +353,13 @@ a.card:hover{transform:translateY(-4px)}
 .tabs button{transition:background .25s,color .25s}
 .seg button{transition:background .25s,color .25s}
 .chip{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* black and white galaxy: a second, twinkling star layer and grey screenshots that colour up when you look closer */
+.sky{background:radial-gradient(1px 1px at 33% 41%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 71% 63%,rgba(255,255,255,.6),transparent),radial-gradient(1.2px 1.2px at 18% 72%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 86% 24%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 47% 17%,rgba(255,255,255,.5),transparent);background-size:780px 780px}
+.sky::after{animation:twinkle 7s ease-in-out infinite alternate}
+@keyframes twinkle{50%{opacity:calc(var(--star-op) * .45)}}
+:root[data-motion=reduced] .sky::after{animation:none}
+:root[data-theme=light] .sky{background:none}
+main img:not(.keep-colour):not(.cidcard img):not(.avgrid img):not(.upv img){filter:grayscale(1) contrast(1.06) brightness(.94);transition:filter .6s ease}
+main a:hover img,main img:hover,main .card:hover img{filter:grayscale(.15) contrast(1.02)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card))}

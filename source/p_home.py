@@ -91,7 +91,7 @@ def body():
 <canvas id="orbit" aria-hidden="true"></canvas>
 <div class="wrap"><div class="copy">
 <div class="when">{ic('sparkle')}<span>{T('h.when','Uzbekistan · it’s','O‘zbekiston · hozir','Узбекистан · сейчас')}</span> <b class="num" data-tash-clock>--:--</b> <span>{T('h.when2','in Tashkent','Toshkentda','в Ташкенте')}</span></div>
-<h1>{T('h.t1','Clive,','Clive,','Clive,')}<br>{T('h.t2','just Clive.','shunchaki Clive.','просто Clive.')}</h1>
+<h1>{T('h.t1','Clive','Clive','Clive')}</h1>
 <p class="roles" aria-live="polite"><span id="role">I teach English to Uzbek students, live, five lessons a week.</span></p>
 {T('h.lead','One person, one orbit. Every class, app and website I make lives here, and you can switch it all to Uzbek or Russian.','Bir inson, bitta orbita. Men yaratgan har bir dars, ilova va sayt shu yerda, hammasini o‘zbek yoki rus tiliga o‘tkazish mumkin.','Один человек — одна орбита. Все мои уроки, приложения и сайты здесь, и всё можно переключить на узбекский или русский.',tag='p',cls='lead')}
 <div class="row ctas"><a class="btn primary" href="ecosystem.html">{T('h.cta1','Explore the orbit','Orbitani ko‘rish','Исследовать орбиту')}{ic('arrow')}</a><a class="btn ghost" href="vaqt/index.html" style="--c:var(--green)">{ic('leaf')}{T('h.cta2','Grow a focus garden','Fokus bog‘ini o‘stirish','Вырастить сад фокуса')}</a></div>
@@ -154,7 +154,7 @@ def body():
 </div></div></section>'''
 
     hats = f'''<section class="band"><div class="wrap">
-{sh('h.who.l','Who is Clive','Clive kim','Кто такой Clive','h.who.h','Four hats, one head','To‘rtta shapka, bitta bosh','Четыре шляпы, одна голова')}
+{sh('h.who.l','Who is Clive','Clive kim','Кто такой Clive','h.who.h','What I do','Nima bilan shug‘ullanaman','Чем я занимаюсь')}
 <div class="grid hats">
 <article class="card glow" style="--c:var(--turq)" data-reveal><span class="ico">{ic('cap')}</span>{T('h.hat1.h','Teacher','O‘qituvchi','Учитель','h3')}{T('h.hat1.p','Two English groups, Elementary and Beginner, every lesson with Uzbek translations.','Ikki ingliz tili guruhi, Elementary va Beginner, har bir darsda o‘zbekcha tarjima bor.','Две группы английского, Elementary и Beginner, в каждом уроке есть перевод на узбекский.','p')}<a class="more" href="learn.html">{T('h.hat1.a','See the timetable','Jadvalni ko‘rish','Смотреть расписание')}{ic('arrow')}</a></article>
 <article class="card glow" style="--c:var(--blue)" data-reveal="80"><span class="ico">{ic('code')}</span>{T('h.hat2.h','Web developer','Veb-dasturchi','Веб-разработчик','h3')}{T('h.hat2.p','Hotels, a furniture store, a burger shop: fast, phone-first sites in Uzbek, Russian and English.','Mehmonxonalar, mebel do‘koni, burger do‘koni: o‘zbek, rus va ingliz tillarida tez, telefonga mo‘ljallangan saytlar.','Отели, мебельный магазин, бургерная: быстрые сайты для телефонов на узбекском, русском и английском.','p')}<a class="more" href="work.html">{T('h.hat2.a','See the work','Ishlarni ko‘rish','Смотреть работы')}{ic('arrow')}</a></article>
@@ -211,6 +211,6 @@ def body():
     return hero + marquee + now + bento + hats + facts + work + wotd + shop + cta
 
 def build():
-    return page('index', '', 'pt.home', 'Clive, just Clive', 'Clive, shunchaki Clive', 'Clive, просто Clive',
+    return page('index', '', 'pt.home', 'Clive', 'Clive', 'Clive',
                 'Clive (Baxriddin Imonqulov): English teacher, web developer and maker. ClivEdu, Sprachwerk, Vaqt and more in one orbit.',
                 body(), CSS, ['assets/js/garden.js', 'assets/js/orbit.js', 'assets/js/home.js'])

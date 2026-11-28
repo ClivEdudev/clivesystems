@@ -170,7 +170,7 @@ def star_path(cx, cy, R, rot=-90):
 
 def mark(uid='m', size=None, mono=False):
     s = f' width="{size}" height="{size}"' if size else ''
-    g1, g2 = ('currentColor', 'currentColor') if mono else ('#7C95FF', '#A985FF')
+    g1, g2 = ('currentColor', 'currentColor') if mono else ('#FFFFFF', '#8E8E99')
     planet = 'currentColor' if mono else '#F5C04A'
     return (f'<svg viewBox="0 0 64 64"{s} aria-hidden="true">'
             f'<defs><linearGradient id="{uid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{g1}"/><stop offset="1" stop-color="{g2}"/></linearGradient>'
