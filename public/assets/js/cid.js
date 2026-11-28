@@ -25,7 +25,13 @@
       newname: 'Your name on the card', namesave: 'Save name', realnote: 'These faces are AI-generated. None of them is a real person.',
       back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'It works only while you are signed in with Telegram.',
       daily: 'daily challenges', games: 'games played', best: 'best game', plants: 'plants grown', quizzes: 'quizzes', copy: 'Copy number', copied: 'c-ID number copied',
-      rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy']
+      rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy'],
+      pass: 'This pass opens', soon: 'Coming soon', more: 'and more', linked: 'Linked', open: 'Open', locked: 'Sign in',
+      s_class: 'English class', s_clivedu: 'Word Galaxy', s_sprachwerk: 'German', s_vaqt: 'Focus garden', s_reja: 'Study planner', s_vault: 'Video studio',
+      p_ru: 'Russian', p_math: 'Mathematics', p_web: 'Web development',
+      apps: 'Your pass', appsp: 'One c-ID signs you in everywhere. Apps that save progress keep it in your c-ID.',
+      wants: 'wants to sign you in with your c-ID', gets: 'It will see your name, picture and c-ID number, and save its own progress to your c-ID. It can’t see anything else.',
+      allow: 'Allow and continue', deny: 'Not now', badapp: 'That app is not part of the Clive orbit.', first: 'Sign in with Telegram first, then you’ll come back to this step.'
     },
     uz: {
       specimen: 'Namuna', name: 'Ism', no: 'c-ID raqami', issued: 'Berilgan', since: 'A’zo', group: 'Guruh', rank: 'Daraja',
@@ -45,7 +51,13 @@
       newname: 'Kartadagi ismingiz', namesave: 'Ismni saqlash', realnote: 'Bu yuzlarni sun’iy intellekt yaratgan. Ularning hech biri haqiqiy odam emas.',
       back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'U faqat Telegram orqali kirganingizda ishlaydi.',
       daily: 'kunlik sinov', games: 'o‘yin', best: 'eng yaxshi o‘yin', plants: 'o‘simlik', quizzes: 'test', copy: 'Raqamni nusxalash', copied: 'c-ID raqami nusxalandi',
-      rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika']
+      rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika'],
+      pass: 'Bu karta ochadi', soon: 'Tez orada', more: 'va boshqalar', linked: 'Ulangan', open: 'Ochiq', locked: 'Kirish',
+      s_class: 'Ingliz tili sinfi', s_clivedu: 'So‘z galaktikasi', s_sprachwerk: 'Nemis tili', s_vaqt: 'Fokus bog‘i', s_reja: 'O‘qish rejasi', s_vault: 'Video studiya',
+      p_ru: 'Rus tili', p_math: 'Matematika', p_web: 'Veb-dasturlash',
+      apps: 'Kartangiz', appsp: 'Bitta c-ID bilan hamma joyga kirasiz. Natijalarni saqlaydigan ilovalar ularni c-ID’ingizda saqlaydi.',
+      wants: 'sizni c-ID orqali kiritmoqchi', gets: 'U ismingiz, rasmingiz va c-ID raqamingizni ko‘radi hamda o‘z natijalarini c-ID’ingizga saqlaydi. Boshqa hech narsani ko‘rmaydi.',
+      allow: 'Ruxsat berish va davom etish', deny: 'Hozir emas', badapp: 'Bu ilova Clive orbitasiga kirmaydi.', first: 'Avval Telegram orqali kiring, keyin shu qadamga qaytasiz.'
     },
     ru: {
       specimen: 'Образец', name: 'Имя', no: 'Номер c-ID', issued: 'Выдан', since: 'С нами с', group: 'Группа', rank: 'Ранг',
@@ -65,10 +77,27 @@
       newname: 'Имя на карте', namesave: 'Сохранить имя', realnote: 'Эти лица созданы ИИ. Ни одно из них не принадлежит реальному человеку.',
       back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Она работает, только когда вы вошли через Telegram.',
       daily: 'ежедневных заданий', games: 'игр', best: 'лучшая игра', plants: 'растений', quizzes: 'тестов', copy: 'Скопировать номер', copied: 'Номер c-ID скопирован',
-      rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика']
+      rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика'],
+      pass: 'Эта карта открывает', soon: 'Скоро', more: 'и другое', linked: 'Подключено', open: 'Открыто', locked: 'Войти',
+      s_class: 'Класс английского', s_clivedu: 'Галактика слов', s_sprachwerk: 'Немецкий', s_vaqt: 'Сад фокуса', s_reja: 'Учебный план', s_vault: 'Видеостудия',
+      p_ru: 'Русский язык', p_math: 'Математика', p_web: 'Веб-разработка',
+      apps: 'Ваша карта', appsp: 'Один c-ID открывает всё. Приложения хранят ваш прогресс в c-ID.',
+      wants: 'хочет войти через ваш c-ID', gets: 'Оно увидит ваше имя, фото и номер c-ID и будет сохранять свой прогресс в ваш c-ID. Больше ничего.',
+      allow: 'Разрешить и продолжить', deny: 'Не сейчас', badapp: 'Это приложение не входит в орбиту Clive.', first: 'Сначала войдите через Telegram, затем вернётесь к этому шагу.'
     }
   };
   var RANKS = [0, 100, 300, 700, 1500, 3000, 6000];
+  /* everything a c-ID opens. kind: 'native' = part of clivesystems/clivedu.me, 'client' = signs in through the hub */
+  var PASS = [
+    { id: 'class', name: 'clivedu.me', icon: 'cap', c: '#22CFC6', url: 'https://clivedu.me/', kind: 'native' },
+    { id: 'clivedu', name: 'ClivEdu', icon: 'star', c: '#5B7CFF', url: 'https://mellifluous-elf-d3aaf0.netlify.app/', kind: 'client', origins: ['https://mellifluous-elf-d3aaf0.netlify.app'] },
+    { id: 'sprachwerk', name: 'Sprachwerk', icon: 'globe', c: '#F5C04A', url: 'https://sprachwerkclive.netlify.app/', kind: 'client', origins: ['https://sprachwerkclive.netlify.app'] },
+    { id: 'vaqt', name: 'Vaqt', icon: 'leaf', c: '#3DDC97', url: 'vaqt/index.html', kind: 'native' },
+    { id: 'reja', name: 'Reja', icon: 'calendar', c: '#9B7BFF', url: 'reja/', kind: 'native' },
+    { id: 'vault', name: 'Vault Studio', icon: 'video', c: '#FF9B3D', url: 'https://wondervaultyoutube.netlify.app/', kind: 'client', origins: ['https://wondervaultyoutube.netlify.app'] }
+  ];
+  var SOON = [{ k: 'p_ru', icon: 'book' }, { k: 'p_math', icon: 'chart' }, { k: 'p_web', icon: 'code' }];
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) PASS.forEach(function (p) { if (p.origins) p.origins = p.origins.concat(['http://localhost:8767', 'http://localhost:8768']); });
 
   function go() {
     var C = window.Clive, $ = C.$, esc = C.esc;
@@ -255,11 +284,13 @@
       var back = '<div class="face back" aria-label="' + esc(tr('back')) + '">' +
         '<canvas class="sky"></canvas><canvas class="tw"></canvas><div class="holo"></div>' +
         '<div class="cb"><div class="stripe"></div>' +
-          '<div class="bgrid"><div class="emb rk' + rk + '">' + STAR + '<b>' + esc(rn) + '</b><small>' + esc(tr('rank')) + ' ' + (rk + 1) + '/7</small></div>' +
-          '<div class="bst">' +
-            [[pts, 'pts'], [s.lessons || 0, 'lessons'], [s.streak || 0, 'streak'], [s.daily || 0, 'daily'], [s.games || 0, 'games'], [s.bestGame || 0, 'best'], [v.total, 'focus'], [v.plants, 'plants']].map(function (x) { return '<span><b>' + x[0] + '</b>' + esc(tr(x[1])) + '</span>'; }).join('') +
-          '</div></div>' +
-          '<div class="cons"><small>' + esc(tr('constellation')) + '</small>' + constellation(u && u.cid) + '</div>' +
+          '<div class="phead"><small>' + esc(tr('pass')) + '</small><span class="emb rk' + rk + '">' + STAR + esc(rn) + '</span></div>' +
+          '<div class="pass">' + PASS.map(function (p) {
+            var st = !u ? 'locked' : p.kind === 'native' || (data && data.apps && data.apps[p.id]) ? 'linked' : 'open';
+            return '<span class="pt ' + st + '" style="--pc:' + p.c + '">' + C.icon(p.icon) + '<b>' + esc(p.name) + '</b><small>' + esc(tr('s_' + p.id)) + '</small><i>' + (st === 'linked' ? '✓ ' : '') + esc(tr(st)) + '</i></span>';
+          }).join('') + SOON.map(function (x) { return '<span class="pt soon">' + C.icon(x.icon) + '<b>' + esc(tr(x.k)) + '</b><small>' + esc(tr('soon')) + '</small><i>· · ·</i></span>'; }).join('') +
+          '<span class="pt soon more"><b>+</b><small>' + esc(tr('more')) + '</small></span></div>' +
+          '<div class="cons">' + constellation(u && u.cid) + '</div>' +
           '<p class="own">' + esc(tr('belongs')) + ' <b>' + esc(nm) + '</b>' + (u && u.username ? ' · @' + esc(u.username) : '') + '. ' + esc(tr('worksonly')) + '</p>' +
         '</div></div>';
       return '<div class="cidin">' + front + back + '</div>';
@@ -286,10 +317,35 @@
     card.addEventListener('touchend', function (e) { if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) card.classList.toggle('flip'); tx0 = null; });
 
     /* ---------------- side panel ---------------- */
+    /* ---------------- the hub: an app asked to sign in with c-ID ---------------- */
+    var connect = null;
+    (function () {
+      var q = new URLSearchParams(location.search), a = q.get('connect'), r = q.get('redirect');
+      if (a) { try { sessionStorage.setItem('cid.connect', JSON.stringify({ app: a, redirect: r })); } catch (e) {} history.replaceState(null, '', location.pathname); }
+      var c = null; try { c = JSON.parse(sessionStorage.getItem('cid.connect') || 'null'); } catch (e) {}
+      if (!c) return;
+      var p = PASS.filter(function (x) { return x.id === c.app && x.kind === 'client'; })[0], back = null;
+      try { back = new URL(c.redirect); } catch (e) {}
+      if (!p || !back || p.origins.indexOf(back.origin) < 0) { err = tr('badapp'); try { sessionStorage.removeItem('cid.connect'); } catch (e) {} return; }
+      connect = { app: p, redirect: back.origin + back.pathname };
+    })();
+    function endConnect() { connect = null; try { sessionStorage.removeItem('cid.connect'); } catch (e) {} }
+    function passList() {
+      return '<div class="plist mt2"><b class="small">' + esc(tr('apps')) + '</b>' + PASS.map(function (p) {
+        var ext = /^https?:/.test(p.url);
+        return '<a href="' + esc(ext ? p.url : (C.root || '') + p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' style="--pc:' + p.c + '"><span class="pi">' + C.icon(p.icon) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(tr('s_' + p.id)) + '</small></span>' + C.icon(ext ? 'ext' : 'arrow') + '</a>';
+      }).join('') + '<p class="small faint">' + esc(tr('soon')) + ': ' + SOON.map(function (x) { return esc(tr(x.k)); }).join(', ') + ', ' + esc(tr('more')) + '.</p></div>';
+    }
     function render() {
       paintCard();
       var h = '';
-      if (me && me.user) {
+      if (connect && me && me.user) {
+        var ca = connect.app;
+        h = '<span class="label" style="--acc:' + ca.c + '">' + C.icon(ca.icon) + esc(ca.name) + '</span>' +
+          '<h2 class="mt1">' + esc(ca.name) + ' ' + esc(tr('wants')) + '</h2>' +
+          '<p class="muted">' + esc(tr('gets')) + '</p>' +
+          '<div class="row mt2"><button class="btn primary" style="--c:var(--violet);--ci:#120a2b" data-x="allow">' + C.icon('check') + esc(tr('allow')) + '</button><button class="btn ghost" data-x="deny">' + esc(tr('deny')) + '</button></div>';
+      } else if (me && me.user) {
         var u = me.user;
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('id') + 'c-ID ' + esc(fmtNo(u.cid)) + '</span>' +
           '<h2 class="mt1">' + esc(tr('hi')) + ', ' + esc(String(u.name || '').split(' ')[0]) + '</h2>' +
@@ -300,6 +356,7 @@
           '<button class="btn ghost" data-x="copy">' + C.icon('copy') + esc(tr('copy')) + '</button></div>' +
           '<p class="small faint mt2">' + C.icon('link') + ' <a href="https://clivedu.me/me/" target="_blank" rel="noopener">' + esc(tr('fromclass')) + '</a></p>' +
           '<div class="row mt2"><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button></div>' +
+          passList() +
           '<div class="confirm mt1" id="cid-outall" role="alert"><span>' + esc(tr('outallq')) + '</span><button class="btn primary sm" data-x="outall2" style="--c:var(--rose)">' + esc(tr('yes')) + '</button><button class="btn ghost sm" data-x="outall0">' + esc(tr('keep')) + '</button></div>';
       } else if (loginState) {
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('send') + '@clivedubot</span><h2 class="mt1">' + esc(tr('get')) + '</h2>';
@@ -310,7 +367,7 @@
         } else h += '<p class="muted mt2 waiting"><span class="spin"></span>' + esc(tr('opening')) + '</p>';
       } else {
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('id') + 'c-ID</span><h2 class="mt1">' + esc(tr('get')) + '</h2>' +
-          '<p class="muted">' + esc(tr('getp')) + '</p>' +
+          '<p class="muted">' + esc(connect ? connect.app.name + ' ' + tr('wants') + '. ' + tr('first') : tr('getp')) + '</p>' +
           '<p class="small mt1 cidnote">' + C.icon('cap') + esc(tr('students')) + '</p>' +
           '<div class="row mt2"><button class="btn primary" style="--c:#2aabee;--ci:#fff" data-x="signin">' + C.icon('send') + esc(tr('signin')) + '</button></div>';
       }
@@ -322,6 +379,13 @@
       var b = e.target.closest('[data-x]'); if (!b) return;
       var x = b.getAttribute('data-x'); err = '';
       if (x === 'signin') return startLogin();
+      if (x === 'deny') { var bk = connect.redirect; endConnect(); location.href = bk; return; }
+      if (x === 'allow') {
+        b.disabled = true;
+        return api('/cid/grant', { method: 'POST', json: { app: connect.app.id, redirect: connect.redirect } }).then(function (j) {
+          var bk = connect.redirect; endConnect(); location.href = bk + '#cid_code=' + j.code;
+        }).catch(function (e) { b.disabled = false; err = (e && e.error) || tr('fail'); render(); });
+      }
       if (x === 'cancel') { stopLogin(); return render(); }
       if (x === 'flip') return card.classList.toggle('flip');
       if (x === 'copy') return C.copy(me.user.cid, tr('copied'));
