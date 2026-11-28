@@ -3,7 +3,7 @@
   'use strict';
   var cv = document.getElementById('orbit');
   if (!cv || !cv.getContext) return;
-  var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 1.5);
   var W = 0, H = 0, cx = 0, cy = 0, R = 0, t0 = performance.now(), hover = null, px = 0, py = 0, tx = 0, ty = 0, running = true, visible = true;
   var root = document.documentElement;
   var PL = [
@@ -17,7 +17,7 @@
     { id: 'work', ring: 2, a: 5.4, sp: 0.05, size: 10, col: 'sub', href: 'work.html' }
   ];
   var RINGS = [0.38, 0.62, 0.9], TILT = -0.2;
-  var COL = {}, dark = true, stars = [];
+  var COL = {}, dark = true, stars = [], twk = [], starCv = document.createElement('canvas'), glowCv = document.createElement('canvas'), FROZEN = 79.1;
 
   function readColors() {
     var cs = getComputedStyle(root);
@@ -27,14 +27,27 @@
   function size() {
     var r = cv.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
+    DPR = Math.min(window.devicePixelRatio || 1, W * H > 500000 ? 1.25 : 1.5);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     var wide = W > 820;
     cx = wide ? W * 0.66 : W * 0.5; cy = wide ? H * 0.47 : H * 0.5;
     R = wide ? Math.min(W * 0.34, H * 0.62) : Math.min(W * 0.5, H * 0.56);
+    /* on wide screens keep every ring, planet and label to the right of the hero text */
+    var copy = wide && cv.parentElement && cv.parentElement.querySelector('.copy');
+    if (copy) {
+      var edge = copy.getBoundingClientRect().right - r.left + 36, room = W - edge;
+      if (room > 260) { cx = edge + room * 0.5; R = Math.min(R, (cx - edge) / 0.95, H * 0.62); }
+    }
     stars = [];
     var n = Math.round(W * H / 5200);
     for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, p: Math.random() * 6.28, d: Math.random() * .8 + .2 });
+    /* most stars are painted once into a layer; only a few twinkle each frame */
+    twk = stars.filter(function (s, i) { return i % 6 === 0; });
+    starCv.width = Math.round((W + 24) * DPR); starCv.height = Math.round((H + 24) * DPR);
+    var sc = starCv.getContext('2d'); sc.setTransform(DPR, 0, 0, DPR, 12 * DPR, 12 * DPR);
+    stars.forEach(function (s, i) { if (i % 6 === 0) return; sc.fillStyle = 'rgba(220,228,255,' + (.3 + .4 * s.d).toFixed(2) + ')'; sc.fillRect(s.x, s.y, s.r, s.r); });
+    makeGlow();
     if (!running) draw(performance.now());
   }
   function label(id) { return window.Clive ? Clive.t('orb.' + id, id) : id; }
@@ -58,11 +71,19 @@
     }
     ctx.closePath();
   }
+  function makeGlow() {
+    var s = R * 0.2, gr = Math.max(4, Math.ceil(s * 3.2));
+    glowCv.width = glowCv.height = Math.round(gr * 2 * DPR);
+    var g2 = glowCv.getContext('2d'); g2.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var g = g2.createRadialGradient(gr, gr, 0, gr, gr, gr);
+    g.addColorStop(0, rgba(COL.blue || '#fff', dark ? .45 : .22)); g.addColorStop(.5, rgba(COL.violet || '#fff', dark ? .12 : .06)); g.addColorStop(1, rgba(COL.violet || '#fff', 0));
+    g2.fillStyle = g; g2.beginPath(); g2.arc(gr, gr, gr, 0, 6.283); g2.fill();
+    if (dark) { var h = g2.createRadialGradient(gr, gr, s * .5, gr, gr, s * 1.5); h.addColorStop(0, 'rgba(255,255,255,.08)'); h.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = h; g2.beginPath(); g2.arc(gr, gr, s * 1.5, 0, 6.283); g2.fill(); }
+    glowCv._r = gr;
+  }
   function center(time) {
-    var s = R * 0.2, x = cx + px * 4, y = cy + py * 4;
-    var g = ctx.createRadialGradient(x, y, 0, x, y, s * 3.2);
-    g.addColorStop(0, rgba(COL.blue, dark ? .45 : .22)); g.addColorStop(.5, rgba(COL.violet, dark ? .12 : .06)); g.addColorStop(1, rgba(COL.violet, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s * 3.2, 0, 6.283); ctx.fill();
+    var s = R * 0.2, x = cx + px * 4, y = cy + py * 4, gr = glowCv._r || 0;
+    if (gr) ctx.drawImage(glowCv, x - gr, y - gr, gr * 2, gr * 2);
     var lg = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
     lg.addColorStop(0, dark ? '#FFFFFF' : COL.blue); lg.addColorStop(1, dark ? '#9A9AA4' : COL.violet);
     /* the star outline, opened on the right like a C: sample the polygon and skip the gap */
@@ -76,7 +97,6 @@
     for (k = 0; k < P.length; k++) { var q = P[(start + k) % P.length]; if (inGap(q)) break; ctx[first ? 'moveTo' : 'lineTo'](q[0], q[1]); first = false; }
     ctx.save();
     ctx.lineWidth = Math.max(3, s * 0.2); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = lg;
-    if (dark) { ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = 22; }
     ctx.stroke(); ctx.restore();
     ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, y, s * 0.26, 0, 6.283); ctx.fill();
   }
@@ -100,8 +120,16 @@
     var fs = W < 560 ? 11 : 13;
     ctx.font = '700 ' + fs + 'px Manrope, system-ui, sans-serif';
     ctx.textBaseline = 'middle';
-    var txt = label(p.id), tw = ctx.measureText(txt).width, lx = q.x + r + 8, ly = q.y - r * .2;
+    var txt = label(p.id), tw = ctx.measureText(txt).width, ly = q.y - r * .2, h = fs * 1.6;
+    /* put the label on whichever side is free of other labels and planets */
+    var opts = [q.x + r + 8, q.x - r - 8 - tw], lx = opts[0];
+    for (var oi = 0; oi < 2; oi++) {
+      var c = opts[oi]; if (c < 6 || c + tw > W - 6) continue;
+      if (!clash(c - 6, ly - h / 2, tw + 12, h, p)) { lx = c; break; }
+      if (oi === 1) lx = opts[0] + tw > W - 6 ? opts[1] : opts[0];
+    }
     if (lx + tw > W - 6) lx = q.x - r - 8 - tw;
+    boxes.push([lx - 6, ly - h / 2, tw + 12, h]);
     ctx.fillStyle = dark ? 'rgba(7,10,24,.55)' : 'rgba(255,255,255,.75)';
     roundRect(lx - 6, ly - fs * .8, tw + 12, fs * 1.6, fs * .8); ctx.fill();
     ctx.fillStyle = hover === p ? col : (dark ? '#E8E8EC' : '#0B0B0D');
@@ -110,14 +138,21 @@
     p._x = q.x; p._y = q.y; p._r = Math.max(r * 1.6, 18); p._lx = lx; p._lw = tw; p._ly = ly;
   }
   function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  var shoot = null;
+  var shoot = null, boxes = [], spots = [];
+  function clash(x, y, w, h, self) {
+    for (var i = 0; i < boxes.length; i++) { var b = boxes[i]; if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return true; }
+    for (var j = 0; j < spots.length; j++) { var s = spots[j]; if (s.p === self) continue; var nx = Math.max(x, Math.min(s.x, x + w)), ny = Math.max(y, Math.min(s.y, y + h)); if ((nx - s.x) * (nx - s.x) + (ny - s.y) * (ny - s.y) < s.r * s.r) return true; }
+    return false;
+  }
   function draw(now) {
-    var time = (now - t0) / 1000;
+    var time = running ? (now - t0) / 1000 : FROZEN;
+    if (!running) { tx = ty = 0; px = py = 0; }
     px += (tx - px) * .06; py += (ty - py) * .06;
     ctx.clearRect(0, 0, W, H);
     if (dark) {
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i], a = .35 + .45 * Math.sin(time * s.d * 1.5 + s.p);
+      ctx.drawImage(starCv, -12 + px * 5, -12 + py * 5, W + 24, H + 24);
+      for (var i = 0; i < twk.length; i++) {
+        var s = twk[i], a = .35 + .45 * Math.sin(time * s.d * 1.5 + s.p);
         ctx.fillStyle = 'rgba(220,228,255,' + a.toFixed(3) + ')';
         ctx.fillRect(s.x + px * s.d * 10, s.y + py * s.d * 10, s.r, s.r);
       }
@@ -133,12 +168,16 @@
     }
     for (var k = 0; k < RINGS.length; k++) ring(k);
     var qs = PL.map(function (p) { return { p: p, q: pos(p, time) }; });
+    boxes = []; spots = qs.map(function (o) { return { p: o.p, x: o.q.x, y: o.q.y, r: Math.max(o.p.size * (R / 300), 5) + 3 }; });
+    spots.push({ p: null, x: cx + px * 4, y: cy + py * 4, r: R * 0.2 });
     qs.sort(function (a, b) { return a.q.y - b.q.y; });
     qs.forEach(function (o) { if (o.q.z < 0) planet(o.p, o.q); });
     center(time);
     qs.forEach(function (o) { if (o.q.z >= 0) planet(o.p, o.q); });
   }
-  function loop(now) { if (running && visible) draw(now); requestAnimationFrame(loop); }
+  var last = 0;
+  /* the orbit moves slowly, so 30 frames a second looks the same and costs half */
+  function loop(now) { if (running && visible && !document.hidden && now - last > 30) { last = now; draw(now); } requestAnimationFrame(loop); }
   function hit(x, y) {
     for (var i = 0; i < PL.length; i++) {
       var p = PL[i]; if (p._x == null) continue;
@@ -150,10 +189,10 @@
   }
   cv.addEventListener('pointermove', function (e) {
     var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    tx = (x / W - .5) * 2; ty = (y / H - .5) * 2;
+    if (running) { tx = (x / W - .5) * 2; ty = (y / H - .5) * 2; }
     var h = hit(x, y); if (h !== hover) { hover = h; cv.style.cursor = h ? 'pointer' : ''; if (!running) draw(performance.now()); }
   });
-  cv.addEventListener('pointerleave', function () { tx = ty = 0; hover = null; cv.style.cursor = ''; });
+  cv.addEventListener('pointerleave', function () { tx = ty = 0; if (hover) { hover = null; if (!running) draw(performance.now()); } cv.style.cursor = ''; });
   cv.addEventListener('click', function (e) {
     var r = cv.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
     if (h) location.href = (root.getAttribute('data-root') || '') + h.href;
@@ -161,7 +200,7 @@
   function motion() { running = root.getAttribute('data-motion') !== 'reduced'; if (!running) draw(performance.now()); }
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }); io.observe(cv); }
   if ('ResizeObserver' in window) { var ro = new ResizeObserver(size); ro.observe(cv); } else window.addEventListener('resize', size);
-  document.addEventListener('clive:settings', function () { readColors(); motion(); if (!running) draw(performance.now()); });
+  document.addEventListener('clive:settings', function () { readColors(); makeGlow(); motion(); if (!running) draw(performance.now()); });
   document.addEventListener('clive:lang', function () { if (!running) draw(performance.now()); });
   readColors(); size(); motion();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!running) draw(performance.now()); });
