@@ -641,7 +641,7 @@ ME_CSS = '''
 .cidside p svg{display:inline-block;width:16px;height:16px;vertical-align:-3px}
 .cf .ttl b,.cf dd.num{text-shadow:none}
 .cf .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;margin-top:2cqw}
-.cf .stats span{display:flex;flex-direction:column;gap:.3cqw;padding:1.2cqw 1.6cqw;border-radius:2cqw;background:rgba(10,8,40,.42);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:1.55cqw;opacity:.95;line-height:1.15}
+.cf .stats span{display:flex;flex-direction:column;gap:.3cqw;padding:1.2cqw 1.6cqw;border-radius:2cqw;background:rgba(8,8,10,.5);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:1.55cqw;opacity:.95;line-height:1.15}
 .cf .stats b,.cf .mrz{margin-top:1.8cqw;font:500 1.75cqw/1.35 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;opacity:.5;white-space:nowrap;overflow:hidden}
 .cb .stripe{position:absolute;left:0;right:0;top:4.5cqw;height:6.5cqw;background:linear-gradient(90deg,#0a0a14,#1b1840 50%,#0a0a14);opacity:.85}
 .cb .bst b{font-size:2.8cqw}
@@ -673,10 +673,10 @@ ME_CSS = '''
 
 .cb .phead{position:relative;margin-top:8.4cqw;display:flex;justify-content:space-between;align-items:center}
 .cb .phead small{font-size:1.6cqw;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
-.cb .phead .emb{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 1.6cqw;border-radius:99px;font:700 1.8cqw/1 var(--head);background:rgba(10,8,40,.5);border:1px solid rgba(255,255,255,.25)}
+.cb .phead .emb{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 1.6cqw;border-radius:99px;font:700 1.8cqw/1 var(--head);background:rgba(8,8,10,.55);border:1px solid rgba(255,255,255,.25)}
 .cb .phead .emb svg{width:2.6cqw;height:2.6cqw;color:#fff}
 .cb .pass{position:relative;margin-top:1.6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw}
-.cb .pt{position:relative;display:flex;flex-direction:column;gap:.25cqw;padding:1cqw 1.3cqw .9cqw;border-radius:2cqw;background:rgba(10,8,40,.5);border:1px solid color-mix(in srgb,var(--pc,#fff) 55%,transparent);backdrop-filter:blur(8px);min-width:0}
+.cb .pt{position:relative;display:flex;flex-direction:column;gap:.25cqw;padding:1cqw 1.3cqw .9cqw;border-radius:2cqw;background:rgba(8,8,10,.55);border:1px solid color-mix(in srgb,var(--pc,#fff) 55%,transparent);backdrop-filter:blur(8px);min-width:0}
 .cb .pt svg{width:2.6cqw;height:2.6cqw;color:var(--pc,#fff);filter:drop-shadow(0 0 1cqw var(--pc,#fff))}
 .cb .pt b{font:700 1.6cqw/1.1 var(--head);overflow-wrap:anywhere}
 .cb .pt small{font-size:1.3cqw;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
