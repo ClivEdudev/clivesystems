@@ -426,3 +426,11 @@ html[data-theme=light] .btn.primary{color:#fff}
 /* pills that sit over the moving orbit don't need to re-blur it every frame */
 .chip,.hero .when{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--bg) 70%,transparent)}
 .nav,.nav.scrolled{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* live dots: the ring is its own layer that only scales and fades, so it never repaints the page */
+.live .dot{animation:none;position:relative}
+.live .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:ping 2s ease-out infinite;will-change:transform,opacity}
+@keyframes ping{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(2.6);opacity:0}}
+:root[data-motion=reduced] .live .dot::after{animation:none;opacity:0}
+/* anything scrolled out of view stops animating */
+.offscreen,.offscreen *,.offscreen *::before,.offscreen *::after{animation-play-state:paused!important}

@@ -212,6 +212,13 @@
     setTimeout(function () { els.forEach(function (e) { e.classList.add('in'); }); }, 4000);
   }
 
+  /* pause CSS and SVG animations in blocks that are scrolled out of view */
+  function pauseInit() {
+    if (!('IntersectionObserver' in window)) return;
+    var po = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.classList.toggle('offscreen', !x.isIntersecting); }); }, { rootMargin: '120px 0px' });
+    $$('main > section, main > div, .marquee, footer').forEach(function (e) { po.observe(e); });
+  }
+
   /* numbers count up the first time they appear */
   function countUp(scope) {
     var list = scope.matches && scope.matches('.kpi b') ? [scope] : $$('.kpi b', scope);
@@ -346,6 +353,6 @@
 
   /* ---------- boot ---------- */
   window.Clive = { t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); chromeInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
