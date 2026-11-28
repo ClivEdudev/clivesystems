@@ -25,6 +25,17 @@
     window.addEventListener('hashchange', route);
     document.addEventListener('visibilitychange', onVis);
     document.addEventListener('clive:lang', function () { renderAll(); });
+    /* your garden changed on another device: bring it in (never in the middle of a running session) */
+    document.addEventListener('cid:synced', function () { if (D.run) return; clearTimeout(saveT); D = load(); renderAll(); });
+    function cidPrefs() {
+      var S2 = window.CID_SYNC; if (!S2) return; var st = S2.status(), b = $('#p-cid'), y = $('#p-cidsync'), p = $('#p-cidst');
+      if (p) p.textContent = st.text; if (b) b.hidden = st.on; if (y) y.hidden = !st.on;
+    }
+    if ($('#p-cid')) $('#p-cid').addEventListener('click', function () { if (window.CID_SYNC) CID_SYNC.signIn('Vaqt'); });
+    if ($('#p-cidsync')) $('#p-cidsync').addEventListener('click', function () { if (!window.CID_SYNC) return; save(true); CID_SYNC.pull().then(function () { return CID_SYNC.push(true); }).then(function () { cidPrefs(); C.toast(CID_SYNC.status().text); }); });
+    ['cid:signedin', 'cid:signedout', 'cid:pushed', 'cid:synced'].forEach(function (n) { document.addEventListener(n, cidPrefs); });
+    document.addEventListener('cid:signedin', function () { renderAll(); });
+    cidPrefs();
     document.addEventListener('clive:settings', function () { themeIcon(); });
     setInterval(tick, 250);
     setInterval(function () { sky(); if (rollQuests()) renderFocus(); }, 60000);
@@ -66,7 +77,8 @@
     return d;
   }
   var saveT;
-  function save(now) { clearTimeout(saveT); if (now) { C.save(KEY, D); return; } saveT = setTimeout(function () { C.save(KEY, D); }, 200); }
+  function save(now) { clearTimeout(saveT); if (now) { C.save(KEY, D); synced(); return; } saveT = setTimeout(function () { C.save(KEY, D); synced(); }, 200); }
+  function synced() { try { document.dispatchEvent(new CustomEvent('cid:changed')); } catch (e) {} }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function sp(id) { return Garden.species(id); }

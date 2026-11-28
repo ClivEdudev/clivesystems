@@ -5,6 +5,8 @@
 
   /* ------------------------------------------------------------ icons */
   var IC = {
+    cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 8.6 4.5 4.5 0 0 1 17 18.5z"/>',
+    cloudok: '<path d="M7 18.5a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 8.6 4.5 4.5 0 0 1 17 18.5z"/><path d="m9.5 13.5 2 2 3.5-3.5"/>',
     today: '<path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/><circle cx="12" cy="12" r="4"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
     tasks: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
@@ -94,7 +96,10 @@
     return d;
   }
   var st;
-  function save() { clearTimeout(st); st = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: browser storage is full.', 'x', 'var(--bad)'); } }, 120); }
+  /* every save stamps what changed (so two devices can merge item by item) and tells c-ID sync */
+  var CS = window.CID_SYNC || null, lastU = CS ? CS.snap(S) : null;
+  function writeNow() { if (CS) lastU = CS.stamp(S, lastU); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: browser storage is full.', 'x', 'var(--bad)'); return; } if (CS) { document.dispatchEvent(new CustomEvent('cid:changed')); queueUploads(); } }
+  function save() { clearTimeout(st); st = setTimeout(function () { st = 0; writeNow(); }, 120); }
   function subj(id) { return S.subjects.filter(function (s) { return s.id === id; })[0] || null; }
   function scol(id) { var s = subj(id); return s ? s.color : '#8B7CFF'; }
   function sname(id, long) { var s = subj(id); return s ? (long ? s.name : s.short) : 'Life'; }
@@ -669,13 +674,13 @@
         if (t.status === 'done' && !t.doneAt) t.doneAt = Date.now();
         Object.keys(S.fired).forEach(function (k) { if (k.indexOf(t.id) === 0) delete S.fired[k]; });
         if (isNew) S.tasks.push(t); else S.tasks = S.tasks.map(function (x) { return x.id === t.id ? t : x; });
-        removed.forEach(fdel); pending = [];
+        removed.forEach(fdelAll); pending = [];
         save(); closeSheet(); toast(isNew ? 'Assignment added' + (t.due ? ' · due ' + rel(pdt(t.due)) : '') : 'Saved', 'flag', scol(t.subject));
         if (isNew && t.remind.length && !S.settings.notify && 'Notification' in window && Notification.permission === 'default') setTimeout(function () { toast('Turn on notifications to get deadline reminders', 'bell', null, askNotify, 'Turn on'); }, 900);
       };
       var del = $('#t-del'); if (del) del.onclick = function () {
         var orig = task(id), i = S.tasks.indexOf(orig); S.tasks.splice(i, 1); save(); closeSheet();
-        var tm = setTimeout(function () { orig.files.forEach(function (f) { fdel(f.id); }); }, 6500);
+        var tm = setTimeout(function () { orig.files.forEach(function (f) { fdelAll(f.id); }); }, 6500);
         toast('Assignment deleted', 'trash', null, function () { clearTimeout(tm); S.tasks.splice(i, 0, orig); save(); render(); });
       };
     }, function () { pending.forEach(fdel); });
@@ -688,7 +693,15 @@
   }
   function bindFiles(root, onRemove) {
     function meta(fid) { var m = null; S.tasks.forEach(function (t) { t.files.forEach(function (f) { if (f.id === fid) m = f; }); }); return m; }
-    function blobOf(fid) { return fget(fid).then(function (b) { if (!b) throw new Error('missing'); return b; }); }
+    function blobOf(fid) {
+      return fget(fid).then(function (b) {
+        if (b) return b;
+        var m = meta(fid);
+        if (!m || !m.c || !CS || !CS.auth()) throw new Error('missing');
+        toast('Getting ' + m.name + ' from your c-ID…', 'down');
+        return CS.files.get(fid, m.type).then(function (nb) { fput(fid, nb).catch(function () {}); return nb; });
+      });
+    }
     $$('[data-fopen]', root).forEach(function (b) { b.onclick = function () { var fid = b.getAttribute('data-fopen'); var w = window.open('', '_blank'); blobOf(fid).then(function (bl) { var u = URL.createObjectURL(bl); if (w) w.location = u; else location.href = u; setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { if (w) w.close(); toast('That file is not in this browser.', 'x', 'var(--bad)'); }); }; });
     $$('[data-fdl]', root).forEach(function (b) {
       b.onclick = function () {
@@ -698,7 +711,7 @@
     });
     $$('[data-frm]', root).forEach(function (b) { b.onclick = function () { onRemove(b.getAttribute('data-frm')); }; });
   }
-  function thumbs(root) { $$('[data-img]', root).forEach(function (th) { fget(th.getAttribute('data-img')).then(function (bl) { if (bl) th.innerHTML = '<img alt="" src="' + URL.createObjectURL(bl) + '">'; }, function () {}); }); }
+  function thumbs(root) { $$('[data-img]', root).forEach(function (th) { var id = th.getAttribute('data-img'); fget(id).then(function (bl) { if (bl) return bl; var m = null; S.tasks.forEach(function (t) { (t.files || []).forEach(function (f) { if (f.id === id) m = f; }); }); if (m && m.c && CS && CS.auth() && m.size < 1.5e6) return CS.files.get(id, m.type).then(function (nb) { fput(id, nb).catch(function () {}); return nb; }); }).then(function (bl) { if (bl) th.innerHTML = '<img alt="" src="' + URL.createObjectURL(bl) + '">'; }, function () {}); }); }
 
   /* ------------------------------------------------------------ events (life + study) */
   var CATS = { Life: '#FFB547', Study: '#8B7CFF', Health: '#3DDC97', Social: '#F472B6', Work: '#38BDF8', 'Self-improvement': '#2EE6C5' };
@@ -770,6 +783,12 @@
   function vSettings(m) {
     var s = S.settings, perm = 'Notification' in window ? Notification.permission : 'unsupported';
     var h = '<div class="view"><div class="phead"><div><div class="kicker">Settings</div><h1>Your setup</h1><p>Timetable, class times, reminders and backups.</p></div></div><div class="set">';
+    if (CS) {
+      var cst = CS.status(), nloc = 0; S.tasks.forEach(function (t) { (t.files || []).forEach(function (f) { if (f.lo) nloc++; }); });
+      h += '<section class="card grid cidsync" style="gap:12px"><h2>' + ic(cst.on ? 'cloudok' : 'cloud') + ' Sync with c-ID</h2>' + (cst.on
+        ? '<p class="small muted" style="margin:0"><b class="ok">' + esc(cst.text) + '.</b> Your timetable, assignments, notes and files (up to 4 MB each) are the same on every device where you sign in.' + (nloc ? ' ' + plural(nloc, 'bigger file') + ' stay on this device only.' : '') + '</p><div class="row wrap"><button class="btn sm" id="set-sync">' + ic('cloudok') + 'Sync now</button><button class="btn sm ghost" id="set-out">Sign out</button></div>'
+        : '<p class="small muted" style="margin:0">Sign in with your c-ID and Reja stays the same on your phone, laptop and every other device, files included.</p><div><button class="btn pri sm" id="set-in">' + ic('cloud') + 'Sign in with c-ID</button></div>') + '</section>';
+    }
     h += '<section class="card grid" style="gap:14px"><h2>' + ic('bell') + ' Reminders</h2>' +
       '<div class="row sp"><div><b>Browser notifications</b><div class="small muted">' + (perm === 'granted' && s.notify ? 'On. Reminders pop up while Reja is open or installed.' : perm === 'denied' ? 'Blocked in your browser settings for this site.' : perm === 'unsupported' ? 'This browser does not support notifications.' : 'Off') + '</div></div><label class="sw"><input type="checkbox" id="set-notify"' + (s.notify && perm === 'granted' ? ' checked' : '') + (perm === 'denied' || perm === 'unsupported' ? ' disabled' : '') + '><i></i></label></div>' +
       '<div class="row sp"><div><b>Before each class</b><div class="small muted">A heads-up so you are never late.</div></div><select class="in" id="set-cr" style="width:130px">' + [[0, 'Off'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']].map(function (o) { return '<option value="' + o[0] + '"' + (s.classRemind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
@@ -783,6 +802,9 @@
     m.innerHTML = h + '</div></div>';
     $('#set-notify').onchange = function (e) { if (e.target.checked) askNotify().then(render); else { S.settings.notify = false; save(); render(); } };
     $('#set-cr').onchange = function (e) { S.settings.classRemind = +e.target.value; save(); };
+    if ($('#set-in')) $('#set-in').onclick = function () { CS.signIn('Reja'); };
+    if ($('#set-out')) $('#set-out').onclick = function () { CS.signOut(); toast('Signed out. Reja keeps working on this device.', 'check'); };
+    if ($('#set-sync')) $('#set-sync').onclick = function () { lastU = CS.stamp(S, lastU); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} CS.pull().then(function () { return CS.push(true); }).then(function () { uploadFiles(); render(); toast('Synced with your c-ID', 'cloudok'); }); };
     $('#set-test').onclick = function () { notify('Reja test', 'Reminders work. You will get one like this before each deadline.', 'test' + Date.now()); };
     $('#set-ics').onclick = exportIcs;
     $('#set-end').onchange = function (e) { S.settings.semesterEnd = e.target.value; save(); };
@@ -964,6 +986,51 @@
       function () { var b = document.getElementById('rj-inst'); if (b) b.onclick = function () { if (instEvt) { var ev = instEvt; instEvt = null; ev.prompt(); } }; });
   }
   if (/[?&]install\b/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} if (!standalone) setTimeout(installSheet, 500); }
+  /* data from another device arrived: fold in anything not yet saved here, then show the merged planner */
+  var syncWaiting = false;
+  function applySynced() {
+    if (!CS) return;
+    if (!$('#sheet').hidden || (document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) { syncWaiting = true; return; }
+    syncWaiting = false;
+    if (st) { clearTimeout(st); st = 0; }
+    lastU = CS.stamp(S, lastU);
+    var stored = null; try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    var merged = CS.merge(S, stored);
+    try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) {}
+    S = load(); lastU = CS.snap(S);
+    if (JSON.stringify(merged) !== JSON.stringify(stored)) document.dispatchEvent(new CustomEvent('cid:changed'));
+    applyTheme(); render(); cidBtn();
+  }
+  document.addEventListener('cid:synced', applySynced);
+  setInterval(function () { if (syncWaiting) applySynced(); }, 2000);
+  function cidBtn() {
+    var b = $('#cid-btn'); if (!b || !CS) return; var on = !!CS.auth(), st0 = CS.status();
+    b.innerHTML = ic(on ? 'cloudok' : 'cloud'); b.classList.toggle('on', on); b.title = st0.text; b.setAttribute('aria-label', st0.text);
+  }
+  ['cid:signedin', 'cid:signedout', 'cid:pushed'].forEach(function (n) { document.addEventListener(n, function () { cidBtn(); if (n !== 'cid:pushed' && view === 'settings' && $('#sheet').hidden) render(); if (n === 'cid:signedin') queueUploads(); }); });
+  if ($('#cid-btn')) $('#cid-btn').onclick = function () { if (!CS) return; if (CS.auth()) go('settings'); else CS.signIn('Reja'); };
+  cidBtn();
+
+  /* attached files go up to your c-ID (4 MB each) so your other devices can open them */
+  var upBusy = false, upT = 0;
+  function queueUploads() { clearTimeout(upT); upT = setTimeout(uploadFiles, 1500); }
+  function uploadFiles() {
+    if (!CS || !CS.auth() || upBusy || !navigator.onLine) return;
+    var todo = []; S.tasks.forEach(function (t) { (t.files || []).forEach(function (f) { if (!f.c && !f.lo && !f.saving) todo.push(f); }); });
+    if (!todo.length) return;
+    upBusy = true;
+    (function next(i, changed) {
+      if (i >= todo.length) { upBusy = false; if (changed) save(); return; }
+      var f = todo[i];
+      if (f.size > CS.files.max) { f.lo = 1; return next(i + 1, true); }
+      fget(f.id).then(function (b) {
+        if (!b) return next(i + 1, changed);
+        return CS.files.put(f.id, b).then(function (j) { if (j.ok) f.c = 1; else if (j._status === 413) f.lo = 1; next(i + 1, changed || j.ok || j._status === 413); });
+      }).catch(function () { upBusy = false; if (changed) save(); });
+    })(0, false);
+  }
+  function fdelAll(id) { fdel(id); if (CS && CS.auth()) CS.files.del(id); }
+  setTimeout(queueUploads, 4000);
   applyTheme(); route(); checkReminders();
   if (!localStorage.getItem(KEY)) { save(); setTimeout(function () { toast('Your timetable is loaded. Check the class times in Settings.', 'spark', null, function () { go('settings'); }, 'Open'); }, 900); }
 })();
