@@ -413,7 +413,9 @@ input[type=range]{width:100%;accent-color:var(--green);min-height:32px}
 .snd .sw{flex:none}
 
 /* black and white like the rest of clivesystems: the garden and its plants in greyscale, panels drawn in marker */
-html{filter:grayscale(1)}
+html:not([data-bloom]){filter:grayscale(1)}
+html[data-bloom=soft]{filter:grayscale(.55)}
+html{transition:filter 1.2s ease}
 body.pg-vaqt .card{background:var(--skA) center/100% 100% no-repeat,var(--panel)!important;border-color:transparent!important;border-radius:6px!important}
 body.pg-vaqt .card:nth-of-type(3n+2){background:var(--skB) center/100% 100% no-repeat,var(--panel)!important}
 body.pg-vaqt .card:nth-of-type(3n){background:var(--skC) center/100% 100% no-repeat,var(--panel)!important}

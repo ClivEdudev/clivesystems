@@ -564,6 +564,7 @@
   var doneS = null;
   function showDone(s, g) {
     doneS = s;
+    if (window.Clive && Clive.bloom) Clive.bloom(20, 10, 'col.bloom');
     $('#d-island').innerHTML = Garden.island(s.species, 1, { seed: 4, golden: s.golden, theme: D.theme });
     $('#d-title').textContent = C.fmt(t(s.golden ? 'v.done.gold' : 'v.done.t'), { plant: pname(s.species) });
     $('#d-text').textContent = s.golden ? t('v.done.goldp') : C.fmt(t('v.done.p'), { min: mins(s) });
