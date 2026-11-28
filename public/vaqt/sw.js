@@ -1,5 +1,5 @@
 /* Vaqt service worker: the app works offline after the first visit. Bump CACHE when files change. */
-var CACHE = 'vaqt-2026-11-28-v9';
+var CACHE = 'vaqt-2026-11-28-v10';
 var V = '?v=4';
 var SOUNDS = 'vaqt-sounds-v1'; /* bump with SND_V in vaqt.js when recordings change */
 var SHELL = ['./', 'index.html', 'vaqt.css' + V, 'catalog.js' + V, 'vaqt.js' + V, 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',

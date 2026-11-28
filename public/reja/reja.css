@@ -285,3 +285,8 @@ body.dragging *{cursor:grabbing!important}
 .qnote > .row > b{white-space:nowrap}
 @media (max-width:480px){.qnote > .row > b{flex-basis:100%}}
 .inststeps{margin:12px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--mute)}
+
+/* c-ID sync button: lights up once you are signed in */
+.cidb.on{color:#2EE6C5;border-color:color-mix(in srgb,#2EE6C5 45%,var(--line2))}
+.cidsync .ok{color:#2EE6C5}
+.cidsync{align-content:start}

@@ -192,6 +192,7 @@ S = [
  ('v.p.confetti','Celebrate finished sessions','Tugagan sessiyalarni nishonlash','Праздновать завершённые сессии'),
  ('v.p.tags','Tags','Teglar','Теги'),('v.p.addtag','Add tag','Teg qo‘shish','Добавить тег'),('v.p.tagname','Tag name','Teg nomi','Название тега'),
  ('v.p.data','Your data','Ma’lumotlaringiz','Ваши данные'),
+ ('v.p.cid.in','Sign in with c-ID','c-ID bilan kirish','Войти через c-ID'),('v.p.cid.sync','Sync now','Hozir sinxronlash','Синхронизировать'),
  ('v.p.data.p','Everything is saved in this browser. Sign in with your c-ID and it follows you to every device, or back it up.','Hammasi shu brauzerda saqlanadi. c-ID bilan kirsangiz, har bir qurilmada siz bilan bo‘ladi, yoki zaxira oling.','Всё хранится в этом браузере. Войдите с c-ID, и всё будет на любом устройстве, или сделайте копию.'),
  ('v.p.clear','Clear Vaqt data','Vaqt ma’lumotlarini tozalash','Очистить данные Vaqt'),
  ('v.p.clear.q','This deletes every session, task, coin and award in Vaqt on this device. It can’t be undone.','Bu qurilmadagi Vaqt’ning barcha sessiya, vazifa, tanga va yutuqlarini o‘chiradi. Qaytarib bo‘lmaydi.','Это удалит все сессии, задачи, монеты и награды Vaqt на этом устройстве. Отменить нельзя.'),
@@ -282,7 +283,7 @@ def vt(k, tag='span', cls='', attrs=''):
     a = f' {attrs}' if attrs else ''
     return f'<{tag}{c}{a} data-i18n="{k}">{esc(en)}</{tag}>'
 
-ASSET_V = '9'  # bump with sw.js CACHE when Vaqt assets change
+ASSET_V = '10'  # bump with sw.js CACHE when Vaqt assets change
 
 def html():
     for k,en,uz,ru in S: J(k,en,uz,ru)
@@ -465,7 +466,8 @@ def html():
 <div class="seg"><button data-set="motion=full">{T('dr.full','Full','To‘liq','Полная')}</button><button data-set="motion=reduced">{T('dr.calm','Calm','Sokin','Спокойная')}</button></div>
 <button class="btn ghost sm" id="p-tour">{ic('sparkle')}<span data-i18n="v.p.tour">Show the welcome tour again</span></button>
 <h3 class="mt2" data-i18n="v.p.data">Your data</h3><p class="small muted" data-i18n="v.p.data.p">Everything is saved in this browser.</p>
-<div class="row"><a class="btn ghost sm" href="{R}me.html">{ic('id')}c-ID</a><button class="btn ghost sm" id="p-clear">{ic('trash')}<span data-i18n="v.p.clear">Clear Vaqt data</span></button></div>
+<p class="small" id="p-cidst" aria-live="polite"></p>
+<div class="row"><button class="btn primary sm" id="p-cid" type="button" style="--c:var(--green);--ci:#03170d">{ic('id')}<span data-i18n="v.p.cid.in">Sign in with c-ID</span></button><button class="btn ghost sm" id="p-cidsync" type="button" hidden>{ic('id')}<span data-i18n="v.p.cid.sync">Sync now</span></button><button class="btn ghost sm" id="p-clear">{ic('trash')}<span data-i18n="v.p.clear">Clear Vaqt data</span></button></div>
 <div class="confirm" id="p-clearbox" role="alert"><span data-i18n="v.p.clear.q">This deletes every session.</span><button class="btn primary sm" id="p-clear-y" style="--c:var(--rose)" data-i18n="v.p.clear.y">Delete everything</button><button class="btn ghost sm" id="p-clear-n" data-i18n="v.p.keep">Keep it</button></div>
 </div></div>
 </section>
