@@ -289,9 +289,15 @@ def footer(root):
 <div class="bottom"><span>© <span data-year>2026</span> Imonqulov Baxriddin · Clive</span><span>{T('ft.made','Hand-built: plain HTML, CSS and JavaScript.','Qo‘lda qurilgan: oddiy HTML, CSS va JavaScript.','Сделано вручную: чистые HTML, CSS и JavaScript.')}</span></div>
 </div></footer>'''
 
+import hashlib as _hl, os as _os
+def fv(rel):
+    """short content hash so browsers always fetch a changed file (i18n.js is rebuilt last, so it uses the build time)"""
+    f = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'public', rel)
+    try: return _hl.sha1(open(f, 'rb').read()).hexdigest()[:8]
+    except OSError: return '1'
 def page(slug, root, tkey, title_en, title_uz, title_ru, desc, body, css='', scripts=(), bare=False, extra_head=''):
     _reg(tkey, title_en, title_uz, title_ru)
-    js = ''.join(f'<script src="{root}{s}"></script>' for s in scripts)
+    js = ''.join(f'<script src="{root}{s}?v={fv(s)}"></script>' for s in scripts)
     navh = '' if bare else nav(slug, root)
     foot = '' if bare else footer(root)
     sh = '' if bare else sheet(root)
@@ -316,7 +322,7 @@ def page(slug, root, tkey, title_en, title_uz, title_ru, desc, body, css='', scr
 <link rel="alternate" type="application/rss+xml" title="Clive · Journal" href="{root}feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="{root}assets/css/core.css">
+<link rel="stylesheet" href="{root}assets/css/core.css?v={fv('assets/css/core.css')}">
 {extra_head}<style>{css}</style>
 <script>{EARLY}</script>
 </head>
@@ -330,8 +336,8 @@ def page(slug, root, tkey, title_en, title_uz, title_ru, desc, body, css='', scr
 </main>
 {foot}
 {sh}{drawer(root)}{cmdk()}<div class="scrim" id="scrim"></div>
-<script src="{root}assets/js/i18n.js"></script>
-<script src="{root}assets/js/core.js"></script><script src="{root}assets/js/cidsync.js"></script>
+<script src="{root}assets/js/i18n.js?v={fv('assets/js/i18n.js')}"></script>
+<script src="{root}assets/js/core.js?v={fv('assets/js/core.js')}"></script><script src="{root}assets/js/cidsync.js?v={fv('assets/js/cidsync.js')}"></script>
 {js}
 </body>
 </html>
