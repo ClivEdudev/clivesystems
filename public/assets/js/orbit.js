@@ -78,14 +78,14 @@
     var g = g2.createRadialGradient(gr, gr, 0, gr, gr, gr);
     g.addColorStop(0, rgba(COL.blue || '#fff', dark ? .45 : .22)); g.addColorStop(.5, rgba(COL.violet || '#fff', dark ? .12 : .06)); g.addColorStop(1, rgba(COL.violet || '#fff', 0));
     g2.fillStyle = g; g2.beginPath(); g2.arc(gr, gr, gr, 0, 6.283); g2.fill();
-    if (dark) { var h = g2.createRadialGradient(gr, gr, s * .5, gr, gr, s * 1.5); h.addColorStop(0, 'rgba(255,255,255,.08)'); h.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = h; g2.beginPath(); g2.arc(gr, gr, s * 1.5, 0, 6.283); g2.fill(); }
+    if (dark) { var h = g2.createRadialGradient(gr, gr, s * .5, gr, gr, s * 1.5); h.addColorStop(0, 'rgba(124,149,255,.16)'); h.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = h; g2.beginPath(); g2.arc(gr, gr, s * 1.5, 0, 6.283); g2.fill(); }
     glowCv._r = gr;
   }
   function center(time) {
     var s = R * 0.2, x = cx + px * 4, y = cy + py * 4, gr = glowCv._r || 0;
     if (gr) ctx.drawImage(glowCv, x - gr, y - gr, gr * 2, gr * 2);
     var lg = ctx.createLinearGradient(x - s, y - s, x + s, y + s);
-    lg.addColorStop(0, dark ? '#FFFFFF' : COL.blue); lg.addColorStop(1, dark ? '#9A9AA4' : COL.violet);
+    lg.addColorStop(0, dark ? '#7C95FF' : COL.blue); lg.addColorStop(1, dark ? '#A985FF' : COL.violet);
     /* the star outline, opened on the right like a C: sample the polygon and skip the gap */
     var rIn = s * Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8), rot = -Math.PI / 2 + time * 0.08, V = [], k, j;
     for (k = 0; k < 16; k++) { var a = rot + k * Math.PI / 8, rr = k % 2 ? rIn : s; V.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
@@ -104,7 +104,7 @@
     var rx = R * RINGS[i], ry = rx * 0.36;
     ctx.save(); ctx.translate(cx + px * (i + 1) * 6, cy + py * (i + 1) * 6); ctx.rotate(TILT);
     ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, 6.283);
-    ctx.strokeStyle = dark ? 'rgba(220,220,230,.14)' : 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; ctx.setLineDash(i === 1 ? [2, 6] : []); ctx.stroke();
+    ctx.strokeStyle = dark ? 'rgba(160,178,255,.16)' : 'rgba(30,45,120,.14)'; ctx.lineWidth = 1; ctx.setLineDash(i === 1 ? [2, 6] : []); ctx.stroke();
     ctx.restore();
   }
   function planet(p, q) {
@@ -132,7 +132,7 @@
     boxes.push([lx - 6, ly - h / 2, tw + 12, h]);
     ctx.fillStyle = dark ? 'rgba(7,10,24,.55)' : 'rgba(255,255,255,.75)';
     roundRect(lx - 6, ly - fs * .8, tw + 12, fs * 1.6, fs * .8); ctx.fill();
-    ctx.fillStyle = hover === p ? col : (dark ? '#E8E8EC' : '#0B0B0D');
+    ctx.fillStyle = hover === p ? col : (dark ? '#EEF1FF' : '#0C1236');
     ctx.fillText(txt, lx, ly + .5);
     ctx.globalAlpha = 1;
     p._x = q.x; p._y = q.y; p._r = Math.max(r * 1.6, 18); p._lx = lx; p._lw = tw; p._ly = ly;
