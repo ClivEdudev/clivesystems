@@ -170,8 +170,8 @@ def star_path(cx, cy, R, rot=-90):
 
 def mark(uid='m', size=None, mono=False):
     s = f' width="{size}" height="{size}"' if size else ''
-    g1, g2 = ('currentColor', 'currentColor') if mono else ('#FFFFFF', '#8E8E99')
-    planet = 'currentColor' if mono else '#E6E6EA'
+    g1, g2 = ('currentColor', 'currentColor') if mono else ('#7C95FF', '#A985FF')
+    planet = 'currentColor' if mono else '#F5C04A'
     return (f'<svg viewBox="0 0 64 64"{s} aria-hidden="true">'
             f'<defs><linearGradient id="{uid}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{g1}"/><stop offset="1" stop-color="{g2}"/></linearGradient>'
             f'<mask id="{uid}k"><rect width="64" height="64" fill="#fff"/><path d="M32 32 L66 13 L66 51 Z" fill="#000"/></mask></defs>'
@@ -270,8 +270,6 @@ def cmdk():
 for k in [('a.top','Back to top','Yuqoriga','Наверх'),('cmd.g.pages','Pages','Sahifalar','Страницы'),('cmd.g.products','Products','Mahsulotlar','Продукты'),('cmd.g.actions','Actions','Amallar','Действия'),
           ('cmd.focus25','Start a 25-minute focus','25 daqiqalik fokusni boshlash','Начать фокус на 25 минут'),('cmd.theme','Switch day / night','Kun / tunni almashtirish','Переключить день / ночь'),
           ('cmd.email','Copy email address','Email manzilini nusxalash','Скопировать email'),('cmd.none','Nothing found','Hech narsa topilmadi','Ничего не найдено'),('ui.copied','Copied','Nusxalandi','Скопировано')]:
-    _reg(*k); JS_KEYS.add(k[0])
-for k in [('col.bloom','Your focus brought the colour back','Fokusingiz ranglarni qaytardi','Ваш фокус вернул цвета'),('col.egg','Full colour for one minute','Bir daqiqaga to‘liq rang','Полный цвет на минуту'),('col.live','Class is live right now','Hozir dars ketyapti','Сейчас идёт урок')]:
     _reg(*k); JS_KEYS.add(k[0])
 
 def footer(root):

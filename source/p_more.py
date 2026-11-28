@@ -312,10 +312,10 @@ def build_shop():
 ABOUT_CSS = '''
 .ab{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
 @media(max-width:900px){.ab{grid-template-columns:1fr}}
-.idc{position:relative;aspect-ratio:1.586;width:min(520px,100%);margin-inline:auto;border-radius:26px;padding:clamp(18px,3vw,28px);color:#EEEEF2;overflow:hidden;
- background:radial-gradient(120% 120% at 100% 0%,#3a3a42 0%,transparent 55%),radial-gradient(90% 90% at 0% 100%,#24242a 0%,transparent 60%),linear-gradient(135deg,#0c0c0f,#1a1a1f);
- box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12);transform:perspective(900px) rotateX(var(--rx,4deg)) rotateY(var(--ry,-8deg));transition:transform .3s ease-out;display:grid;grid-template-rows:auto 1fr auto}
-.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,rgba(220,220,230,.12) 50%,transparent 62%);background-size:250% 100%;background-position:var(--sx,60%) 0;mix-blend-mode:screen;pointer-events:none}
+.idc{position:relative;aspect-ratio:1.586;width:min(520px,100%);margin-inline:auto;border-radius:26px;padding:clamp(18px,3vw,28px);color:#EEF1FF;overflow:hidden;
+ background:radial-gradient(120% 120% at 100% 0%,#2a2f8f 0%,transparent 55%),radial-gradient(90% 90% at 0% 100%,#0f5f6a 0%,transparent 60%),linear-gradient(135deg,#0b1030,#111a48);
+ box-shadow:0 40px 80px -30px rgba(10,16,60,.7),inset 0 0 0 1px rgba(255,255,255,.12);transform:perspective(900px) rotateX(var(--rx,4deg)) rotateY(var(--ry,-8deg));transition:transform .3s ease-out;display:grid;grid-template-rows:auto 1fr auto}
+.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,rgba(160,200,255,.12) 50%,transparent 62%);background-size:250% 100%;background-position:var(--sx,60%) 0;mix-blend-mode:screen;pointer-events:none}
 .idc .hd{display:flex;justify-content:space-between;align-items:center;font:700 .78rem/1 var(--body);opacity:.8}
 .idc .hd svg{width:42px;height:42px}
 .idc .nm{align-self:center}
@@ -472,11 +472,10 @@ BRAND_CSS = '''
 @media(max-width:860px){.marks{grid-template-columns:1fr 1fr}}
 .marks .card{display:grid;justify-items:center;gap:12px;text-align:center}
 .marks img,.marks svg{width:96px;height:96px;border-radius:24px}
-#lg2 svg{filter:invert(.9)}
 .logos + .list-check{margin-top:28px}
 '''
 def brand_body():
-    colours = [('Void','#050506','#F2F2F3','bg'),('Deep space','#0B0B0E','#FAFAFB','bg2'),('Graphite','#16161A','#E4E4E8','card'),('Steel','#3A3A42','#C4C4CB','steel'),('Smoke','#6E6E78','#8A8A93','smoke'),('Silver','#9A9AA4','#55555E','silver'),('Mist','#D6D6DE','#2A2A30','mist'),('Starlight','#F4F4F6','#0B0B0D','ink')]
+    colours = [('Night','#070A18','#F4F6FC','bg'),('ClivEdu blue','#5B7CFF','#2F55E8','blue'),('Class turquoise','#22CFC6','#0B8E88','turq'),('Sprachwerk gold','#F5C04A','#9A7000','gold'),('Vaqt green','#3DDC97','#13884F','green'),('Vault amber','#FF9B3D','#B35A00','amber'),('Shop pomegranate','#FF5C7A','#D22A50','rose'),('Glow violet','#9B7BFF','#6A45E0','violet')]
     sw = ''.join(f'<button data-copy="{d}" style="--c:{d}" data-reveal="{i*40}"><span class="chipc"></span><span class="txt"><b>{esc(n)}</b><code>{T("b.night","Night","Tun","Ночь")} {d} · {T("b.day","Day","Kun","День")} {l}</code></span></button>' for i,(n,d,l,v) in enumerate(colours))
     m = mark('bm1', None)
     J('b.svgc','SVG copied','SVG nusxalandi','SVG скопирован')
@@ -488,17 +487,17 @@ def brand_body():
 <section class="band tight" style="padding-top:0"><div class="wrap">
 {sh('b.m.l','The mark','Belgi','Знак','b.m.h','A star that opens into a C','C ga ochiladigan yulduz','Звезда, раскрывающаяся в C',('b.m.p','An eight-point star from Uzbek tilework, open on the right like a C, with one planet on its orbit.','O‘zbek koshinkorligidagi sakkiz qirrali yulduz, o‘ng tomonda C kabi ochiq, orbitasida bitta sayyora bilan.','Восьмиконечная звезда из узбекских изразцов, открытая справа как буква C, с одной планетой на орбите.'))}
 <div class="grid logos">
-<div class="lg" data-reveal><div class="stage" style="background:#050506" id="lg1">{mark('bl1')}</div><div class="row"><b>{T('b.l1','On night','Tun fonida','На тёмном')}</b><button class="btn ghost sm" data-svg="lg1" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
-<div class="lg" data-reveal="60"><div class="stage" style="background:#F2F2F3" id="lg2">{mark('bl2')}</div><div class="row"><b>{T('b.l2','On day','Kun fonida','На светлом')}</b><button class="btn ghost sm" data-svg="lg2" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
-<div class="lg" data-reveal="120"><div class="stage wm" style="background:#0B0B0E;color:#F4F4F6" id="lg3">{mark('bl3')}<b>Clive</b></div><div class="row"><b>{T('b.l3','Wordmark','So‘z belgisi','Логотип со словом')}</b><button class="btn ghost sm" data-svg="lg3" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-wordmark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal><div class="stage" style="background:#070A18" id="lg1">{mark('bl1')}</div><div class="row"><b>{T('b.l1','On night','Tun fonida','На тёмном')}</b><button class="btn ghost sm" data-svg="lg1" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal="60"><div class="stage" style="background:#F4F6FC" id="lg2">{mark('bl2')}</div><div class="row"><b>{T('b.l2','On day','Kun fonida','На светлом')}</b><button class="btn ghost sm" data-svg="lg2" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal="120"><div class="stage wm" style="background:#0B1024;color:#EEF1FF" id="lg3">{mark('bl3')}<b>Clive</b></div><div class="row"><b>{T('b.l3','Wordmark','So‘z belgisi','Логотип со словом')}</b><button class="btn ghost sm" data-svg="lg3" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-wordmark.svg" download>{ic('download')}</a></div></div>
 </div>
 <ul class="list-check mt3" style="max-width:760px">
 <li>{ic('check')}{T('b.r1','Keep the opening on the right. That’s the C.','Ochiq tomonni o‘ngda qoldiring. Bu — C.','Оставляйте разрыв справа. Это и есть C.')}</li>
 <li>{ic('check')}{T('b.r2','Give the mark space around it, at least the size of its planet.','Belgi atrofida kamida sayyorasi kattaligida bo‘sh joy qoldiring.','Оставляйте вокруг знака место не меньше размера его планеты.')}</li>
-<li>{ic('check')}{T('b.r3','Stay in black, white and grey. Colour comes only from real screenshots.','Qora, oq va kulrangda qoling. Rang faqat haqiqiy skrinshotlardan keladi.','Держитесь чёрного, белого и серого. Цвет приходит только со скриншотов.')}</li>
+<li>{ic('check')}{T('b.r3','Each product keeps its own colour; don’t swap them.','Har bir mahsulot o‘z rangini saqlaydi; ularni almashtirmang.','У каждого продукта свой цвет; не меняйте их местами.')}</li>
 </ul></div></section>
 <section class="band"><div class="wrap">
-{sh('b.c.l','Colours','Ranglar','Цвета','b.c.h','Black, white and the greys between','Qora, oq va ular orasidagi kulranglar','Чёрный, белый и серые между ними',('b.c.p','Tap a shade to copy its night hex. By day the scale flips, so text stays readable on light backgrounds.','Rangni bosing — tun HEX kodi nusxalanadi. Kunduzi shkala teskari bo‘ladi, shuning uchun matn och fonda ham o‘qiladi.','Нажмите на оттенок, чтобы скопировать ночной HEX. Днём шкала переворачивается, и текст читается на светлом фоне.'))}
+{sh('b.c.l','Colours','Ranglar','Цвета','b.c.h','One colour per planet','Har bir sayyoraga bitta rang','Один цвет на планету',('b.c.p','Tap a colour to copy its night hex. Day values are darker so text stays readable on light backgrounds.','Rangni bosing — tun HEX kodi nusxalanadi. Kun qiymatlari to‘qroq, shunda matn och fonda ham o‘qiladi.','Нажмите на цвет, чтобы скопировать ночной HEX. Дневные значения темнее, чтобы текст читался на светлом фоне.'))}
 <div class="grid sw">{sw}</div></div></section>
 <section class="band"><div class="wrap">
 {sh('b.t.l','Type','Shriftlar','Шрифты','b.t.h','Unbounded and Manrope','Unbounded va Manrope','Unbounded и Manrope')}
@@ -607,29 +606,29 @@ ME_CSS = '''
 .cidwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
 @media(max-width:980px){.cidwrap{grid-template-columns:1fr}}
 .cidstage{perspective:1600px;padding:clamp(6px,2vw,24px) 0;position:relative}
-.cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.12),transparent);filter:blur(40px);opacity:.7;z-index:-1}
+.cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--violet) 45%,transparent),transparent);filter:blur(40px);opacity:.7;z-index:-1}
 .cidcard{--rx:0deg;--ry:0deg;--hx:50%;--hy:30%;--ha:40deg;width:min(100%,640px);margin:0 auto;aspect-ratio:1.586;container-type:inline-size;position:relative;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;transform-style:preserve-3d;cursor:grab}
 .cidin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .cidcard.flip .cidin{transform:rotateY(180deg)}
-.cidcard .face{position:absolute;inset:0;border-radius:5.4cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07071c;color:#fff;box-shadow:0 4cqw 9cqw -3cqw rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.16) inset,0 1px 0 rgba(255,255,255,.35) inset}
+.cidcard .face{position:absolute;inset:0;border-radius:5.4cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#07071c;color:#fff;box-shadow:0 4cqw 9cqw -3cqw rgba(60,30,200,.65),0 0 0 1px rgba(255,255,255,.16) inset,0 1px 0 rgba(255,255,255,.35) inset}
 .cidcard .back{transform:rotateY(180deg)}
 .cidcard canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
-.cidcard .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:conic-gradient(from var(--ha) at var(--hx) var(--hy),#ffffff,#6e6e78,#e6e6ee,#3a3a42,#ffffff);mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);-webkit-mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);transition:opacity .3s}
+.cidcard .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:conic-gradient(from var(--ha) at var(--hx) var(--hy),#ff6fae,#f5c04a,#22cfc6,#9b7bff,#ff6fae);mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);-webkit-mask:linear-gradient(115deg,transparent 20%,#000 45%,transparent 60%,#000 80%,transparent);transition:opacity .3s}
 .cidcard:hover .holo{opacity:.45}
 .cidcard .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--hx) var(--hy),rgba(255,255,255,.22),transparent 45%);mix-blend-mode:overlay}
 .specimen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:700 11cqw/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.22);pointer-events:none;z-index:3}
 .cf,.cb{position:absolute;inset:0;padding:4.6cqw 5.2cqw 3.6cqw;display:flex;flex-direction:column;z-index:2;font-size:2.4cqw;text-shadow:0 1px 3px rgba(4,3,20,.9),0 0 14px rgba(4,3,20,.85)}
 .cf header{display:flex;justify-content:space-between;align-items:flex-start}
 .cf .brand{display:flex;align-items:center;gap:1.2cqw;font:700 2.1cqw/1 var(--head);letter-spacing:.32em;opacity:.92}
-.cf .brand svg,.rank svg{width:3cqw;height:3cqw;color:#fff;filter:drop-shadow(0 0 1cqw rgba(255,255,255,.6))}
+.cf .brand svg,.rank svg{width:3cqw;height:3cqw;color:#f5c04a;filter:drop-shadow(0 0 1cqw rgba(245,192,74,.7))}
 .cf .ttl{text-align:right;line-height:1}
-.cf .ttl b{display:block;font:700 7.4cqw/1 var(--head);letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#bdbdc8 45%,#ffffff 70%,#8e8e9a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2cqw rgba(255,255,255,.35))}
+.cf .ttl b{display:block;font:700 7.4cqw/1 var(--head);letter-spacing:-.02em;background:linear-gradient(100deg,#fff 10%,#cbbcff 40%,#7ff1e8 70%,#ffd6f0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 2cqw rgba(155,123,255,.55))}
 .cf .ttl small{display:block;margin-top:.8cqw;font-size:1.6cqw;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
 .cf .mid{flex:1;display:flex;gap:4.2cqw;align-items:center;position:relative;min-height:0}
-.cf .ph{flex:none;width:25cqw;aspect-ratio:1;border-radius:4.4cqw;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#26262c,#0b0b0e);box-shadow:0 0 0 .5cqw rgba(255,255,255,.85),0 0 0 1.1cqw rgba(160,160,172,.5),0 0 6cqw rgba(255,255,255,.25)}
+.cf .ph{flex:none;width:25cqw;aspect-ratio:1;border-radius:4.4cqw;position:relative;display:grid;place-items:center;background:linear-gradient(135deg,#2b1a6b,#0d1a3a);box-shadow:0 0 0 .5cqw rgba(255,255,255,.85),0 0 0 1.1cqw rgba(155,123,255,.55),0 0 6cqw rgba(155,123,255,.7)}
 .cf .ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cf .ph b{font:700 10cqw/1 var(--head)}
-.cf .ph.rk4,.cf .ph.rk5,.cf .ph.rk6{box-shadow:0 0 0 .5cqw #fff,0 0 0 1.1cqw rgba(255,255,255,.7),0 0 7cqw rgba(255,255,255,.5)}
+.cf .ph.rk4,.cf .ph.rk5,.cf .ph.rk6{box-shadow:0 0 0 .5cqw #fff4c9,0 0 0 1.1cqw rgba(245,192,74,.75),0 0 7cqw rgba(245,192,74,.6)}
 .cf .info{min-width:0;flex:1}
 .cf .info>small,.cf dt{display:block;font-size:1.5cqw;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
 .cf .nm{font:700 5cqw/1.05 var(--head);margin:.6cqw 0 1.2cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
@@ -637,13 +636,13 @@ ME_CSS = '''
 .cf dl{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw 3cqw;margin:2.2cqw 0 0}
 .cf dl .wide{grid-column:1/-1}
 .cf dd{margin:.4cqw 0 0;font-weight:700;font-size:2.4cqw}
-.cf dd.num{font:600 3.6cqw/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff;filter:drop-shadow(0 0 1.2cqw rgba(4,3,20,.95)) drop-shadow(0 0 .6cqw rgba(255,255,255,.35))}
+.cf dd.num{font:600 3.6cqw/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff4d6;filter:drop-shadow(0 0 1.2cqw rgba(4,3,20,.95)) drop-shadow(0 0 .6cqw rgba(245,192,74,.45))}
 .cf .chip{width:7.4cqw;margin:.4cqw 2.6cqw 0 auto;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.5))}
 .cf .nm.long{font-size:3.8cqw;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .cidside p svg{display:inline-block;width:16px;height:16px;vertical-align:-3px}
 .cf .ttl b,.cf dd.num{text-shadow:none}
 .cf .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;margin-top:2cqw}
-.cf .stats span{display:flex;flex-direction:column;gap:.3cqw;padding:1.2cqw 1.6cqw;border-radius:2cqw;background:rgba(8,8,10,.5);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:1.55cqw;opacity:.95;line-height:1.15}
+.cf .stats span{display:flex;flex-direction:column;gap:.3cqw;padding:1.2cqw 1.6cqw;border-radius:2cqw;background:rgba(10,8,40,.42);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:1.55cqw;opacity:.95;line-height:1.15}
 .cf .stats b,.cf .mrz{margin-top:1.8cqw;font:500 1.75cqw/1.35 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;opacity:.5;white-space:nowrap;overflow:hidden}
 .cb .stripe{position:absolute;left:0;right:0;top:4.5cqw;height:6.5cqw;background:linear-gradient(90deg,#0a0a14,#1b1840 50%,#0a0a14);opacity:.85}
 .cb .bst b{font-size:2.8cqw}
@@ -675,10 +674,10 @@ ME_CSS = '''
 
 .cb .phead{position:relative;margin-top:8.4cqw;display:flex;justify-content:space-between;align-items:center}
 .cb .phead small{font-size:1.6cqw;letter-spacing:.22em;text-transform:uppercase;opacity:.8}
-.cb .phead .emb{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 1.6cqw;border-radius:99px;font:700 1.8cqw/1 var(--head);background:rgba(8,8,10,.55);border:1px solid rgba(255,255,255,.25)}
-.cb .phead .emb svg{width:2.6cqw;height:2.6cqw;color:#fff}
+.cb .phead .emb{display:inline-flex;align-items:center;gap:.8cqw;padding:.6cqw 1.6cqw;border-radius:99px;font:700 1.8cqw/1 var(--head);background:rgba(10,8,40,.5);border:1px solid rgba(255,255,255,.25)}
+.cb .phead .emb svg{width:2.6cqw;height:2.6cqw;color:#f5c04a}
 .cb .pass{position:relative;margin-top:1.6cqw;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2cqw}
-.cb .pt{position:relative;display:flex;flex-direction:column;gap:.25cqw;padding:1cqw 1.3cqw .9cqw;border-radius:2cqw;background:rgba(8,8,10,.55);border:1px solid color-mix(in srgb,var(--pc,#fff) 55%,transparent);backdrop-filter:blur(8px);min-width:0}
+.cb .pt{position:relative;display:flex;flex-direction:column;gap:.25cqw;padding:1cqw 1.3cqw .9cqw;border-radius:2cqw;background:rgba(10,8,40,.5);border:1px solid color-mix(in srgb,var(--pc,#fff) 55%,transparent);backdrop-filter:blur(8px);min-width:0}
 .cb .pt svg{width:2.6cqw;height:2.6cqw;color:var(--pc,#fff);filter:drop-shadow(0 0 1cqw var(--pc,#fff))}
 .cb .pt b{font:700 1.6cqw/1.1 var(--head);overflow-wrap:anywhere}
 .cb .pt small{font-size:1.3cqw;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

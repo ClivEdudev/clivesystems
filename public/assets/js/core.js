@@ -333,11 +333,11 @@
   document.addEventListener('keydown', function (e) {
     if (!e.key || e.key.length !== 1) return;
     egg = (egg + e.key.toLowerCase()).slice(-5);
-    if (egg === 'clive') { starBurst(); bloom(1, 0); }
+    if (egg === 'clive') starBurst();
   });
   function starBurst() {
-    if (root.getAttribute('data-motion') === 'reduced') { toast('★ ' + t('col.egg')); return; }
-    var cols = ['#3DDC97', '#F5C04A', '#5B7CFF', '#22CFC6', '#FF9B3D', '#FF5C7A', '#A98BFF'];
+    if (root.getAttribute('data-motion') === 'reduced') { toast('★ Clive'); return; }
+    var cols = ['#5B7CFF', '#22CFC6', '#F5C04A', '#3DDC97', '#FF9B3D', '#FF5C7A', '#9B7BFF'];
     for (var i = 0; i < 36; i++) {
       (function (i) {
         var s = document.createElement('div'); var sz = 10 + Math.random() * 18;
@@ -348,125 +348,11 @@
         setTimeout(function () { s.remove(); }, 1500);
       })(i);
     }
-    toast('★ ' + t('col.egg'));
-  }
-
-
-  /* ---------- colour that happens: the site stays black and white, and colour shows up only when something happens ---------- */
-  var HUES = { vaqt: '#3DDC97', sprachwerk: '#F5C04A', clivedu: '#5B7CFF', class: '#22CFC6', vault: '#FF9B3D', shop: '#FF5C7A', reja: '#A98BFF', work: '#8FB3FF', live: '#FF6A3D' };
-  function hueOf(href) {
-    if (!href) return null; href = String(href).toLowerCase();
-    if (/vaqt/.test(href)) return HUES.vaqt;
-    if (/reja/.test(href)) return HUES.reja;
-    if (/sprachwerk/.test(href)) return HUES.sprachwerk;
-    if (/vault|wondervault/.test(href)) return HUES.vault;
-    if (/products\/class|clivedu\.me|learn\.html/.test(href)) return HUES.class;
-    if (/clivedu|mellifluous/.test(href)) return HUES.clivedu;
-    if (/shop|whop/.test(href)) return HUES.shop;
-    if (/work\.html|netlify\.app/.test(href)) return HUES.work;
-    return null;
-  }
-  function calm() { return root.getAttribute('data-motion') === 'reduced'; }
-
-  /* bloom: colour comes back for a while after you earn it (a finished focus session, the easter egg) */
-  function bloomState() {
-    var b = load('clive.bloom', null); if (!b || !b.start) return null;
-    var age = Date.now() - b.start;
-    if (age < b.full) return { kind: 'full', next: b.full - age };
-    if (age < b.full + (b.soft || 0)) return { kind: 'soft', next: b.full + b.soft - age };
-    return null;
-  }
-  var bloomT = 0;
-  function applyBloom() {
-    clearTimeout(bloomT);
-    var st = bloomState(), was = root.getAttribute('data-bloom');
-    if (st) root.setAttribute('data-bloom', st.kind); else root.removeAttribute('data-bloom');
-    if ((st && st.kind) !== was) document.dispatchEvent(new CustomEvent('clive:settings'));
-    if (st) bloomT = setTimeout(applyBloom, Math.min(st.next + 50, 2147483000));
-  }
-  function bloom(fullMin, softMin, msgKey) {
-    save('clive.bloom', { start: Date.now(), full: fullMin * 60000, soft: (softMin || 0) * 60000 });
-    applyBloom();
-    if (msgKey) toast(t(msgKey));
-  }
-  window.addEventListener('storage', function (e) { if (e.key === 'clive.bloom') applyBloom(); });
-
-  /* the sky follows Tashkent's clock: night blue, sunrise amber, pale day, golden hour, dusk pink */
-  function todHue() {
-    var h = tash().getUTCHours() + tash().getUTCMinutes() / 60;
-    if (h < 5) return '#3B4FB8'; if (h < 8) return '#FF9B4A'; if (h < 16) return '#9FC3FF'; if (h < 19) return '#FFB15C'; if (h < 21.5) return '#FF5C9A'; return '#3B4FB8';
-  }
-  function layers() {
-    var a = document.createElement('div'); a.className = 'todsky'; a.setAttribute('aria-hidden', 'true');
-    var b = document.createElement('div'); b.className = 'sectint'; b.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(a); document.body.appendChild(b);
-    function tod() { a.style.setProperty('--tod', todHue()); }
-    tod(); setInterval(tod, 600000);
-    return b;
-  }
-
-  /* cards and pills that lead to a product carry its colour, shown on hover and while they sit in the middle of the screen */
-  function tagHues(tint) {
-    var seen = [];
-    $$('a.card, .card, a.chip, .planets a, .bento > *').forEach(function (el) {
-      var a = el.matches('a') ? el : el.querySelector('a[href]'); if (!a) return;
-      var h = hueOf(a.getAttribute('href')); if (!h) return;
-      el.style.setProperty('--hue', h); el.setAttribute('data-hue', ''); if (el.classList.contains('card')) seen.push(el);
-    });
-    if (!seen.length || !('IntersectionObserver' in window)) return;
-    var on = [];
-    var io = new IntersectionObserver(function (en) {
-      en.forEach(function (x) { var i = on.indexOf(x.target); if (x.isIntersecting && i < 0) on.push(x.target); if (!x.isIntersecting && i >= 0) on.splice(i, 1); });
-      var last = on[on.length - 1];
-      tint.style.backgroundColor = last ? last.style.getPropertyValue('--hue') : 'transparent';
-      tint.classList.toggle('on', !!last);
-    }, { rootMargin: '-42% 0px -42% 0px' });
-    seen.forEach(function (e) { io.observe(e); });
-  }
-
-  /* ink: clicking a link spills the colour of where you're going, and the next page opens out of it */
-  function inkGo(href, x, y, hue) {
-    if (calm() || !hue) { location.href = href; return; }
-    var d = document.createElement('div'); d.className = 'ink'; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.background = 'radial-gradient(circle, ' + hue + ' 0%, color-mix(in srgb, ' + hue + ' 55%, #050506) 100%)';
-    var R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.body.appendChild(d);
-    try { sessionStorage.setItem('clive.ink', hue); } catch (e) {}
-    requestAnimationFrame(function () { requestAnimationFrame(function () { d.style.transform = 'translate(-50%,-50%) scale(' + (R / 10 + 1).toFixed(1) + ')'; }); });
-    setTimeout(function () { location.href = href; }, 420);
-  }
-  function inkInit() {
-    var inc = null; try { inc = sessionStorage.getItem('clive.ink'); sessionStorage.removeItem('clive.ink'); } catch (e) {}
-    if (inc && !calm()) {
-      var o = document.createElement('div'); o.className = 'inkin'; o.style.background = 'radial-gradient(circle at 50% 50%, ' + inc + ', color-mix(in srgb, ' + inc + ' 55%, #050506))'; document.body.appendChild(o);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('go'); }); });
-      setTimeout(function () { o.remove(); }, 900);
-    }
-    window.addEventListener('pageshow', function () { $$('.ink').forEach(function (e) { e.remove(); }); });
-    document.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-copy')) return;
-      var raw = a.getAttribute('href'); if (!raw || raw.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(raw)) return;
-      var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
-      if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
-      var hue = hueOf(raw) || (calm() ? null : '#E6E6EA');
-      e.preventDefault(); inkGo(a.href, e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, hue);
-    });
-  }
-
-  /* class-live mode: while an English lesson is on, the site shows it */
-  function liveInit() {
-    function check() { var n = nextClass(), on = !!(n && n.live); var was = root.hasAttribute('data-live'); if (on) root.setAttribute('data-live', ''); else root.removeAttribute('data-live'); if (on && !was) document.dispatchEvent(new CustomEvent('clive:live', { detail: n })); }
-    check(); setInterval(check, 60000);
-  }
-
-  function colourInit() {
-    applyBloom();
-    var tint = layers();
-    tagHues(tint); inkInit(); liveInit();
+    toast('★ Clive');
   }
 
   /* ---------- boot ---------- */
-  window.Clive = { hueOf: hueOf, HUES: HUES, bloom: bloom, inkGo: inkGo, t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); colourInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  window.Clive = { t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
