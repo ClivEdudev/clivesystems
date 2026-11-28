@@ -288,15 +288,16 @@ body{background:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55),transpa
 .btn::after{content:"";position:absolute;inset:-5px -8px;z-index:-1;background:color-mix(in srgb,var(--ink) 62%,transparent);-webkit-mask:var(--scrA) center/100% 100% no-repeat;mask:var(--scrA) center/100% 100% no-repeat;pointer-events:none}
 .btn.pri{color:var(--bg)}.btn.pri::before{background:var(--grad)}.btn.pri::after{background:var(--acc)}
 .btn.ghost::before{background:transparent}
-.btn:hover::before{transform:translate(3px,-2px) rotate(-.6deg)}
-.btn:hover::after{animation:rboil .36s steps(1) infinite}
-.btn:hover{transform:rotate(-.8deg)}.btn:active{transform:rotate(.6deg) scale(.96)}
+@media (hover:hover) and (pointer:fine){.btn:hover::before{transform:translate(3px,-2px) rotate(-.6deg)}.btn:hover::after{animation:rboil .36s steps(1) infinite}.btn:hover{transform:rotate(-.8deg)}}.btn:active{transform:rotate(.6deg) scale(.96)}
 @keyframes rboil{0%{-webkit-mask-image:var(--scrA);mask-image:var(--scrA)}33%{-webkit-mask-image:var(--scrB);mask-image:var(--scrB)}66%{-webkit-mask-image:var(--scrC);mask-image:var(--scrC)}}
 .card,.task,.stat,.note,.empty,.choice{border-color:transparent!important;border-radius:6px!important;background:var(--skA) center/100% 100% no-repeat,var(--card)!important}
 .card:nth-of-type(3n+2),.task:nth-of-type(3n+2),.stat:nth-of-type(3n+2),.note:nth-of-type(3n+2){background:var(--skB) center/100% 100% no-repeat,var(--card)!important}
 .card:nth-of-type(3n),.task:nth-of-type(3n),.stat:nth-of-type(3n),.note:nth-of-type(3n){background:var(--skC) center/100% 100% no-repeat,var(--card)!important}
 .chip,.seg,.tabs,.search,.ib,.in:not(select),.qnote textarea{border-color:transparent!important;border-radius:3px!important;background-image:var(--skwA)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 .chip:nth-child(even){background-image:var(--skwB)!important}
-.task:hover,.choice:hover{animation:rsk .36s steps(1) infinite}
+@media (hover:hover) and (pointer:fine){.task:hover,.choice:hover{animation:rsk .36s steps(1) infinite}}
 @keyframes rsk{0%{background:var(--skA) center/100% 100% no-repeat,var(--card)}33%{background:var(--skB) center/100% 100% no-repeat,var(--card)}66%{background:var(--skC) center/100% 100% no-repeat,var(--card)}}
 :root[data-motion=reduced] .btn:hover::after,:root[data-motion=reduced] .task:hover{animation:none}
+
+.quiet .view{animation:none}
+.aurora{display:none}
