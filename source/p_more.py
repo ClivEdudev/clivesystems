@@ -686,6 +686,7 @@ ME_CSS = '''
 .cb .pt.soon{--pc:rgba(255,255,255,.5);border-style:dashed;opacity:.7}.cb .pt.soon svg{color:#fff;filter:none}
 .cb .pt.more{justify-content:center;align-items:center;text-align:center}.cb .pt.more b{font-size:3.4cqw}
 .cb .cons svg{height:5.5cqw}
+.cdel.on{display:grid;gap:10px;align-items:stretch}.cdel label{display:flex;gap:8px;align-items:center}
 .plist{display:grid;gap:8px}
 .plist>a{display:grid;grid-template-columns:36px 1fr 18px;gap:12px;align-items:center;padding:8px 12px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
 .plist>a:hover{border-color:var(--pc);transform:translateX(2px)}

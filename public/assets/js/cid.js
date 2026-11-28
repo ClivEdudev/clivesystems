@@ -26,6 +26,7 @@
       back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'It works only while you are signed in with Telegram.',
       daily: 'daily challenges', games: 'games played', best: 'best game', plants: 'plants grown', quizzes: 'quizzes', copy: 'Copy number', copied: 'c-ID number copied',
       rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy'],
+      del: 'Delete my c-ID', delq: 'This deletes your c-ID: the number is retired forever, your photo and the progress saved by every app (Vaqt, Reja, Sprachwerk, Vault Studio…) are deleted, and you are signed out everywhere. Signing in again later opens a brand-new c-ID with a new number.', delclass: 'Also delete my English class points on clivedu.me', deltype: 'Type the last 4 digits of your number to confirm', delyes: 'Delete forever', deldone: 'Your c-ID was deleted',
       newno: 'New card number', newnoq: 'Retire this number and get a new one? Your name, picture and all progress stay. The old number is never used again.', newnoyes: 'Yes, new number', newnodone: 'Your new c-ID number is ready',
       pass: 'This pass opens', soon: 'Coming soon', more: 'and more', linked: 'Linked', open: 'Open', locked: 'Sign in',
       s_class: 'English class', s_clivedu: 'Word Galaxy', s_sprachwerk: 'German', s_vaqt: 'Focus garden', s_reja: 'Study planner', s_vault: 'Video studio',
@@ -53,6 +54,7 @@
       back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'U faqat Telegram orqali kirganingizda ishlaydi.',
       daily: 'kunlik sinov', games: 'o‘yin', best: 'eng yaxshi o‘yin', plants: 'o‘simlik', quizzes: 'test', copy: 'Raqamni nusxalash', copied: 'c-ID raqami nusxalandi',
       rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika'],
+      del: 'c-ID’ni o‘chirish', delq: 'Bu c-ID’ingizni o‘chiradi: raqam butunlay bekor qilinadi, rasmingiz va barcha ilovalar (Vaqt, Reja, Sprachwerk, Vault Studio…) saqlagan natijalar o‘chiriladi, barcha qurilmalardan chiqasiz. Keyinroq qayta kirsangiz, yangi raqamli yangi c-ID ochiladi.', delclass: 'clivedu.me’dagi ingliz tili ballarimni ham o‘chirish', deltype: 'Tasdiqlash uchun raqamingizning oxirgi 4 ta raqamini kiriting', delyes: 'Butunlay o‘chirish', deldone: 'c-ID’ingiz o‘chirildi',
       newno: 'Yangi karta raqami', newnoq: 'Bu raqam bekor qilinib, yangisi berilsinmi? Ismingiz, rasmingiz va barcha natijalaringiz saqlanadi. Eski raqam boshqa ishlatilmaydi.', newnoyes: 'Ha, yangi raqam', newnodone: 'Yangi c-ID raqamingiz tayyor',
       pass: 'Bu karta ochadi', soon: 'Tez orada', more: 'va boshqalar', linked: 'Ulangan', open: 'Ochiq', locked: 'Kirish',
       s_class: 'Ingliz tili sinfi', s_clivedu: 'So‘z galaktikasi', s_sprachwerk: 'Nemis tili', s_vaqt: 'Fokus bog‘i', s_reja: 'O‘qish rejasi', s_vault: 'Video studiya',
@@ -80,6 +82,7 @@
       back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Она работает, только когда вы вошли через Telegram.',
       daily: 'ежедневных заданий', games: 'игр', best: 'лучшая игра', plants: 'растений', quizzes: 'тестов', copy: 'Скопировать номер', copied: 'Номер c-ID скопирован',
       rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика'],
+      del: 'Удалить мой c-ID', delq: 'Это удалит ваш c-ID: номер аннулируется навсегда, фото и прогресс всех приложений (Vaqt, Reja, Sprachwerk, Vault Studio…) удалятся, и вы выйдете на всех устройствах. Если войти снова, откроется новый c-ID с новым номером.', delclass: 'Также удалить мои баллы по английскому на clivedu.me', deltype: 'Введите последние 4 цифры номера для подтверждения', delyes: 'Удалить навсегда', deldone: 'Ваш c-ID удалён',
       newno: 'Новый номер карты', newnoq: 'Аннулировать этот номер и выдать новый? Имя, фото и весь прогресс сохранятся. Старый номер больше никому не выдаётся.', newnoyes: 'Да, новый номер', newnodone: 'Ваш новый номер c-ID готов',
       pass: 'Эта карта открывает', soon: 'Скоро', more: 'и другое', linked: 'Подключено', open: 'Открыто', locked: 'Войти',
       s_class: 'Класс английского', s_clivedu: 'Галактика слов', s_sprachwerk: 'Немецкий', s_vaqt: 'Сад фокуса', s_reja: 'Учебный план', s_vault: 'Видеостудия',
@@ -358,9 +361,10 @@
           '<button class="btn ghost" data-x="flip">' + C.icon('refresh') + esc(tr('flip')) + '</button>' +
           '<button class="btn ghost" data-x="copy">' + C.icon('copy') + esc(tr('copy')) + '</button></div>' +
           '<p class="small faint mt2">' + C.icon('link') + ' <a href="https://clivedu.me/me/" target="_blank" rel="noopener">' + esc(tr('fromclass')) + '</a></p>' +
-          '<div class="row mt2"><button class="btn ghost sm" data-x="renum">' + C.icon('refresh') + esc(tr('newno')) + '</button><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button></div>' +
+          '<div class="row mt2"><button class="btn ghost sm" data-x="renum">' + C.icon('refresh') + esc(tr('newno')) + '</button><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button><button class="btn ghost sm" data-x="del" style="--c:var(--rose);color:var(--rose)">' + C.icon('trash') + esc(tr('del')) + '</button></div>' +
+          '<div class="confirm mt1 cdel" id="cid-del" role="alert"><p class="small" style="margin:0">' + esc(tr('delq')) + '</p><label class="small"><input type="checkbox" id="cid-delclass"> ' + esc(tr('delclass')) + '</label><input class="input" id="cid-del4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + esc(tr('deltype')) + '"><div class="row"><button class="btn primary sm" data-x="del2" style="--c:var(--rose)">' + esc(tr('delyes')) + '</button><button class="btn ghost sm" data-x="del0">' + esc(tr('deny')) + '</button></div></div>' +
           passList() +
-          '<div class="confirm mt1" id="cid-renum" role="alert"><span>' + esc(tr('newnoq')) + '</span><button class="btn primary sm" data-x="renum2" style="--c:var(--violet);--ci:#120a2b">' + esc(tr('newnoyes')) + '</button><button class="btn ghost sm" data-x="renum0">' + esc(tr('keep')) + '</button></div>' +
+          '<div class="confirm mt1" id="cid-renum" role="alert"><span>' + esc(tr('newnoq')) + '</span><button class="btn primary sm" data-x="renum2" style="--c:var(--violet);--ci:#120a2b">' + esc(tr('newnoyes')) + '</button><button class="btn ghost sm" data-x="renum0">' + esc(tr('deny')) + '</button></div>' +
           '<div class="confirm mt1" id="cid-outall" role="alert"><span>' + esc(tr('outallq')) + '</span><button class="btn primary sm" data-x="outall2" style="--c:var(--rose)">' + esc(tr('yes')) + '</button><button class="btn ghost sm" data-x="outall0">' + esc(tr('keep')) + '</button></div>';
       } else if (loginState) {
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('send') + '@clivedubot</span><h2 class="mt1">' + esc(tr('get')) + '</h2>';
@@ -397,6 +401,15 @@
       if (x === 'name') return nameSheet();
       if (x === 'out') { api('/logout', { method: 'POST' }).catch(function () {}); return signOut(); }
       if (x === 'outall') return $('#cid-outall').classList.add('on');
+      if (x === 'del') return $('#cid-del').classList.add('on');
+      if (x === 'del0') return $('#cid-del').classList.remove('on');
+      if (x === 'del2') {
+        var four = ($('#cid-del4').value || '').trim();
+        b.disabled = true;
+        return api('/cid/delete', { method: 'POST', json: { confirm: four, classToo: $('#cid-delclass').checked } }).then(function () {
+          C.toast(tr('deldone')); try { localStorage.removeItem('clive.cid.sync'); } catch (e) {} signOut();
+        }).catch(function (e) { b.disabled = false; err = (e && e.error) || tr('fail'); render(); });
+      }
       if (x === 'renum') return $('#cid-renum').classList.add('on');
       if (x === 'renum0') return $('#cid-renum').classList.remove('on');
       if (x === 'renum2') {
