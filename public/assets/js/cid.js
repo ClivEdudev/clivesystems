@@ -26,6 +26,7 @@
       back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'It works only while you are signed in with Telegram.',
       daily: 'daily challenges', games: 'games played', best: 'best game', plants: 'plants grown', quizzes: 'quizzes', copy: 'Copy number', copied: 'c-ID number copied',
       rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy'],
+      newno: 'New card number', newnoq: 'Retire this number and get a new one? Your name, picture and all progress stay. The old number is never used again.', newnoyes: 'Yes, new number', newnodone: 'Your new c-ID number is ready',
       pass: 'This pass opens', soon: 'Coming soon', more: 'and more', linked: 'Linked', open: 'Open', locked: 'Sign in',
       s_class: 'English class', s_clivedu: 'Word Galaxy', s_sprachwerk: 'German', s_vaqt: 'Focus garden', s_reja: 'Study planner', s_vault: 'Video studio',
       p_ru: 'Russian', p_math: 'Mathematics', p_web: 'Web development',
@@ -52,6 +53,7 @@
       back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'U faqat Telegram orqali kirganingizda ishlaydi.',
       daily: 'kunlik sinov', games: 'o‘yin', best: 'eng yaxshi o‘yin', plants: 'o‘simlik', quizzes: 'test', copy: 'Raqamni nusxalash', copied: 'c-ID raqami nusxalandi',
       rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika'],
+      newno: 'Yangi karta raqami', newnoq: 'Bu raqam bekor qilinib, yangisi berilsinmi? Ismingiz, rasmingiz va barcha natijalaringiz saqlanadi. Eski raqam boshqa ishlatilmaydi.', newnoyes: 'Ha, yangi raqam', newnodone: 'Yangi c-ID raqamingiz tayyor',
       pass: 'Bu karta ochadi', soon: 'Tez orada', more: 'va boshqalar', linked: 'Ulangan', open: 'Ochiq', locked: 'Kirish',
       s_class: 'Ingliz tili sinfi', s_clivedu: 'So‘z galaktikasi', s_sprachwerk: 'Nemis tili', s_vaqt: 'Fokus bog‘i', s_reja: 'O‘qish rejasi', s_vault: 'Video studiya',
       p_ru: 'Rus tili', p_math: 'Matematika', p_web: 'Veb-dasturlash',
@@ -78,6 +80,7 @@
       back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Она работает, только когда вы вошли через Telegram.',
       daily: 'ежедневных заданий', games: 'игр', best: 'лучшая игра', plants: 'растений', quizzes: 'тестов', copy: 'Скопировать номер', copied: 'Номер c-ID скопирован',
       rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика'],
+      newno: 'Новый номер карты', newnoq: 'Аннулировать этот номер и выдать новый? Имя, фото и весь прогресс сохранятся. Старый номер больше никому не выдаётся.', newnoyes: 'Да, новый номер', newnodone: 'Ваш новый номер c-ID готов',
       pass: 'Эта карта открывает', soon: 'Скоро', more: 'и другое', linked: 'Подключено', open: 'Открыто', locked: 'Войти',
       s_class: 'Класс английского', s_clivedu: 'Галактика слов', s_sprachwerk: 'Немецкий', s_vaqt: 'Сад фокуса', s_reja: 'Учебный план', s_vault: 'Видеостудия',
       p_ru: 'Русский язык', p_math: 'Математика', p_web: 'Веб-разработка',
@@ -355,8 +358,9 @@
           '<button class="btn ghost" data-x="flip">' + C.icon('refresh') + esc(tr('flip')) + '</button>' +
           '<button class="btn ghost" data-x="copy">' + C.icon('copy') + esc(tr('copy')) + '</button></div>' +
           '<p class="small faint mt2">' + C.icon('link') + ' <a href="https://clivedu.me/me/" target="_blank" rel="noopener">' + esc(tr('fromclass')) + '</a></p>' +
-          '<div class="row mt2"><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button></div>' +
+          '<div class="row mt2"><button class="btn ghost sm" data-x="renum">' + C.icon('refresh') + esc(tr('newno')) + '</button><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button></div>' +
           passList() +
+          '<div class="confirm mt1" id="cid-renum" role="alert"><span>' + esc(tr('newnoq')) + '</span><button class="btn primary sm" data-x="renum2" style="--c:var(--violet);--ci:#120a2b">' + esc(tr('newnoyes')) + '</button><button class="btn ghost sm" data-x="renum0">' + esc(tr('keep')) + '</button></div>' +
           '<div class="confirm mt1" id="cid-outall" role="alert"><span>' + esc(tr('outallq')) + '</span><button class="btn primary sm" data-x="outall2" style="--c:var(--rose)">' + esc(tr('yes')) + '</button><button class="btn ghost sm" data-x="outall0">' + esc(tr('keep')) + '</button></div>';
       } else if (loginState) {
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('send') + '@clivedubot</span><h2 class="mt1">' + esc(tr('get')) + '</h2>';
@@ -393,6 +397,14 @@
       if (x === 'name') return nameSheet();
       if (x === 'out') { api('/logout', { method: 'POST' }).catch(function () {}); return signOut(); }
       if (x === 'outall') return $('#cid-outall').classList.add('on');
+      if (x === 'renum') return $('#cid-renum').classList.add('on');
+      if (x === 'renum0') return $('#cid-renum').classList.remove('on');
+      if (x === 'renum2') {
+        b.disabled = true;
+        return api('/cid/renumber', { method: 'POST' }).then(function (j) {
+          me.user = Object.assign(me.user, j.user); me.cidAt = j.cidAt; card.classList.remove('flip'); render(); C.toast(tr('newnodone') + ': ' + fmtNo(me.user.cid));
+        }).catch(function (e) { b.disabled = false; err = (e && e.error) || tr('fail'); render(); });
+      }
       if (x === 'outall0') return $('#cid-outall').classList.remove('on');
       if (x === 'outall2') { api('/logout-all', { method: 'POST' }).catch(function () {}).then(signOut); }
     });
