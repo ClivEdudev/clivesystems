@@ -944,8 +944,11 @@
     else if (view === 'calendar' && (k === 'arrowleft' || k === 'arrowright')) { $('[data-cn="' + (k === 'arrowleft' ? -1 : 1) + '"]').click(); }
   });
   /* keep the Today view live: countdown ring, now line, reminders */
-  setInterval(function () { checkReminders(); if ($('#sheet').hidden && !document.hidden && (view === 'today' || view === 'calendar') && !(document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) render(); }, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkReminders(); if ($('#sheet').hidden) render(); } });
+  /* live updates redraw quietly: no fade-in, and only when the minute has changed (no flicker on phones) */
+  var lastMin = Math.floor(Date.now() / 60000);
+  function quietRender() { var mn = Math.floor(Date.now() / 60000); if (mn === lastMin) return; lastMin = mn; if (window.getSelection && String(window.getSelection())) return; document.body.classList.add('quiet'); render(); setTimeout(function () { document.body.classList.remove('quiet'); }, 50); }
+  setInterval(function () { checkReminders(); if ($('#sheet').hidden && !document.hidden && (view === 'today' || view === 'calendar') && !(document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) quietRender(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkReminders(); if ($('#sheet').hidden && !(document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName))) quietRender(); } });
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').then(function (r) { reg = r; return navigator.serviceWorker.ready; }).then(function (r) { reg = r; }).catch(function () {});
   applyTheme(); route(); checkReminders();
   if (!localStorage.getItem(KEY)) { save(); setTimeout(function () { toast('Your timetable is loaded. Check the class times in Settings.', 'spark', null, function () { go('settings'); }, 'Open'); }, 900); }

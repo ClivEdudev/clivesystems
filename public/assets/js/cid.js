@@ -317,11 +317,19 @@
       card.style.setProperty('--hx', (x * 100).toFixed(1) + '%'); card.style.setProperty('--hy', (y * 100).toFixed(1) + '%'); card.style.setProperty('--ha', (x * 220).toFixed(0) + 'deg');
     });
     stage.addEventListener('pointerleave', function () { ['--rx', '--ry'].forEach(function (k) { card.style.setProperty(k, '0deg'); }); });
-    card.addEventListener('dblclick', function () { card.classList.toggle('flip'); });
-    var fb = document.getElementById('cid-flip'); if (fb) fb.addEventListener('click', function () { card.classList.toggle('flip'); });
+    /* on touch screens the card turns flat (scales to a line, swaps faces, opens again): it looks the same in every browser */
+    var touchy = window.matchMedia && matchMedia('(hover:none),(pointer:coarse)').matches;
+    function turn() {
+      if (!touchy) return card.classList.toggle('flip');
+      card.classList.remove('turning'); void card.offsetWidth; card.classList.add('turning');
+      setTimeout(function () { card.classList.toggle('flip'); }, 250);
+      setTimeout(function () { card.classList.remove('turning'); }, 520);
+    }
+    card.addEventListener('dblclick', turn);
+    var fb = document.getElementById('cid-flip'); if (fb) fb.addEventListener('click', function () { turn(); });
     var tx0 = null;
     card.addEventListener('touchstart', function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
-    card.addEventListener('touchend', function (e) { if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) card.classList.toggle('flip'); tx0 = null; });
+    card.addEventListener('touchend', function (e) { if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) turn(); tx0 = null; });
 
     /* ---------------- side panel ---------------- */
     /* ---------------- the hub: an app asked to sign in with c-ID ---------------- */
@@ -396,7 +404,7 @@
         }).catch(function (e) { b.disabled = false; err = (e && e.error) || tr('fail'); render(); });
       }
       if (x === 'cancel') { stopLogin(); return render(); }
-      if (x === 'flip') return card.classList.toggle('flip');
+      if (x === 'flip') return turn();
       if (x === 'copy') return C.copy(me.user.cid, tr('copied'));
       if (x === 'pic') return picker();
       if (x === 'name') return nameSheet();
