@@ -271,6 +271,8 @@ for k in [('a.top','Back to top','Yuqoriga','Наверх'),('cmd.g.pages','Page
           ('cmd.focus25','Start a 25-minute focus','25 daqiqalik fokusni boshlash','Начать фокус на 25 минут'),('cmd.theme','Switch day / night','Kun / tunni almashtirish','Переключить день / ночь'),
           ('cmd.email','Copy email address','Email manzilini nusxalash','Скопировать email'),('cmd.none','Nothing found','Hech narsa topilmadi','Ничего не найдено'),('ui.copied','Copied','Nusxalandi','Скопировано')]:
     _reg(*k); JS_KEYS.add(k[0])
+for k in [('col.bloom','Your focus brought the colour back','Fokusingiz ranglarni qaytardi','Ваш фокус вернул цвета'),('col.egg','Full colour for one minute','Bir daqiqaga to‘liq rang','Полный цвет на минуту'),('col.live','Class is live right now','Hozir dars ketyapti','Сейчас идёт урок')]:
+    _reg(*k); JS_KEYS.add(k[0])
 
 def footer(root):
     P = lambda key,en,uz,ru,h: f'<li><a href="{root}{h}">{T(key,en,uz,ru)}</a></li>'

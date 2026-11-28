@@ -21,6 +21,7 @@
       var n = C.nextClass(); if (!n) return;
       var lang = C.S.lang, big = $('#nc-big'), sub = $('#nc-sub'), chip = $('#nc-chip'), lab = $('#nc-label');
       chip.textContent = n.c.name; chip.style.setProperty('--c', n.c.c);
+      var card = lab.closest('.card'); if (card) card.classList.toggle('is-live', !!n.live);
       if (n.live) {
         lab.textContent = t('h.nc.live'); big.textContent = n.c.start;
         sub.textContent = C.fmt(t('h.nc.subl'), { group: n.c.name, time: n.c.start });
