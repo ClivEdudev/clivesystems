@@ -75,3 +75,10 @@ CSP = ("default-src 'self'; script-src 'self' " + ' '.join(sorted(_hashes)) + ";
        "worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests")
 w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n")
 print('headers ok,', len(_hashes), 'inline script hash(es)')
+
+# pages point at i18n.js by its content hash; it is written last, so build once more if it changed
+if not os.environ.get('CLIVE_SECOND_PASS'):
+    import subprocess
+    _now = fv('assets/js/i18n.js')
+    if _now not in open(os.path.join(OUT, 'index.html'), encoding='utf-8').read():
+        subprocess.run([sys.executable] + sys.argv, env=dict(os.environ, CLIVE_SECOND_PASS='1'), check=True)
