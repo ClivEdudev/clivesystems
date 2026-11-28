@@ -318,6 +318,7 @@
     });
     stage.addEventListener('pointerleave', function () { ['--rx', '--ry'].forEach(function (k) { card.style.setProperty(k, '0deg'); }); });
     card.addEventListener('dblclick', function () { card.classList.toggle('flip'); });
+    var fb = document.getElementById('cid-flip'); if (fb) fb.addEventListener('click', function () { card.classList.toggle('flip'); });
     var tx0 = null;
     card.addEventListener('touchstart', function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
     card.addEventListener('touchend', function (e) { if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) card.classList.toggle('flip'); tx0 = null; });

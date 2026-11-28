@@ -714,7 +714,7 @@ def me_body():
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap cidwrap">
 <div><div class="cidstage" id="cidstage"><div class="cidcard" id="cidcard" aria-label="c-ID card"></div></div>
-{T('m.hint','Double-click or swipe the card to turn it over.','Kartani aylantirish uchun ikki marta bosing yoki suring.','Дважды нажмите или проведите по карте, чтобы перевернуть её.','p','small faint cidhint')}</div>
+<div class="cidhint"><button class="btn ghost sm" id="cid-flip" type="button">{ic('refresh')}{T('m.flip','Turn the card: see your pass','Kartani aylantiring: kartangiz nimalarni ochadi','Переверните карту: что она открывает')}</button>{T('m.hint','Double-click or swipe the card to turn it over.','Kartani aylantirish uchun ikki marta bosing yoki suring.','Дважды нажмите или проведите по карте, чтобы перевернуть её.','p','small faint mt1')}</div></div>
 <div class="card cidside" id="cidside" aria-live="polite"></div>
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap">
