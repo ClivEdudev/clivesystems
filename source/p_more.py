@@ -312,10 +312,10 @@ def build_shop():
 ABOUT_CSS = '''
 .ab{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,64px);align-items:center}
 @media(max-width:900px){.ab{grid-template-columns:1fr}}
-.idc{position:relative;aspect-ratio:1.586;width:min(520px,100%);margin-inline:auto;border-radius:26px;padding:clamp(18px,3vw,28px);color:#EEF1FF;overflow:hidden;
- background:radial-gradient(120% 120% at 100% 0%,#2a2f8f 0%,transparent 55%),radial-gradient(90% 90% at 0% 100%,#0f5f6a 0%,transparent 60%),linear-gradient(135deg,#0b1030,#111a48);
- box-shadow:0 40px 80px -30px rgba(10,16,60,.7),inset 0 0 0 1px rgba(255,255,255,.12);transform:perspective(900px) rotateX(var(--rx,4deg)) rotateY(var(--ry,-8deg));transition:transform .3s ease-out;display:grid;grid-template-rows:auto 1fr auto}
-.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,rgba(160,200,255,.12) 50%,transparent 62%);background-size:250% 100%;background-position:var(--sx,60%) 0;mix-blend-mode:screen;pointer-events:none}
+.idc{position:relative;aspect-ratio:1.586;width:min(520px,100%);margin-inline:auto;border-radius:26px;padding:clamp(18px,3vw,28px);color:#EEEEF2;overflow:hidden;
+ background:radial-gradient(120% 120% at 100% 0%,#3a3a42 0%,transparent 55%),radial-gradient(90% 90% at 0% 100%,#24242a 0%,transparent 60%),linear-gradient(135deg,#0c0c0f,#1a1a1f);
+ box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12);transform:perspective(900px) rotateX(var(--rx,4deg)) rotateY(var(--ry,-8deg));transition:transform .3s ease-out;display:grid;grid-template-rows:auto 1fr auto}
+.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,rgba(220,220,230,.12) 50%,transparent 62%);background-size:250% 100%;background-position:var(--sx,60%) 0;mix-blend-mode:screen;pointer-events:none}
 .idc .hd{display:flex;justify-content:space-between;align-items:center;font:700 .78rem/1 var(--body);opacity:.8}
 .idc .hd svg{width:42px;height:42px}
 .idc .nm{align-self:center}
@@ -472,9 +472,11 @@ BRAND_CSS = '''
 @media(max-width:860px){.marks{grid-template-columns:1fr 1fr}}
 .marks .card{display:grid;justify-items:center;gap:12px;text-align:center}
 .marks img,.marks svg{width:96px;height:96px;border-radius:24px}
+#lg2 svg{filter:invert(.9)}
+.logos + .list-check{margin-top:28px}
 '''
 def brand_body():
-    colours = [('Night','#070A18','#F4F6FC','bg'),('ClivEdu blue','#5B7CFF','#2F55E8','blue'),('Class turquoise','#22CFC6','#0B8E88','turq'),('Sprachwerk gold','#F5C04A','#9A7000','gold'),('Vaqt green','#3DDC97','#13884F','green'),('Vault amber','#FF9B3D','#B35A00','amber'),('Shop pomegranate','#FF5C7A','#D22A50','rose'),('Glow violet','#9B7BFF','#6A45E0','violet')]
+    colours = [('Void','#050506','#F2F2F3','bg'),('Deep space','#0B0B0E','#FAFAFB','bg2'),('Graphite','#16161A','#E4E4E8','card'),('Steel','#3A3A42','#C4C4CB','steel'),('Smoke','#6E6E78','#8A8A93','smoke'),('Silver','#9A9AA4','#55555E','silver'),('Mist','#D6D6DE','#2A2A30','mist'),('Starlight','#F4F4F6','#0B0B0D','ink')]
     sw = ''.join(f'<button data-copy="{d}" style="--c:{d}" data-reveal="{i*40}"><span class="chipc"></span><span class="txt"><b>{esc(n)}</b><code>{T("b.night","Night","Tun","Ночь")} {d} · {T("b.day","Day","Kun","День")} {l}</code></span></button>' for i,(n,d,l,v) in enumerate(colours))
     m = mark('bm1', None)
     J('b.svgc','SVG copied','SVG nusxalandi','SVG скопирован')
@@ -486,17 +488,17 @@ def brand_body():
 <section class="band tight" style="padding-top:0"><div class="wrap">
 {sh('b.m.l','The mark','Belgi','Знак','b.m.h','A star that opens into a C','C ga ochiladigan yulduz','Звезда, раскрывающаяся в C',('b.m.p','An eight-point star from Uzbek tilework, open on the right like a C, with one planet on its orbit.','O‘zbek koshinkorligidagi sakkiz qirrali yulduz, o‘ng tomonda C kabi ochiq, orbitasida bitta sayyora bilan.','Восьмиконечная звезда из узбекских изразцов, открытая справа как буква C, с одной планетой на орбите.'))}
 <div class="grid logos">
-<div class="lg" data-reveal><div class="stage" style="background:#070A18" id="lg1">{mark('bl1')}</div><div class="row"><b>{T('b.l1','On night','Tun fonida','На тёмном')}</b><button class="btn ghost sm" data-svg="lg1" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
-<div class="lg" data-reveal="60"><div class="stage" style="background:#F4F6FC" id="lg2">{mark('bl2')}</div><div class="row"><b>{T('b.l2','On day','Kun fonida','На светлом')}</b><button class="btn ghost sm" data-svg="lg2" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
-<div class="lg" data-reveal="120"><div class="stage wm" style="background:#0B1024;color:#EEF1FF" id="lg3">{mark('bl3')}<b>Clive</b></div><div class="row"><b>{T('b.l3','Wordmark','So‘z belgisi','Логотип со словом')}</b><button class="btn ghost sm" data-svg="lg3" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-wordmark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal><div class="stage" style="background:#050506" id="lg1">{mark('bl1')}</div><div class="row"><b>{T('b.l1','On night','Tun fonida','На тёмном')}</b><button class="btn ghost sm" data-svg="lg1" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal="60"><div class="stage" style="background:#F2F2F3" id="lg2">{mark('bl2')}</div><div class="row"><b>{T('b.l2','On day','Kun fonida','На светлом')}</b><button class="btn ghost sm" data-svg="lg2" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-mark.svg" download>{ic('download')}</a></div></div>
+<div class="lg" data-reveal="120"><div class="stage wm" style="background:#0B0B0E;color:#F4F4F6" id="lg3">{mark('bl3')}<b>Clive</b></div><div class="row"><b>{T('b.l3','Wordmark','So‘z belgisi','Логотип со словом')}</b><button class="btn ghost sm" data-svg="lg3" style="margin-left:auto">{ic('copy')}SVG</button><a class="btn ghost sm" href="assets/brand/clive-wordmark.svg" download>{ic('download')}</a></div></div>
 </div>
 <ul class="list-check mt3" style="max-width:760px">
 <li>{ic('check')}{T('b.r1','Keep the opening on the right. That’s the C.','Ochiq tomonni o‘ngda qoldiring. Bu — C.','Оставляйте разрыв справа. Это и есть C.')}</li>
 <li>{ic('check')}{T('b.r2','Give the mark space around it, at least the size of its planet.','Belgi atrofida kamida sayyorasi kattaligida bo‘sh joy qoldiring.','Оставляйте вокруг знака место не меньше размера его планеты.')}</li>
-<li>{ic('check')}{T('b.r3','Each product keeps its own colour; don’t swap them.','Har bir mahsulot o‘z rangini saqlaydi; ularni almashtirmang.','У каждого продукта свой цвет; не меняйте их местами.')}</li>
+<li>{ic('check')}{T('b.r3','Stay in black, white and grey. Colour comes only from real screenshots.','Qora, oq va kulrangda qoling. Rang faqat haqiqiy skrinshotlardan keladi.','Держитесь чёрного, белого и серого. Цвет приходит только со скриншотов.')}</li>
 </ul></div></section>
 <section class="band"><div class="wrap">
-{sh('b.c.l','Colours','Ranglar','Цвета','b.c.h','One colour per planet','Har bir sayyoraga bitta rang','Один цвет на планету',('b.c.p','Tap a colour to copy its night hex. Day values are darker so text stays readable on light backgrounds.','Rangni bosing — tun HEX kodi nusxalanadi. Kun qiymatlari to‘qroq, shunda matn och fonda ham o‘qiladi.','Нажмите на цвет, чтобы скопировать ночной HEX. Дневные значения темнее, чтобы текст читался на светлом фоне.'))}
+{sh('b.c.l','Colours','Ranglar','Цвета','b.c.h','Black, white and the greys between','Qora, oq va ular orasidagi kulranglar','Чёрный, белый и серые между ними',('b.c.p','Tap a shade to copy its night hex. By day the scale flips, so text stays readable on light backgrounds.','Rangni bosing — tun HEX kodi nusxalanadi. Kunduzi shkala teskari bo‘ladi, shuning uchun matn och fonda ham o‘qiladi.','Нажмите на оттенок, чтобы скопировать ночной HEX. Днём шкала переворачивается, и текст читается на светлом фоне.'))}
 <div class="grid sw">{sw}</div></div></section>
 <section class="band"><div class="wrap">
 {sh('b.t.l','Type','Shriftlar','Шрифты','b.t.h','Unbounded and Manrope','Unbounded va Manrope','Unbounded и Manrope')}

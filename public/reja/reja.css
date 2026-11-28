@@ -301,3 +301,9 @@ body{background:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.55),transpa
 
 .quiet .view{animation:none}
 .aurora{display:none}
+
+/* inside a sketched card, keep nested items calm: one sketch per box */
+.card :is(.task,.note,.empty,.choice,.stat){background:var(--card)!important;border:1px solid var(--line)!important;border-radius:10px!important;animation:none!important}
+.qnote > .row{flex-wrap:wrap;gap:8px 12px}
+.qnote > .row > b{white-space:nowrap}
+@media (max-width:480px){.qnote > .row > b{flex-basis:100%}}

@@ -65,7 +65,7 @@ p:last-child{margin-bottom:0}
   radial-gradient(70% 22% at 55% 48%,rgba(255,255,255,.035),transparent 70%),
   radial-gradient(38% 40% at 50% 104%,rgba(170,170,184,.05),transparent 70%),
   linear-gradient(125deg,transparent 30%,rgba(255,255,255,.025) 46%,rgba(255,255,255,.045) 50%,rgba(255,255,255,.02) 55%,transparent 68%),
-  linear-gradient(180deg,#050506,#08080A 40%,#0B0B0E 75%,#060607);animation:skydrift 60s ease-in-out infinite alternate}
+  linear-gradient(180deg,#050506,#08080A 40%,#0B0B0E 75%,#060607)}
 @keyframes skydrift{to{transform:translate3d(-2%,1.5%,0) scale(1.03)}}
 :root[data-theme=light] .sky::before{background:radial-gradient(60% 46% at 12% -4%,rgba(0,0,0,.05),transparent 70%),radial-gradient(44% 36% at 96% 8%,rgba(0,0,0,.04),transparent 72%)}
 :root[data-motion=reduced] .sky::before{animation:none}
@@ -158,7 +158,7 @@ a.card:hover{transform:translateY(-3px)}
 :root[data-theme=light] .navfocus{--ci:#fff}
 .burger{display:none}
 @media(max-width:1180px){.navlinks{display:none}.burger{display:grid}.navtools{margin-left:auto}}
-@media(max-width:640px){.navtools .langsel,.navtools .kbtn{display:none}.navfocus span{display:none}.navfocus{padding:0;width:44px}}
+@media(max-width:640px){.navtools .langsel,.navtools .kbtn{display:none}.navfocus span{display:none}.navfocus{padding:0!important;width:48px;justify-content:center}.navfocus svg{width:18px!important;height:18px!important;flex:none}}
 .kbd{font:600 .72rem/1 var(--body);padding:4px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mute)}
 
 /* mobile sheet */
@@ -356,7 +356,8 @@ a.card:hover{transform:translateY(-4px)}
 
 /* black and white galaxy: a second, twinkling star layer and grey screenshots that colour up when you look closer */
 .sky{background:radial-gradient(1px 1px at 33% 41%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 71% 63%,rgba(255,255,255,.6),transparent),radial-gradient(1.2px 1.2px at 18% 72%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 86% 24%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 47% 17%,rgba(255,255,255,.5),transparent);background-size:780px 780px}
-.sky::after{animation:twinkle 7s ease-in-out infinite alternate}
+.sky::after{animation:twinkle 7s ease-in-out infinite alternate;will-change:opacity}
+.sky{contain:strict}
 @keyframes twinkle{50%{opacity:calc(var(--star-op) * .45)}}
 :root[data-motion=reduced] .sky::after{animation:none}
 :root[data-theme=light] .sky{background:none}
@@ -417,3 +418,11 @@ main a:hover img,main img:hover,main .card:hover img{filter:grayscale(.15) contr
 .cidcard.turning .cidin{animation:cidturn .5s ease}
 }
 @keyframes cidturn{0%{transform:scaleX(1)}50%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+
+/* every planet colour is a light grey at night and a dark grey by day, so filled buttons always take dark text at night and white text by day */
+html:not([data-theme=light]) .btn.primary{color:#0B0B0D}
+html[data-theme=light] .btn.primary{color:#fff}
+
+/* pills that sit over the moving orbit don't need to re-blur it every frame */
+.chip,.hero .when{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.nav,.nav.scrolled{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
