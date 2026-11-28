@@ -329,8 +329,8 @@
     if (egg === 'clive') starBurst();
   });
   function starBurst() {
-    if (root.getAttribute('data-motion') === 'reduced') { toast('★ Clive, just Clive'); return; }
-    var cols = ['#5B7CFF', '#22CFC6', '#F5C04A', '#3DDC97', '#FF9B3D', '#FF5C7A', '#9B7BFF'];
+    if (root.getAttribute('data-motion') === 'reduced') { toast('★ Clive'); return; }
+    var cols = ['#FFFFFF', '#E4E4E9', '#C4C4CC', '#A9A9B2', '#8F8F99', '#6F6F78', '#F2F2F4'];
     for (var i = 0; i < 36; i++) {
       (function (i) {
         var s = document.createElement('div'); var sz = 10 + Math.random() * 18;
@@ -341,7 +341,7 @@
         setTimeout(function () { s.remove(); }, 1500);
       })(i);
     }
-    toast('★ Clive, just Clive');
+    toast('★ Clive');
   }
 
   /* ---------- boot ---------- */
