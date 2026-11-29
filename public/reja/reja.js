@@ -44,20 +44,28 @@
   function at(day, hm) { var d = sod(day); d.setMinutes(hm2m(hm)); return d; }
   function dtl(ms) { var d = new Date(ms); return ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function pdt(s) { if (!s) return null; var a = s.split('T'); return at(pday(a[0]), a[1] || '23:59').getTime(); }
+  /* language (Uzbek, Russian, English) comes from i18n.js; these fall back to English if it is missing */
+  var RJ = window.RJ || null;
+  function _t(s, o) { return RJ ? RJ.t(s, o) : (o ? s.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }) : s); }
   var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function fdate(d, o) { d = new Date(d); return (o === 'long' ? DOW[d.getDay()] + ', ' : DOWS[d.getDay()] + ' ') + d.getDate() + ' ' + MON[d.getMonth()].slice(0, o === 'long' ? 20 : 3); }
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function applyCal() { if (!RJ) return; var c = RJ.cal(); [[DOW, c.dow], [DOWS, c.dows], [MON, c.mon], [MS, c.ms]].forEach(function (x) { x[0].length = 0; Array.prototype.push.apply(x[0], x[1]); }); }
+  applyCal();
+  function fdate(d, o) { if (RJ) return RJ.fdate(d, o); d = new Date(d); return (o === 'long' ? DOW[d.getDay()] + ', ' : DOWS[d.getDay()] + ' ') + d.getDate() + ' ' + MON[d.getMonth()].slice(0, o === 'long' ? 20 : 3); }
   function ftime(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function fsize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(1).replace(/\.0$/, '') + ' GB'; }
   function rel(ms) {
+    if (RJ) return RJ.rel(ms);
     var d = ms - Date.now(), a = Math.abs(d), m = Math.round(a / 60000), h = Math.round(a / 3600000), dd = Math.round(a / 86400000), s;
     s = m < 60 ? m + ' min' : h < 36 ? h + ' h' : dd + ' days';
     return d < 0 ? s + ' ago' : 'in ' + s;
   }
-  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : /(s|sh|ch|x)$/.test(w) ? 'es' : 's'); }
+  function plural(n, w) { if (RJ) return RJ.plural(n, w); return n + ' ' + w + (n === 1 ? '' : /(s|sh|ch|x)$/.test(w) ? 'es' : 's'); }
 
   /* ------------------------------------------------------------ data */
-  var TYPES = { lecture: 'Lecture', seminar: 'Seminar', lab: 'Laboratory' };
+  var TYPES = { lecture: 'Lecture', seminar: 'Seminar', lab: 'Laboratory' }, TSHORT = {};
+  function applyTypes() { TYPES.lecture = _t('Lecture'); TYPES.seminar = _t('Seminar'); TYPES.lab = _t('Laboratory'); var l = RJ ? RJ.lang() : 'en'; TSHORT = l === 'uz' ? { lecture: 'Ma’r', seminar: 'Sem', lab: 'Lab' } : l === 'ru' ? { lecture: 'Лек', seminar: 'Сем', lab: 'Лаб' } : { lecture: 'Lec', seminar: 'Sem', lab: 'Lab' }; }
+  applyTypes();
   function seed() {
     var subj = [
       ['tarix', 'O‘zbekistonning eng yangi tarixi', 'Yangi tarix', '#FFB547', ['lecture', 'seminar']],
@@ -209,13 +217,13 @@
   var qkind = 'note';
   function vToday(m) {
     var now = Date.now(), d = new Date(), L = liveClass(now), items = itemsOn(d), hr = d.getHours();
-    var hello = hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+    var hello = _t(hr < 5 ? 'Good night.' : hr < 12 ? 'Good morning.' : hr < 18 ? 'Good afternoon.' : 'Good evening.').replace(/\.$/, '');
     var off = S.offDays.indexOf(d.getDay()) >= 0, open = S.tasks.filter(function (t) { return t.status !== 'done'; });
     var week = open.filter(function (t) { var u = pdt(t.due); return u && u - now < 7 * 864e5; }).sort(function (a, b) { return pdt(a.due) - pdt(b.due); });
     var late = open.filter(function (t) { var u = pdt(t.due); return u && u < now; }).length;
     var doneW = S.tasks.filter(function (t) { return t.status === 'done' && t.doneAt > monday(d).getTime(); }).length;
     var c = L.cur || L.next, h = '<div class="view">';
-    h += '<div class="phead"><div><div class="kicker">' + esc(fdate(d, 'long')) + ' · Week ' + parity(d) + '</div><h1>' + hello + '.</h1><p>' + (off ? 'Wednesday is yours: a day to improve yourself.' : items.length ? plural(classesOn(d).length, 'class') + ' today' + (week.length ? ' · ' + plural(week.length, 'deadline') + ' this week' : '') : 'No classes today.') + '</p></div>' +
+    h += '<div class="phead"><div><div class="kicker">' + esc(fdate(d, 'long')) + ' · ' + _t('Week ' + parity(d)) + '</div><h1>' + hello + '.</h1><p>' + (off ? 'Wednesday is yours: a day to improve yourself.' : items.length ? _t('{c} today', { c: plural(classesOn(d).length, 'class') }) + (week.length ? ' · ' + _t('{d} this week', { d: plural(week.length, 'deadline') }) : '') : 'No classes today.') + '</p></div>' +
       '<div class="row"><button class="btn" data-add="note">' + ic('note') + 'Note</button><button class="btn pri" data-add="task">' + ic('plus') + 'Assignment</button></div></div>';
     h += '<div class="grid stats" style="margin-bottom:16px">' + [[classesOn(d).length, 'classes today'], [week.length, 'due in 7 days'], [late, 'overdue'], [doneW, 'done this week']].map(function (s, i) { return '<div class="card stat"' + (i === 2 && s[0] ? ' style="border-color:color-mix(in srgb,var(--bad) 50%,transparent)"' : '') + '><b' + (i === 2 && s[0] ? ' style="color:var(--bad)"' : '') + '>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>';
     h += '<div class="grid today"><div class="grid" style="align-content:start">';
@@ -225,7 +233,7 @@
       var title = c.kind === 'class' ? sname(c.subject, true) : c.ev.title;
       var left = isCur ? Math.ceil((c.end - now) / 60000) : Math.ceil((c.start - now) / 60000);
       h += '<section class="card hl now" style="--c:' + col + '"><div class="row sp"><span class="chip">' + (isCur ? '● Now' : 'Next') + '</span><span class="small muted">' + ftime(c.start) + '–' + ftime(c.end) + (sameDay(c.start, now) ? '' : ' · ' + fdate(c.start)) + '</span></div>' +
-        '<div class="ringw"><div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pr" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="' + (263.9 * (1 - p)).toFixed(1) + '"/></svg><b>' + (left > 1440 ? Math.round(left / 1440) + 'd' : left >= 60 ? Math.floor(left / 60) + 'h ' + left % 60 + 'm' : left + 'm') + '<small>' + (isCur ? 'left' : 'to go') + '</small></b></div>' +
+        '<div class="ringw"><div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pr" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="' + (263.9 * (1 - p)).toFixed(1) + '"/></svg><b>' + (left > 1440 ? Math.round(left / 1440) + 'd' : left >= 60 ? Math.floor(left / 60) + 'h ' + left % 60 + 'm' : left + 'm') + '<small>' + _t(isCur ? 'left' : 'to go') + '</small></b></div>' +
         '<div><h2>' + esc(title) + '</h2><div class="meta" style="margin-top:8px">' + (c.kind === 'class' ? '<span class="chip">' + TYPES[c.type] + '</span>' + (c.period ? '<span class="chip" style="--c:#9AA2C7">Pair ' + c.period + '</span>' : '') + (subj(c.subject).room ? '<span class="chip" style="--c:#9AA2C7">' + ic('door') + esc(subj(c.subject).room) + '</span>' : '') : '<span class="chip">' + esc(c.ev.category || 'Event') + '</span>') + '</div></div></div>' +
         (c.kind === 'class' ? qnoteHtml(c) : '') + '</section>';
     } else h += '<section class="card hl now"><h2>Nothing scheduled ahead.</h2><p class="muted">Add an event or an assignment with the + button.</p></section>';
@@ -298,7 +306,7 @@
     else {
       var days = cal.mode === 'day' ? [d] : [0, 1, 2, 3, 4, 5, 6].map(function (i) { return addDays(monday(d), i); });
       var a = days[0], b = days[days.length - 1];
-      title = cal.mode === 'day' ? fdate(a, 'long') : a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + MON[a.getMonth()].slice(0, 3) : '') + ' – ' + b.getDate() + ' ' + MON[b.getMonth()].slice(0, 3) + ' ' + b.getFullYear();
+      title = cal.mode === 'day' ? fdate(a, 'long') : a.getDate() + (a.getMonth() !== b.getMonth() ? ' ' + MS[a.getMonth()] : '') + ' – ' + b.getDate() + ' ' + MS[b.getMonth()] + ' ' + b.getFullYear();
       body = weekHtml(days);
     }
     var p = parity(d);
@@ -345,7 +353,7 @@
           ' title="' + esc((it.kind === 'class' ? sname(it.subject, true) + ' · ' + TYPES[it.type] : it.ev.title) + ' · ' + ftime(it.start) + '–' + ftime(it.end)) + '">' +
           '<span class="ty">' + (it.kind === 'class' ? TYPES[it.type] : esc(it.ev.category || 'Event')) + '</span><b>' + esc(it.kind === 'class' ? sname(it.subject) : it.ev.title) + '</b><span class="tiny muted">' + ftime(it.start) + '–' + ftime(it.end) + '</span>' + (n ? '<span class="nb">' + n + '</span>' : '') + '</div>';
       });
-      dueOn(d).forEach(function (t) { var top = Math.min(H - 12, Math.max(12, (pdt(t.due) - at(d, pad(H0) + ':00')) / 3600000 * PH)); h += '<div class="flag' + (t.status === 'done' ? ' done' : '') + '" data-task="' + t.id + '" style="--c:' + scol(t.subject) + ';top:' + top.toFixed(1) + 'px" title="Due ' + esc(t.due.split('T')[1]) + ': ' + esc(t.title) + '">' + esc(t.due.split('T')[1]) + ' ' + esc(t.title) + '</div>'; });
+      dueOn(d).forEach(function (t) { var top = Math.min(H - 12, Math.max(12, (pdt(t.due) - at(d, pad(H0) + ':00')) / 3600000 * PH)); h += '<div class="flag' + (t.status === 'done' ? ' done' : '') + '" data-task="' + t.id + '" style="--c:' + scol(t.subject) + ';top:' + top.toFixed(1) + 'px" title="' + esc(_t('Due {r}: {t}', { r: t.due.split('T')[1], t: t.title })) + '">' + esc(t.due.split('T')[1]) + ' ' + esc(t.title) + '</div>'; });
       if (tday) { var ny = (now - at(d, pad(H0) + ':00')) / 3600000 * PH; if (ny > 0 && ny < H) h += '<div class="nowline" style="top:' + ny.toFixed(1) + 'px"></div>'; }
       h += '</div>';
     });
@@ -358,7 +366,7 @@
     return out;
   }
   function monthHtml(d) {
-    var first = new Date(d.getFullYear(), d.getMonth(), 1), start = monday(first), h = '<div class="month">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) { return '<div class="dh">' + x + '</div>'; }).join('');
+    var first = new Date(d.getFullYear(), d.getMonth(), 1), start = monday(first), h = '<div class="month">' + [1, 2, 3, 4, 5, 6, 0].map(function (i) { return DOWS[i]; }).map(function (x) { return '<div class="dh">' + x + '</div>'; }).join('');
     for (var i = 0; i < 42; i++) {
       var x = addDays(start, i); if (i === 35 && x.getMonth() !== d.getMonth()) break;
       var cl = itemsOn(x), du = dueOn(x), off = S.offDays.indexOf(x.getDay()) >= 0;
@@ -442,7 +450,7 @@
         clear(); target = null; if (!it) return;
         var under = document.elementFromPoint(x, y), col = under && under.closest('.week .day'); if (!col) return;
         var r = col.getBoundingClientRect(), min = (topY - r.top) / PH * 60 + H0 * 60, date = col.getAttribute('data-date'), top, ht, label;
-        if (isClass) { var pn = nearestPeriod(min), per = S.periods[pn - 1]; target = { date: date, period: pn }; top = (hm2m(per[0]) - H0 * 60) / 60 * PH; ht = (hm2m(per[1]) - hm2m(per[0])) / 60 * PH - 3; label = 'Pair ' + pn + ' · ' + per[0]; }
+        if (isClass) { var pn = nearestPeriod(min), per = S.periods[pn - 1]; target = { date: date, period: pn }; top = (hm2m(per[0]) - H0 * 60) / 60 * PH; ht = (hm2m(per[1]) - hm2m(per[0])) / 60 * PH - 3; label = _t('Pair') + ' ' + pn + ' · ' + per[0]; }
         else { var len = (it.end - it.start) / 60000, st0 = Math.max(0, Math.min(1439 - len, Math.round(min / 15) * 15)); target = { date: date, start: m2hm(st0), end: m2hm(st0 + len) }; top = (st0 - H0 * 60) / 60 * PH; ht = len / 60 * PH - 3; label = m2hm(st0) + '–' + m2hm(st0 + len); }
         col.classList.add('over');
         zone = document.createElement('div'); zone.className = 'dropzone'; zone.style.cssText = 'top:' + top.toFixed(1) + 'px;height:' + Math.max(24, ht).toFixed(1) + 'px;--c:' + (it.subject ? scol(it.subject) : (it.ev && it.ev.color) || '#FFB547');
@@ -457,17 +465,17 @@
     if (from === t.date && c.period === t.period) return;
     var snap = JSON.stringify({ slots: S.slots, oneoffs: S.oneoffs, cancelled: S.cancelled });
     function undo() { var o = JSON.parse(snap); S.slots = o.slots; S.oneoffs = o.oneoffs; S.cancelled = o.cancelled; save(); render(); }
-    if (c.oneoff) { c.oneoff.date = t.date; c.oneoff.period = t.period; save(); render(); toast(sname(c.subject) + ' moved to ' + fdate(pday(t.date)) + ' ' + per[0], 'cal', scol(c.subject), undo); return; }
+    if (c.oneoff) { c.oneoff.date = t.date; c.oneoff.period = t.period; save(); render(); toast(_t('{s} moved to {d}', { s: sname(c.subject), d: fdate(pday(t.date)) + ' ' + per[0] }), 'cal', scol(c.subject), undo); return; }
     var nd = pday(t.date), wk = c.slot.parity !== 'all' && parity(nd) !== c.slot.parity;
     var body = '<div class="card hl" style="--c:' + scol(c.subject) + '"><b>' + esc(sname(c.subject, true)) + '</b><div class="small muted">' + TYPES[c.type] + '</div>' +
-      '<div class="mv"><div><small>From</small><b>' + fdate(c.start) + '</b><span>Pair ' + c.period + ' · ' + ftime(c.start) + '</span></div>' + ic('right') + '<div><small>To</small><b>' + fdate(nd) + '</b><span>Pair ' + t.period + ' · ' + per[0] + '</span></div></div></div>' +
-      '<button class="choice" id="mv-once">' + ic('flag') + '<span><b>Only this time</b><small>Just ' + fdate(c.start) + ' moves. Every other week stays the same.</small></span></button>' +
-      '<button class="choice" id="mv-all">' + ic('cal') + '<span><b>Every week from now on</b><small>The timetable changes: ' + DOW[nd.getDay()] + 's, pair ' + t.period + (c.slot.parity !== 'all' ? ', still every other week' : '') + '.</small></span></button>' +
+      '<div class="mv"><div><small>From</small><b>' + fdate(c.start) + '</b><span>' + _t('Pair') + ' ' + c.period + ' · ' + ftime(c.start) + '</span></div>' + ic('right') + '<div><small>To</small><b>' + fdate(nd) + '</b><span>' + _t('Pair') + ' ' + t.period + ' · ' + per[0] + '</span></div></div></div>' +
+      '<button class="choice" id="mv-once">' + ic('flag') + '<span><b>Only this time</b><small>' + _t('Just {d} moves. Every other week stays the same.', { d: fdate(c.start) }) + '</small></span></button>' +
+      '<button class="choice" id="mv-all">' + ic('cal') + '<span><b>Every week from now on</b><small>' + _t('The timetable changes: {d}, pair {p}', { d: (RJ && RJ.lang() !== 'en') ? DOW[nd.getDay()] : DOW[nd.getDay()] + 's', p: t.period }) + (c.slot.parity !== 'all' ? _t(', still every other week') : '') + '.</small></span></button>' +
       (wk ? '<p class="tiny muted" style="margin:0">Note: ' + fdate(nd) + ' is in week ' + parity(nd) + ', but this class runs in week ' + c.slot.parity + ' weeks.</p>' : '');
     sheet('Move this class?', body, '<button class="btn" data-close2>Cancel</button>', function (sh) {
       $('[data-close2]', sh).onclick = closeSheet;
-      $('#mv-once').onclick = function () { S.cancelled[c.key] = true; S.oneoffs.push({ id: uid(), date: t.date, period: t.period, subject: c.subject, type: c.type, from: c.key }); save(); closeSheet(); toast('Moved for ' + fdate(nd) + ' only', 'flag', scol(c.subject), undo); };
-      $('#mv-all').onclick = function () { var sl = S.slots.filter(function (x) { return x.id === c.slot.id; })[0]; sl.dow = nd.getDay(); sl.period = t.period; save(); closeSheet(); toast('Timetable updated: ' + DOWS[sl.dow] + ', pair ' + sl.period, 'cal', scol(c.subject), undo); };
+      $('#mv-once').onclick = function () { S.cancelled[c.key] = true; S.oneoffs.push({ id: uid(), date: t.date, period: t.period, subject: c.subject, type: c.type, from: c.key }); save(); closeSheet(); toast(_t('Moved for {d} only', { d: fdate(nd) }), 'flag', scol(c.subject), undo); };
+      $('#mv-all').onclick = function () { var sl = S.slots.filter(function (x) { return x.id === c.slot.id; })[0]; sl.dow = nd.getDay(); sl.period = t.period; save(); closeSheet(); toast(_t('Timetable updated: {d}, pair {p}', { d: DOWS[sl.dow], p: sl.period }), 'cal', scol(c.subject), undo); };
     });
   }
   function moveEvent(it, t) {
@@ -503,7 +511,7 @@
         var p = cell.getAttribute('data-cell').split(':'), sl = S.slots.filter(function (x) { return x.id === id; })[0], old = [sl.dow, sl.period];
         if (sl.dow === +p[0] && sl.period === +p[1]) return;
         sl.dow = +p[0]; sl.period = +p[1]; save(); render();
-        toast(sname(sl.subject) + ' → ' + DOWS[sl.dow] + ', pair ' + sl.period, 'cal', scol(sl.subject), function () { sl.dow = old[0]; sl.period = old[1]; save(); render(); });
+        toast(_t('{s} → {d}, pair {p}', { s: sname(sl.subject), d: DOWS[sl.dow], p: sl.period }), 'cal', scol(sl.subject), function () { sl.dow = old[0]; sl.period = old[1]; save(); render(); });
       },
       cancel: clear
     };
@@ -530,7 +538,7 @@
       $('#cl-subj').onclick = function () { closeSheet(); openSubject(c.subject); };
       $('#cl-cancel').onclick = function () {
         if (c.oneoff) { var i = S.oneoffs.indexOf(c.oneoff); S.oneoffs.splice(i, 1); if (c.oneoff.from) delete S.cancelled[c.oneoff.from]; save(); closeSheet(); toast('Moved class removed', 'x', col, function () { S.oneoffs.splice(i, 0, c.oneoff); if (c.oneoff.from) S.cancelled[c.oneoff.from] = true; save(); render(); }); return; }
-        S.cancelled[key] = true; save(); closeSheet(); toast('Class hidden for ' + fdate(c.start), 'x', col, function () { delete S.cancelled[key]; save(); render(); }); };
+        S.cancelled[key] = true; save(); closeSheet(); toast(_t('Class hidden for {d}', { d: fdate(c.start) }), 'x', col, function () { delete S.cancelled[key]; save(); render(); }); };
     });
   }
 
@@ -619,7 +627,7 @@
     });
     $$('.task[draggable]', m).forEach(function (el) { el.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', el.getAttribute('data-task')); }); });
   }
-  function setStatus(t, s) { var was = t.status; t.status = s; t.doneAt = s === 'done' ? Date.now() : null; save(); render(); if (s === 'done' && was !== 'done') { confetti(scol(t.subject)); toast('Done: ' + (t.title || 'assignment'), 'check', scol(t.subject), function () { t.status = was; t.doneAt = null; save(); render(); }); } }
+  function setStatus(t, s) { var was = t.status; t.status = s; t.doneAt = s === 'done' ? Date.now() : null; save(); render(); if (s === 'done' && was !== 'done') { confetti(scol(t.subject)); toast(_t('Done: {t}', { t: t.title || _t('Assignment') }), 'check', scol(t.subject), function () { t.status = was; t.doneAt = null; save(); render(); }); } }
   function openTask(id, pre) {
     var isNew = !id, t = isNew ? newTask(pre) : JSON.parse(JSON.stringify(task(id))); if (!t) return;
     if (isNew && !t.due) t.due = defaultDue(t.subject);
@@ -664,7 +672,7 @@
         persist();
         fput(meta.id, f).then(function () { meta.saving = false; renderFiles($('#sheet')); }, function (err) {
           t.files = t.files.filter(function (x) { return x.id !== meta.id; }); renderFiles($('#sheet'));
-          toast('Could not store ' + f.name + (err && err.name === 'QuotaExceededError' ? ': the browser is out of space.' : '.'), 'x', 'var(--bad)');
+          toast(_t(err && err.name === 'QuotaExceededError' ? 'Could not store {f}: the browser is out of space.' : 'Could not store {f}.', { f: f.name }), 'x', 'var(--bad)');
         });
       });
     }
@@ -710,7 +718,7 @@
         if (b) return b;
         var m = meta(fid);
         if (!m || !m.c || !CS || !CS.auth()) throw new Error('missing');
-        toast('Getting ' + m.name + ' from your c-ID…', 'down');
+        toast(_t('Getting {f} from your c-ID…', { f: m.name }), 'down');
         return CS.files.get(fid, m.type).then(function (nb) { fput(fid, nb).catch(function () {}); return nb; });
       });
     }
@@ -766,8 +774,8 @@
       var all = S.tasks.filter(function (t) { return t.subject === s.id; }), dn = all.filter(function (t) { return t.status === 'done'; }).length, nn = S.notes.filter(function (n) { return n.subject === s.id; }).length;
       var nx = null; for (var i = 0; i < 15 && !nx; i++) nx = classesOn(addDays(new Date(), i)).filter(function (c) { return c.subject === s.id && c.end > Date.now(); })[0];
       h += '<article class="card hl sub" style="--c:' + s.color + '" data-subj="' + s.id + '"><div class="row"><div class="ico">' + esc(s.short.slice(0, 2)) + '</div><div style="min-width:0"><h3>' + esc(s.name) + '</h3><div class="tiny muted">' + s.types.map(function (t) { return TYPES[t]; }).join(' · ') + '</div></div></div>' +
-        '<div class="sl">' + sl.map(function (x) { return '<span class="chip">' + DOWS[x.dow] + ' · ' + TYPES[x.type].slice(0, 3) + (x.parity !== 'all' ? ' · wk ' + x.parity : '') + '</span>'; }).join('') + '</div>' +
-        '<div class="row sp small"><span class="muted">' + (nx ? 'Next: ' + fdate(nx.start) + ' ' + ftime(nx.start) : 'No class soon') + '</span><span class="muted">' + plural(nn, 'note') + '</span></div>' +
+        '<div class="sl">' + sl.map(function (x) { return '<span class="chip">' + DOWS[x.dow] + ' · ' + TSHORT[x.type] + (x.parity !== 'all' ? ' · wk ' + x.parity : '') + '</span>'; }).join('') + '</div>' +
+        '<div class="row sp small"><span class="muted">' + (nx ? _t('Next: ') + fdate(nx.start) + ' ' + ftime(nx.start) : _t('No class soon')) + '</span><span class="muted">' + plural(nn, 'note') + '</span></div>' +
         '<div><div class="row sp tiny muted" style="margin-bottom:5px"><span>Assignments</span><span>' + dn + ' / ' + all.length + ' done</span></div><div class="bar"><i style="width:' + (all.length ? dn / all.length * 100 : 0) + '%"></i></div></div></article>';
     });
     m.innerHTML = h + '</div></div>';
@@ -798,7 +806,7 @@
     if (CS) {
       var cst = CS.status(), nloc = 0; S.tasks.forEach(function (t) { (t.files || []).forEach(function (f) { if (f.lo) nloc++; }); });
       h += '<section class="card grid cidsync" style="gap:12px"><h2>' + ic(cst.on ? 'cloudok' : 'cloud') + ' Sync with c-ID</h2>' + (cst.on
-        ? '<p class="small muted" style="margin:0"><b class="ok">' + esc(cst.text) + '.</b> Your timetable, assignments, notes and files (up to 4 MB each) are the same on every device where you sign in.' + (nloc ? ' ' + plural(nloc, 'bigger file') + ' stay on this device only.' : '') + '</p><div class="row wrap"><button class="btn sm" id="set-sync">' + ic('cloudok') + 'Sync now</button><button class="btn sm ghost" id="set-out">Sign out</button></div>'
+        ? '<p class="small muted" style="margin:0"><b class="ok">' + esc(cst.text) + '.</b> Your timetable, assignments, notes and files (up to 4 MB each) are the same on every device where you sign in.' + (nloc ? ' ' + _t('{n} stay on this device only.', { n: plural(nloc, 'bigger file') }) : '') + '</p><div class="row wrap"><button class="btn sm" id="set-sync">' + ic('cloudok') + 'Sync now</button><button class="btn sm ghost" id="set-out">Sign out</button></div>'
         : '<p class="small muted" style="margin:0">Sign in with your c-ID and Reja stays the same on your phone, laptop and every other device, files included.</p><div><button class="btn pri sm" id="set-in">' + ic('cloud') + 'Sign in with c-ID</button></div>') + '</section>';
     }
     h += '<section class="card grid" style="gap:14px"><h2>' + ic('bell') + ' Reminders</h2>' +
@@ -810,18 +818,19 @@
     h += '<section class="card grid" style="gap:12px;grid-column:1/-1"><div class="row sp wrap"><h2>' + ic('cal') + ' Weekly timetable</h2><div class="row wrap"><span class="chip parity">This week is week ' + parity(new Date()) + '</span><button class="btn sm" id="set-swap">Swap A and B</button><button class="btn sm pri" id="set-addslot">' + ic('plus') + 'Add class</button></div></div>' +
       '<p class="small muted" style="margin:0">Press and hold a class, then drag it to another day or pair. Tap a class to edit it, or an empty cell to add one. Week A has the Thursday ICT lecture.</p>' + ttGrid() + '</section>';
     h += '<section class="card grid" style="gap:12px"><h2>' + ic('down') + ' Backup</h2><p class="small muted" style="margin:0">Everything stays in this browser. Download a backup now and then, especially before clearing browser data. Files are not inside the backup; keep the originals too.</p><div class="row wrap"><button class="btn sm" id="set-export">' + ic('down') + 'Download backup</button><button class="btn sm" id="set-import">' + ic('up') + 'Restore backup</button></div><div class="small muted" id="set-usage"></div></section>';
-    h += '<section class="card grid" style="gap:12px"><h2>' + ic('spark') + ' Appearance</h2><div class="row sp"><b>Theme</b><div class="seg"><button type="button" data-th="dark" aria-pressed="' + (s.theme === 'dark') + '">Dark</button><button type="button" data-th="light" aria-pressed="' + (s.theme === 'light') + '">Light</button></div></div><div class="row sp"><div><b>Start over</b><div class="small muted">Erase plans, notes and files in this browser.</div></div><button class="btn sm bad" id="set-reset">Erase</button></div></section>';
+    h += '<section class="card grid" style="gap:12px"><h2>' + ic('spark') + ' Appearance</h2><div class="row sp"><b>Theme</b><div class="seg"><button type="button" data-th="dark" aria-pressed="' + (s.theme === 'dark') + '">Dark</button><button type="button" data-th="light" aria-pressed="' + (s.theme === 'light') + '">Light</button></div></div><div class="row sp"><b>Language</b><div class="seg" translate="no">' + [['en', 'English'], ['uz', 'O‘zbekcha'], ['ru', 'Русский']].map(function (x) { return '<button type="button" data-lang="' + x[0] + '" aria-pressed="' + ((RJ ? RJ.lang() : 'en') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div><div class="row sp"><div><b>Start over</b><div class="small muted">Erase plans, notes and files in this browser.</div></div><button class="btn sm bad" id="set-reset">Erase</button></div></section>';
     m.innerHTML = h + '</div></div>';
     $('#set-notify').onchange = function (e) { if (e.target.checked) askNotify().then(render); else { S.settings.notify = false; save(); render(); } };
     $('#set-cr').onchange = function (e) { S.settings.classRemind = +e.target.value; save(); };
+    $$('[data-lang]', m).forEach(function (b) { b.onclick = function () { if (RJ) RJ.set(b.getAttribute('data-lang')); }; });
     if ($('#set-in')) $('#set-in').onclick = function () { CS.signIn('Reja'); };
     if ($('#set-out')) $('#set-out').onclick = function () { CS.signOut(); toast('Signed out. Reja keeps working on this device.', 'check'); };
     if ($('#set-sync')) $('#set-sync').onclick = function () { lastU = CS.stamp(S, lastU); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} CS.pull().then(function () { return CS.push(true); }).then(function () { uploadFiles(); render(); toast('Synced with your c-ID', 'cloudok'); }); };
-    $('#set-test').onclick = function () { notify('Reja test', 'Reminders work. You will get one like this before each deadline.', 'test' + Date.now()); };
+    $('#set-test').onclick = function () { notify(_t('Reja test'), _t('Reminders work. You will get one like this before each deadline.'), 'test' + Date.now()); };
     $('#set-ics').onclick = exportIcs;
     $('#set-end').onchange = function (e) { S.settings.semesterEnd = e.target.value; save(); };
     $$('[data-per]', m).forEach(function (inp) { inp.onchange = function () { var p = inp.getAttribute('data-per').split(':'); S.periods[+p[0]][+p[1]] = inp.value; save(); toast('Class times updated', 'clock'); }; });
-    $('#set-swap').onclick = function () { var a = monday(pday(S.parityAnchor)); S.parityAnchor = ymd(addDays(a, 7)); save(); render(); toast('Swapped. This week is now week ' + parity(new Date()), 'cal'); };
+    $('#set-swap').onclick = function () { var a = monday(pday(S.parityAnchor)); S.parityAnchor = ymd(addDays(a, 7)); save(); render(); toast(_t('Swapped. This week is now week {w}', { w: parity(new Date()) }), 'cal'); };
     $('#set-addslot').onclick = function () { openSlot(null); };
     $$('[data-slot]', m).forEach(function (b) { b.onclick = function () { openSlot(b.getAttribute('data-slot')); }; holdDrag(b, ttDrag(b)); });
     $$('[data-cell]', m).forEach(function (c) { c.onclick = function (e) { if (e.target.closest('[data-slot]')) return; var p = c.getAttribute('data-cell').split(':'); openSlot(null, { dow: +p[0], period: +p[1] }); }; });
@@ -834,7 +843,7 @@
     };
     $$('[data-th]', m).forEach(function (b) { b.onclick = function () { S.settings.theme = b.getAttribute('data-th'); applyTheme(); save(); render(); }; });
     $('#set-reset').onclick = function () {
-      if (!confirm('Erase all plans, notes and attached files in this browser? This cannot be undone.')) return;
+      if (!confirm(_t('Erase all plans, notes and attached files in this browser? This cannot be undone.'))) return;
       localStorage.removeItem(KEY); try { indexedDB.deleteDatabase('reja-files'); } catch (e) {} dbp = null; S = seed(); save(); render(); toast('Reja is fresh again', 'spark');
     };
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (q) { var u = $('#set-usage'); if (u) u.textContent = 'Using ' + fsize(q.usage || 0) + ' of about ' + fsize(q.quota || 0) + ' available to this site.'; });
@@ -875,7 +884,7 @@
     S.events.forEach(function (e) { var d = pday(e.date); ev('ev-' + e.id, at(d, e.start).getTime(), at(d, e.end).getTime(), e.title, e.notes, e.repeat === 'daily' ? 'FREQ=DAILY' : e.repeat === 'weekly' ? 'FREQ=WEEKLY' : null, e.remind); });
     L.push('END:VCALENDAR');
     download('reja-calendar.ics', L.map(fold).join('\r\n') + '\r\n', 'text/calendar');
-    toast('Exported ' + plural(n, 'calendar item') + '. Open the file to add it to your calendar.', 'cal');
+    toast(_t('Exported {n}. Open the file to add it to your calendar.', { n: plural(n, 'calendar item') }), 'cal');
   }
   function fold(l) { var o = ''; while (l.length > 74) { o += l.slice(0, 74) + '\r\n '; l = l.slice(74); } return o + l; }
 
@@ -913,12 +922,12 @@
     function fire(key, when, title, body, until) { if (now >= when && now - when < 6 * 3600e3 && when >= (S.created || 0) && (!until || now < until) && !S.fired[key]) { S.fired[key] = now; changed = true; notify(title, body, key); } }
     S.tasks.forEach(function (t) {
       if (t.status === 'done') return; var u = pdt(t.due); if (!u) return;
-      (t.remind || []).forEach(function (r) { fire(t.id + ':' + r, u - r * 60000, r ? 'Due ' + rel(u) + ': ' + t.title : 'Due now: ' + t.title, sname(t.subject) + ' · ' + fdate(u) + ' ' + ftime(u), r ? u : u + 3600e3); });
+      (t.remind || []).forEach(function (r) { fire(t.id + ':' + r, u - r * 60000, r ? _t('Due {r}: {t}', { r: rel(u), t: t.title }) : _t('Due now: {t}', { t: t.title }), sname(t.subject) + ' · ' + fdate(u) + ' ' + ftime(u), r ? u : u + 3600e3); });
     });
     var today = new Date();
-    if (S.settings.classRemind) classesOn(today).forEach(function (c) { fire('c:' + c.key, c.start - S.settings.classRemind * 60000, sname(c.subject) + ' in ' + S.settings.classRemind + ' min', TYPES[c.type] + ' · ' + ftime(c.start) + (subj(c.subject).room ? ' · ' + subj(c.subject).room : ''), c.start); });
-    eventsOn(today).forEach(function (e) { (e.ev.remind || []).forEach(function (r) { fire(e.key + ':' + r, e.start - r * 60000, e.ev.title + (r ? ' in ' + (r >= 60 ? r / 60 + ' h' : r + ' min') : ' now'), ftime(e.start) + '–' + ftime(e.end), e.start + 60000); }); });
-    var tom = addDays(today, 1); eventsOn(tom).forEach(function (e) { if ((e.ev.remind || []).indexOf(1440) >= 0) fire(e.key + ':1440', e.start - 1440 * 60000, e.ev.title + ' tomorrow', ftime(e.start)); });
+    if (S.settings.classRemind) classesOn(today).forEach(function (c) { fire('c:' + c.key, c.start - S.settings.classRemind * 60000, _t('{s} in {m} min', { s: sname(c.subject), m: S.settings.classRemind }), TYPES[c.type] + ' · ' + ftime(c.start) + (subj(c.subject).room ? ' · ' + subj(c.subject).room : ''), c.start); });
+    eventsOn(today).forEach(function (e) { (e.ev.remind || []).forEach(function (r) { fire(e.key + ':' + r, e.start - r * 60000, (r ? _t(r >= 60 ? '{t} in {n} h' : '{t} in {n} min', { t: e.ev.title, n: r >= 60 ? r / 60 : r }) : _t('{t} now', { t: e.ev.title })), ftime(e.start) + '–' + ftime(e.end), e.start + 60000); }); });
+    var tom = addDays(today, 1); eventsOn(tom).forEach(function (e) { if ((e.ev.remind || []).indexOf(1440) >= 0) fire(e.key + ':1440', e.start - 1440 * 60000, _t('{t} tomorrow', { t: e.ev.title }), ftime(e.start)); });
     if (changed) { var cut = now - 30 * 864e5; Object.keys(S.fired).forEach(function (k) { if (S.fired[k] < cut) delete S.fired[k]; }); save(); }
   }
 
@@ -1014,6 +1023,7 @@
     applyTheme(); render(); cidBtn();
   }
   document.addEventListener('cid:synced', applySynced);
+  document.addEventListener('reja:lang', function () { applyCal(); applyTypes(); render(); cidBtn(); });
   setInterval(function () { if (syncWaiting) applySynced(); }, 2000);
   function cidBtn() {
     var b = $('#cid-btn'); if (!b || !CS) return; var on = !!CS.auth(), st0 = CS.status();

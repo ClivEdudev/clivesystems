@@ -1161,7 +1161,7 @@
     $('#p-autobreak').checked = s.autoBreak; $('#p-autofocus').checked = s.autoFocus; $('#p-chime').checked = s.chime; $('#p-notify').checked = s.notify; $('#p-wake').checked = s.wake; $('#p-haptics').checked = s.haptics; $('#p-confetti').checked = s.confetti;
     $$('#p-deep [data-deep]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-deep') === s.deep)); });
     $('#p-deepnote').textContent = t(s.deep === 'strict' ? 'v.p.deep.s' : s.deep === 'gentle' ? 'v.p.deep.g' : 'v.p.deep.o');
-    $('#p-tags').innerHTML = D.tags.map(function (x) { return '<li data-id="' + x.id + '"><input type="color" value="' + esc(x.color) + '" aria-label="Colour"><input class="input" value="' + esc(tname(x)) + '" maxlength="24" aria-label="' + esc(t('v.p.tagname')) + '"><button class="iconbtn" data-rmtag="' + x.id + '" aria-label="' + esc(t('v.t.del')) + '">' + C.icon('trash') + '</button></li>'; }).join('');
+    $('#p-tags').innerHTML = D.tags.map(function (x) { return '<li data-id="' + x.id + '"><input type="color" value="' + esc(x.color) + '" aria-label="' + esc(C.t('v.colour', 'Colour')) + '"><input class="input" value="' + esc(tname(x)) + '" maxlength="24" aria-label="' + esc(t('v.p.tagname')) + '"><button class="iconbtn" data-rmtag="' + x.id + '" aria-label="' + esc(t('v.t.del')) + '">' + C.icon('trash') + '</button></li>'; }).join('');
   }
 
   /* ---------------------------------------------------------------- keyboard */
