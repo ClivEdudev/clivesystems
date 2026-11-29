@@ -413,8 +413,25 @@
     state(); document.addEventListener('clive:installable', state);
   }
 
+  /* ---------- words that don't fit their box get smaller (down to 60%) instead of spilling or being cut ---------- */
+  var FIT = '.tt .blk, .tt .blk small, .tt .h, .chip, .btn, .tag, .navlinks a, .stat b, .stat small, .pt b, .pt small, .vtabs button, .seg button, .pill';
+  function fitText(root) {
+    $$(FIT, root || document).forEach(function (el) {
+      if (el.closest('.marquee')) return;
+      el.style.fontSize = '';
+      if (!el.clientWidth || getComputedStyle(el).display === 'inline') return;
+      var f = parseFloat(getComputedStyle(el).fontSize), min = f * 0.6, n = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && f > min && n++ < 20) { f -= 0.5; el.style.fontSize = f + 'px'; }
+    });
+  }
+  function fitInit() {
+    var t = 0; function later() { clearTimeout(t); t = setTimeout(function () { fitText(); }, 120); }
+    later(); window.addEventListener('resize', later); document.addEventListener('clive:lang', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+
   /* ---------- boot ---------- */
-  window.Clive = { t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  window.Clive = { fit: fitText, t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); fitInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

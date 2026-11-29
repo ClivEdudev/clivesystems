@@ -171,7 +171,7 @@
     sh.hidden = false; $('#scrim').hidden = false; document.body.style.overflow = 'hidden';
     sheetClose = onClose || null;
     $('[data-close]', sh).onclick = closeSheet;
-    if (onMount) onMount(sh);
+    if (onMount) onMount(sh); fit(sh);
     var f = $('[autofocus]', sh); if (f && innerWidth > 640) setTimeout(function () { f.focus(); }, 60);
   }
   function closeSheet() { var cb = sheetClose; sheetClose = null; $('#sheet').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; if (cb) cb(); render(); }
@@ -191,7 +191,19 @@
     var m = $('#main'), y = window.scrollY;
     ({ today: vToday, calendar: vCalendar, tasks: vTasks, subjects: vSubjects, settings: vSettings })[view](m);
     window.scrollTo(0, y);
+    fit(m);
   }
+  /* words that don't fit their box get smaller (down to 60%) instead of being cut off */
+  var FIT = '.blk b, .blk .ty, .flag, .ttc .slot b, .ttc .slot small, .stat small, .stats small, .chip, .kinds button, .seg button, .mc .n, .tth, .tabs button, .bottom button';
+  function fit(root) {
+    $$(FIT, root || document).forEach(function (el) {
+      el.style.fontSize = '';
+      if (!el.clientWidth) return;
+      var f = parseFloat(getComputedStyle(el).fontSize), min = f * 0.6, n = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && f > min && n++ < 20) { f -= 0.5; el.style.fontSize = f + 'px'; }
+    });
+  }
+  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { fit($('#main')); fit($('#bottom')); }, 150); });
 
   /* ------------------------------------------------------------ TODAY */
   var qkind = 'note';

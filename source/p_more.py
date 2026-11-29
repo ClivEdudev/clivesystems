@@ -328,7 +328,8 @@ ABOUT_CSS = '''
 .story p b{color:var(--ink)}
 .tk{display:grid;gap:18px}
 .tk .row b{width:120px;flex:none;font-family:var(--head);font-weight:600}
-@media(max-width:560px){.tk .row b{width:100%}}
+@media(max-width:560px){.tk .row b{width:100%}.tk>.row{flex-wrap:wrap!important;gap:8px}}
+.tk>.row>.row{flex:1;min-width:0}
 .princ{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1000px){.princ{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.princ{grid-template-columns:1fr}}

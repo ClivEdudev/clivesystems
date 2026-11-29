@@ -283,7 +283,7 @@ def vt(k, tag='span', cls='', attrs=''):
     a = f' {attrs}' if attrs else ''
     return f'<{tag}{c}{a} data-i18n="{k}">{esc(en)}</{tag}>'
 
-ASSET_V = '10'  # bump with sw.js CACHE when Vaqt assets change
+ASSET_V = '11'  # bump with sw.js CACHE when Vaqt assets change
 
 def html():
     for k,en,uz,ru in S: J(k,en,uz,ru)
