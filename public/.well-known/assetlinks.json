@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "uz.clive.vaqt",
+    "sha256_cert_fingerprints": ["F3:49:57:15:D6:78:92:9A:EF:18:A1:7C:9C:2E:03:CD:0E:22:7C:FA:63:B6:82:20:79:B6:41:C3:82:F8:46:D1"]
+  }
+}]
