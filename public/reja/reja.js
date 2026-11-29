@@ -48,7 +48,7 @@
   var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function fdate(d, o) { d = new Date(d); return (o === 'long' ? DOW[d.getDay()] + ', ' : DOWS[d.getDay()] + ' ') + d.getDate() + ' ' + MON[d.getMonth()].slice(0, o === 'long' ? 20 : 3); }
   function ftime(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  function fsize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB'; }
+  function fsize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(1).replace(/\.0$/, '') + ' GB'; }
   function rel(ms) {
     var d = ms - Date.now(), a = Math.abs(d), m = Math.round(a / 60000), h = Math.round(a / 3600000), dd = Math.round(a / 86400000), s;
     s = m < 60 ? m + ' min' : h < 36 ? h + ' h' : dd + ' days';
@@ -230,7 +230,7 @@
     if (!off) { var nextWed = addDays(sod(d), ((3 - d.getDay()) + 7) % 7 || 7); h += '<section class="card wed" style="--c:#FFB547"><div class="row sp"><h2>Wednesday plan</h2><span class="chip">' + fdate(nextWed) + '</span></div><p class="small muted" style="margin:0">Your self-improvement day. Line up what you want to work on.</p>' + goalsHtml() + '</section>'; }
     h += '</div></div></div>';
     m.innerHTML = h;
-    bindQuick(m, c); bindGoals(m);
+    bindQuick(m, c); bindGoals(m); bindNotes(m);
   }
   function sameDay(a, b) { return ymd(new Date(a)) === ymd(new Date(b)); }
   function tlItem(it, now) {
@@ -394,7 +394,7 @@
       try { el.setPointerCapture(pid); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
       var r = el.getBoundingClientRect();
-      ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.removeAttribute('data-class'); ghost.removeAttribute('data-event'); ghost.removeAttribute('data-slot');
+      ghost = el.cloneNode(true); ghost.classList.add('dragghost'); ghost.removeAttribute('data-class'); ghost.removeAttribute('data-event'); ghost.removeAttribute('data-slot');
       ghost.style.cssText += ';position:fixed;margin:0;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;right:auto';
       document.body.appendChild(ghost); el.classList.add('lifted'); document.body.classList.add('dragging');
       if (o.start) o.start(); step();
