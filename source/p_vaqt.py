@@ -192,7 +192,7 @@ S = [
  ('v.p.confetti','Celebrate finished sessions','Tugagan sessiyalarni nishonlash','Праздновать завершённые сессии'),
  ('v.p.tags','Tags','Teglar','Теги'),('v.p.addtag','Add tag','Teg qo‘shish','Добавить тег'),('v.p.tagname','Tag name','Teg nomi','Название тега'),
  ('v.p.data','Your data','Ma’lumotlaringiz','Ваши данные'),
- ('v.p.cid.in','Sign in with c-ID','c-ID bilan kirish','Войти через c-ID'),('v.p.cid.sync','Sync now','Hozir sinxronlash','Синхронизировать'),
+ ('v.colour','Colour','Rang','Цвет'),('v.p.cid.in','Sign in with c-ID','c-ID bilan kirish','Войти через c-ID'),('v.p.cid.sync','Sync now','Hozir sinxronlash','Синхронизировать'),
  ('v.p.data.p','Everything is saved in this browser. Sign in with your c-ID and it follows you to every device, or back it up.','Hammasi shu brauzerda saqlanadi. c-ID bilan kirsangiz, har bir qurilmada siz bilan bo‘ladi, yoki zaxira oling.','Всё хранится в этом браузере. Войдите с c-ID, и всё будет на любом устройстве, или сделайте копию.'),
  ('v.p.clear','Clear Vaqt data','Vaqt ma’lumotlarini tozalash','Очистить данные Vaqt'),
  ('v.p.clear.q','This deletes every session, task, coin and award in Vaqt on this device. It can’t be undone.','Bu qurilmadagi Vaqt’ning barcha sessiya, vazifa, tanga va yutuqlarini o‘chiradi. Qaytarib bo‘lmaydi.','Это удалит все сессии, задачи, монеты и награды Vaqt на этом устройстве. Отменить нельзя.'),
@@ -283,7 +283,7 @@ def vt(k, tag='span', cls='', attrs=''):
     a = f' {attrs}' if attrs else ''
     return f'<{tag}{c}{a} data-i18n="{k}">{esc(en)}</{tag}>'
 
-ASSET_V = '11'  # bump with sw.js CACHE when Vaqt assets change
+ASSET_V = '12'  # bump with sw.js CACHE when Vaqt assets change
 
 def html():
     for k,en,uz,ru in S: J(k,en,uz,ru)
@@ -318,7 +318,7 @@ def html():
 <div class="card quests"><div class="row between"><h3>{vt('v.q.h')}</h3><span class="chip" id="q-count">0/3</span></div><ul class="qlist" id="quests"></ul><p class="small faint">{vt('v.q.reset')}</p></div>
 </aside>
 <div class="fcenter">
-<div class="seg modes" id="modes" role="group" aria-label="Mode"><button data-mode="timer">{T('v.m.timer','Timer','Taymer','Таймер')}</button><button data-mode="pomo">Pomodoro</button><button data-mode="flow">Flow</button></div>
+<div class="seg modes" id="modes" role="group" aria-label="Mode"><button data-mode="timer">{T('v.m.timer','Timer','Taymer','Таймер')}</button><button data-mode="pomo">Pomodoro</button><button data-mode="flow">{T('v.m.flow','Flow','Oqim','Поток')}</button></div>
 <div class="presets" id="presets" role="group" aria-label="Quick start"></div>
 <div class="pomodots" id="pomodots" aria-hidden="true"></div>
 <div class="dialwrap" id="dialwrap">

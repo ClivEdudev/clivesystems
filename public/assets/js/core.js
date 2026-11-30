@@ -413,6 +413,36 @@
     state(); document.addEventListener('clive:installable', state);
   }
 
+  /* ---------- tooltips and screen-reader labels written in English in the page are translated here ---------- */
+  var ATTR = {
+    'Clive home': ['Clive bosh sahifasi', 'Главная Clive'], 'Close': ['Yopish', 'Закрыть'], 'Day or night': ['Kun yoki tun', 'День или ночь'],
+    'Light or dark': ['Yorug‘ yoki qorong‘i', 'Светлая или тёмная'], 'Language': ['Til', 'Язык'], 'Search': ['Qidiruv', 'Поиск'],
+    'Search the orbit': ['Orbitadan qidirish', 'Поиск по орбите'], 'Settings': ['Sozlamalar', 'Настройки'], 'Views': ['Bo‘limlar', 'Разделы'],
+    'Sections': ['Bo‘limlar', 'Разделы'], 'Menu': ['Menyu', 'Меню'], 'Main': ['Asosiy', 'Основное'], 'Products': ['Mahsulotlar', 'Продукты'],
+    'Selected work': ['Tanlangan ishlar', 'Избранные работы'], 'Intro': ['Kirish', 'Вступление'], 'Add': ['Qo‘shish', 'Добавить'],
+    'Focus': ['Fokus', 'Фокус'], 'Full screen': ['To‘liq ekran', 'Во весь экран'], 'Mini timer': ['Kichik taymer', 'Мини-таймер'],
+    'Minutes': ['Daqiqalar', 'Минуты'], 'Mode': ['Rejim', 'Режим'], 'Quick start': ['Tez boshlash', 'Быстрый старт'],
+    'Sounds on or off': ['Ovozlarni yoqish yoki o‘chirish', 'Звуки вкл. или выкл.'], 'Today': ['Bugun', 'Сегодня'], 'Tag': ['Teg', 'Метка'],
+    'Task': ['Vazifa', 'Задача'], 'Colour': ['Rang', 'Цвет'], 'Next': ['Keyingi', 'Следующее'], 'Previous': ['Oldingi', 'Предыдущее'],
+    'Next day': ['Keyingi kun', 'Следующий день'], 'Previous day': ['Oldingi kun', 'Предыдущий день'], 'Next month': ['Keyingi oy', 'Следующий месяц'],
+    'Previous month': ['Oldingi oy', 'Предыдущий месяц'], 'larger': ['kattaroq', 'крупнее'], 'smaller': ['kichikroq', 'мельче'],
+    'amber': ['qahrabo', 'янтарный'], 'blue': ['ko‘k', 'синий'], 'gold': ['oltin', 'золотой'], 'green': ['yashil', 'зелёный'], 'rose': ['pushti', 'розовый'],
+    'turq': ['feruza', 'бирюзовый'], 'violet': ['binafsha', 'фиолетовый'], 'lola': ['lola', 'тюльпан'],
+    'Awards': ['Mukofotlar', 'Награды'], 'Bazaar': ['Bozor', 'Базар'], 'Coins': ['Tangalar', 'Монеты'], 'Garden': ['Bog‘', 'Сад'], 'Log': ['Jurnal', 'Журнал'],
+    'Sounds': ['Ovozlar', 'Звуки'], 'Stats': ['Statistika', 'Статистика'], 'Tasks': ['Vazifalar', 'Задачи'], 'Level': ['Daraja', 'Уровень'],
+    'Back to top': ['Yuqoriga', 'Наверх']
+  };
+  function attrsLang(root) {
+    var i = S.lang === 'uz' ? 0 : S.lang === 'ru' ? 1 : -1;
+    $$('[aria-label],[title],[placeholder]', root || document).forEach(function (el) {
+      ['aria-label', 'title', 'placeholder'].forEach(function (a) {
+        if (!el.hasAttribute(a) || (el.getAttribute('data-i18n-attr') || '').indexOf(a + ':') >= 0) return;
+        var k = '_en_' + a; if (el[k] == null) { var v0 = el.getAttribute(a); if (!ATTR[v0]) return; el[k] = v0; }
+        var v = i < 0 ? el[k] : ATTR[el[k]][i]; if (el.getAttribute(a) !== v) el.setAttribute(a, v);
+      });
+    });
+  }
+
   /* ---------- words that don't fit their box get smaller (down to 60%) instead of spilling or being cut ---------- */
   var FIT = '.tt .blk, .tt .blk small, .tt .h, .chip, .btn, .tag, .navlinks a, .stat b, .stat small, .pt b, .pt small, .vtabs button, .seg button, .pill';
   function fitText(root) {
@@ -432,6 +462,6 @@
 
   /* ---------- boot ---------- */
   window.Clive = { fit: fitText, t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); fitInit(); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); fitInit(); attrsLang(); document.addEventListener('clive:lang', function () { attrsLang(); }); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
