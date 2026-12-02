@@ -42,20 +42,27 @@
 
     /* ---------- reading ---------- */
     myChats: async function () { return chk(await sb.rpc('my_chats')); },
-    messages: async function (chatId, before) {
+    messages: async function (chatId, before, since) {
       var q = sb.from('messages').select('*,' + AUTHOR).eq('chat_id', chatId).order('created_at', { ascending: false }).limit(40);
       if (before) q = q.lt('created_at', before);
+      if (since) q = q.gt('created_at', since);
       return chk(await q);
     },
+    search: async function (text, chatId) {
+      var q = sb.from('messages').select('id,chat_id,user_id,kind,body,created_at,' + AUTHOR).ilike('body', '%' + text.replace(/[%_]/g, '') + '%').is('deleted_at', null).order('created_at', { ascending: false }).limit(50);
+      if (chatId) q = q.eq('chat_id', chatId);
+      return chk(await q);
+    },
+    media: async function (chatId, kinds) { return chk(await sb.from('messages').select('id,chat_id,user_id,kind,body,data,created_at').eq('chat_id', chatId).in('kind', kinds).is('deleted_at', null).order('created_at', { ascending: false }).limit(90)); },
     message: async function (id) { return chk(await sb.from('messages').select('*,' + AUTHOR).eq('id', id).maybeSingle()); },
     reactions: async function (ids) { if (!ids.length) return []; return chk(await sb.from('reactions').select('message_id,user_id,emoji').in('message_id', ids)); },
-    members: async function (chatId) { return chk(await sb.from('members').select('user_id,role,profile:profiles(id,name,avatar,role,bio,last_seen)').eq('chat_id', chatId)); },
+    members: async function (chatId) { return chk(await sb.from('members').select('user_id,role,profile:profiles(id,name,avatar,role,bio,last_seen,show_seen)').eq('chat_id', chatId)); },
     people: async function (q) {
-      var r = sb.from('profiles').select('id,name,avatar,role,bio,last_seen,dm_policy').neq('id', me.id).eq('banned', false).order('last_seen', { ascending: false }).limit(30);
+      var r = sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy').neq('id', me.id).eq('banned', false).order('last_seen', { ascending: false, nullsFirst: false }).limit(30);
       if (q) r = r.ilike('name', '%' + q.replace(/[%_]/g, '') + '%');
       return chk(await r);
     },
-    profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,dm_policy,banned,created_at').eq('id', id).single()); },
+    profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy,banned,created_at').eq('id', id).single()); },
     blocks: async function () { return chk(await sb.from('blocks').select('blocked')).map(function (b) { return b.blocked; }); },
     game: async function (id) { return chk(await sb.from('games').select('*').eq('id', id).single()); },
     reports: async function () { return chk(await sb.from('reports').select('*,reporter_p:profiles!reports_reporter_fkey(name),reported_p:profiles!reports_reported_fkey(id,name,banned)').eq('resolved', false).order('created_at', { ascending: false })); },
@@ -68,6 +75,9 @@
     remove: async function (id) { chk(await sb.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', id)); },
     react: async function (msgId, chatId, emoji) { chk(await sb.from('reactions').insert({ message_id: msgId, chat_id: chatId, user_id: me.id, emoji: emoji })); },
     unreact: async function (msgId, emoji) { chk(await sb.from('reactions').delete().eq('message_id', msgId).eq('user_id', me.id).eq('emoji', emoji)); },
+    setMember: async function (chatId, f) { chk(await sb.from('members').update(f).eq('chat_id', chatId).eq('user_id', me.id)); },
+    openSaved: async function () { return chk(await sb.rpc('open_saved')); },
+    pin: async function (chatId, msgId) { chk(await sb.rpc('pin_message', { c: chatId, m: msgId || null })); },
     markRead: async function (chatId) { await sb.from('members').update({ last_read_at: new Date().toISOString() }).eq('chat_id', chatId).eq('user_id', me.id); },
     setMuted: async function (chatId, m) { chk(await sb.from('members').update({ muted: m }).eq('chat_id', chatId).eq('user_id', me.id)); },
     openDM: async function (uid) { return chk(await sb.rpc('open_dm', { other: uid })); },
@@ -76,7 +86,10 @@
     leave: async function (chatId) { chk(await sb.from('members').delete().eq('chat_id', chatId).eq('user_id', me.id)); },
     kick: async function (chatId, uid) { chk(await sb.from('members').delete().eq('chat_id', chatId).eq('user_id', uid)); },
     renameChat: async function (chatId, f) { chk(await sb.from('chats').update(f).eq('id', chatId)); },
-    updateMe: async function (f) { chk(await sb.from('profiles').update(f).eq('id', me.id)); Object.assign(me, f); },
+    updateMe: async function (f) {
+      chk(await sb.from('profiles').update(f).eq('id', me.id)); Object.assign(me, f);
+      if ('show_seen' in f && presenceCh) { if (f.show_seen) presenceCh.track({ at: Date.now() }); else presenceCh.untrack(); }
+    },
     block: async function (uid) { chk(await sb.from('blocks').insert({ blocker: me.id, blocked: uid })); },
     unblock: async function (uid) { chk(await sb.from('blocks').delete().eq('blocker', me.id).eq('blocked', uid)); },
     report: async function (msg, reason) { chk(await sb.from('reports').insert({ reporter: me.id, message_id: msg ? msg.id : null, reported: msg ? msg.user_id : null, reason: reason || '', snapshot: msg ? (msg.body || '').slice(0, 500) : null })); },
@@ -84,12 +97,12 @@
     ban: async function (uid, yes) { chk(await sb.rpc('owner_ban', { p: uid, yes: yes })); },
     gameNew: async function (chatId, type, opts) { return chk(await sb.rpc('game_new', { c: chatId, t: type, o: opts || {} })); },
     gameMove: async function (id, move) { return chk(await sb.rpc('game_move', { g: id, m: move })); },
-    upload: async function (chatId, blob, ext) {
-      var path = chatId + '/' + crypto.randomUUID() + '.' + ext;
-      chk(await sb.storage.from('clivo').upload(path, blob, { contentType: blob.type, upsert: false }));
+    upload: async function (chatId, blob, ext, type) {
+      var path = chatId + '/' + crypto.randomUUID() + '.' + (ext || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8);
+      chk(await sb.storage.from('clivo').upload(path, blob, { contentType: type || blob.type || 'application/octet-stream', upsert: false }));
       return path;
     },
-    mediaUrl: async function (path) { var r = await sb.storage.from('clivo').createSignedUrl(path, 3600); return r.data ? r.data.signedUrl : null; },
+    mediaUrl: async function (path, download) { var r = await sb.storage.from('clivo').createSignedUrl(path, 3600, download ? { download: download } : undefined); return r.data ? r.data.signedUrl : null; },
 
     /* ---------- live ---------- */
     live: function () {
@@ -99,10 +112,13 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, function (p) { emit('reaction', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, function (p) { if (p.new && p.new.id) emit('game', p.new); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, function (p) { emit('member', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chats' }, function (p) { if (p.new && p.new.id) emit('chat', p.new); })
         .subscribe(function (status) { rtOk = status === 'SUBSCRIBED'; emit('status', rtOk); });
       presenceCh = sb.channel('clivo-online', { config: { presence: { key: me.id } } })
         .on('presence', { event: 'sync' }, function () { online = {}; Object.keys(presenceCh.presenceState()).forEach(function (k) { online[k] = 1; }); emit('presence', online); })
-        .subscribe(function (s) { if (s === 'SUBSCRIBED') presenceCh.track({ at: Date.now() }); });
+        .subscribe(function (s) { if (s === 'SUBSCRIBED' && me.show_seen !== false) presenceCh.track({ at: Date.now() }); });
+      setInterval(beat, 120000);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) beat(); });
       clearInterval(pollT);
       pollT = setInterval(function () { if (!rtOk && watched && !document.hidden) poll(watched); }, 4000);
     },
@@ -114,6 +130,7 @@
     },
     typing: function (chatId, name) { var ch = typingChs[chatId]; if (ch) ch.send({ type: 'broadcast', event: 'typing', payload: { u: me.id, n: name } }); }
   };
+  function beat() { if (me && me.show_seen !== false) sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id).then(function () {}); }
   async function onMsg(row, type) {
     if (!row || !row.id) return;
     var full = row;

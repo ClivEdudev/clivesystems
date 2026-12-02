@@ -145,6 +145,21 @@
       });
       return { words: words, score: score, lastT: lastT, need: words.length ? lastLetter(words[words.length - 1].w) : null, over: over, turn: CHAIN_TURN, winner: words.length ? words[words.length - 1].u : null };
     },
+    poll: function (g) {
+      var o = (g.opts && g.opts.o) || [], vote = {}, closed = false;
+      g.moves.forEach(function (m) {
+        if (closed) return;
+        if (m.a === 'close' && m.u === g.created_by) { closed = true; return; }
+        if (m.a !== 'vote') return;
+        var c = (Array.isArray(m.c) ? m.c : []).filter(function (i) { return i >= 0 && i < o.length; });
+        if (!g.opts.multi) c = c.slice(0, 1);
+        if (c.length) vote[m.u] = c; else delete vote[m.u];
+      });
+      var counts = o.map(function () { return 0; }), voters = o.map(function () { return []; });
+      Object.keys(vote).forEach(function (u) { vote[u].forEach(function (i) { counts[i]++; voters[i].push(u); }); });
+      var top = Math.max.apply(null, counts.concat([0]));
+      return { q: g.opts.q || '', o: o, multi: !!g.opts.multi, anon: !!g.opts.anon, vote: vote, counts: counts, voters: voters, total: Object.keys(vote).length, closed: closed, top: top };
+    },
     roleplay: function (g) {
       var sc = SCENES.filter(function (s) { return s.id === g.opts.s; })[0] || SCENES[g.seed % SCENES.length], pl = joined(g), roles = {}, votes = {}, ended = false, started = false;
       pl.slice(0, sc.roles.length).forEach(function (p, i) { roles[p] = i; });

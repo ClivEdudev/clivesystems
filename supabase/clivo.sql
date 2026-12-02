@@ -303,7 +303,8 @@ begin
   end loop;
 end $$;
 
--- my chats with the last message and how many I haven't read
+-- my chats with the last message and how many I haven't read (replaced by the v2 version below)
+drop function if exists public.my_chats();
 create or replace function public.my_chats() returns table (
   id uuid, kind text, slug text, title text, about text, emoji text, color text, official boolean, last_msg_at timestamptz,
   muted boolean, unread int, last jsonb, other jsonb, members int)
@@ -385,3 +386,99 @@ create policy clivo_read on storage.objects for select to authenticated
 drop policy if exists clivo_write on storage.objects;
 create policy clivo_write on storage.objects for insert to authenticated
   with check (bucket_id = 'clivo' and public.is_member(((storage.foldername(name))[1])::uuid) and not public.is_banned());
+
+-- ================================================================ Clivo v2 (safe to run again)
+-- per-person chat settings, saved messages, pinned messages, voice/files, polls, last-seen privacy
+alter table public.members add column if not exists pinned boolean not null default false;
+alter table public.members add column if not exists archived boolean not null default false;
+alter table public.members add column if not exists mute_until timestamptz;
+alter table public.members add column if not exists cleared_at timestamptz;
+grant update (muted, last_read_at, pinned, archived, mute_until, cleared_at) on public.members to authenticated;
+
+alter table public.profiles add column if not exists show_seen boolean not null default true;
+grant update (bio, avatar, dm_policy, last_seen, show_seen) on public.profiles to authenticated;
+
+alter table public.chats add column if not exists pinned_msg uuid references public.messages(id) on delete set null;
+alter table public.chats drop constraint if exists chats_kind_check;
+alter table public.chats add constraint chats_kind_check check (kind in ('dm','group','channel','saved'));
+alter table public.messages drop constraint if exists messages_kind_check;
+alter table public.messages add constraint messages_kind_check check (kind in ('text','image','progress','game','system','voice','file'));
+alter table public.games drop constraint if exists games_type_check;
+alter table public.games add constraint games_type_check check (type in ('ttt','duel','quiz','focus','chain','roleplay','rps','dice','icebreak','poll'));
+create index if not exists messages_body_search on public.messages using gin (to_tsvector('simple', body));
+
+-- my own "Saved messages" chat
+create or replace function public.open_saved() returns uuid
+language plpgsql security definer set search_path = public as $$
+declare c uuid; k text := 'saved:' || auth.uid()::text;
+begin
+  if auth.uid() is null then raise exception 'sign in'; end if;
+  select id into c from chats where dm_key = k;
+  if c is null then
+    insert into chats(kind, dm_key, title, emoji, color, created_by) values ('saved', k, 'Saved', '🔖', '#5B7CFF', auth.uid()) returning id into c;
+  end if;
+  insert into members(chat_id, user_id, role) values (c, auth.uid(), 'admin') on conflict do nothing;
+  return c;
+end $$;
+
+-- pin (or unpin with m = null) a message at the top of a chat
+create or replace function public.pin_message(c uuid, m uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare k text;
+begin
+  select kind into k from chats where id = c;
+  if not public.is_member(c) or public.is_banned() then raise exception 'not allowed'; end if;
+  if k not in ('dm','saved') and not public.is_owner()
+     and not exists (select 1 from members where chat_id = c and user_id = auth.uid() and role = 'admin') then raise exception 'not allowed'; end if;
+  if m is not null and not exists (select 1 from messages where id = m and chat_id = c and deleted_at is null) then raise exception 'not allowed'; end if;
+  update chats set pinned_msg = m where id = c;
+end $$;
+
+drop function if exists public.my_chats();
+create or replace function public.my_chats() returns table (
+  id uuid, kind text, slug text, title text, about text, emoji text, color text, official boolean, last_msg_at timestamptz,
+  muted boolean, mute_until timestamptz, pinned boolean, archived boolean, cleared_at timestamptz, my_role text, created_by uuid,
+  pinned_msg uuid, unread int, mentions int, others_read timestamptz, last jsonb, other jsonb, members int)
+language sql stable security definer set search_path = public as $$
+  select ch.id, ch.kind, ch.slug, ch.title, ch.about, ch.emoji, ch.color, ch.official, ch.last_msg_at,
+    m.muted, m.mute_until, m.pinned, m.archived, m.cleared_at, m.role, ch.created_by, ch.pinned_msg,
+    (select count(*)::int from messages x where x.chat_id = ch.id and x.created_at > greatest(m.last_read_at, coalesce(m.cleared_at, m.last_read_at))
+       and x.user_id is distinct from auth.uid() and x.deleted_at is null) as unread,
+    (select count(*)::int from messages x where x.chat_id = ch.id and x.created_at > m.last_read_at and x.deleted_at is null
+       and x.data -> 'mentions' ? auth.uid()::text) as mentions,
+    (select max(o.last_read_at) from members o where o.chat_id = ch.id and o.user_id <> auth.uid()) as others_read,
+    (select jsonb_build_object('id', x.id, 'body', case when x.deleted_at is null then left(x.body, 120) else '' end, 'kind', x.kind, 'user_id', x.user_id, 'at', x.created_at,
+        'deleted', x.deleted_at is not null, 'data', case when x.kind in ('game','progress','file','voice') then x.data else null end)
+       from messages x where x.chat_id = ch.id and (m.cleared_at is null or x.created_at > m.cleared_at) order by x.created_at desc limit 1) as last,
+    case when ch.kind = 'dm' then (select jsonb_build_object('id', p.id, 'name', p.name, 'avatar', p.avatar, 'role', p.role,
+        'last_seen', case when p.show_seen then p.last_seen end, 'show_seen', p.show_seen)
+       from members o join profiles p on p.id = o.user_id where o.chat_id = ch.id and o.user_id <> auth.uid() limit 1) end as other,
+    (select count(*)::int from members y where y.chat_id = ch.id) as members
+  from members m join chats ch on ch.id = m.chat_id
+  where m.user_id = auth.uid()
+  order by m.pinned desc, ch.last_msg_at desc;
+$$;
+grant execute on function public.my_chats, public.open_saved, public.pin_message to authenticated;
+
+-- voice messages, files and photos up to 20 MB
+update storage.buckets set file_size_limit = 20971520, allowed_mime_types = array[
+  'image/jpeg','image/png','image/webp','image/gif',
+  'audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/aac','audio/wav',
+  'application/pdf','text/plain','application/zip','application/x-zip-compressed',
+  'application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/octet-stream'] where id = 'clivo';
+
+-- last-seen privacy is kept by the database: when someone hides it, the time is never stored
+alter table public.profiles alter column last_seen drop not null;
+create or replace function public.t_profile_seen() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.show_seen = false then new.last_seen := null;
+  elsif new.last_seen is null then new.last_seen := now(); end if;
+  return new;
+end $$;
+drop trigger if exists profiles_seen on public.profiles;
+create trigger profiles_seen before insert or update on public.profiles for each row execute function public.t_profile_seen();
+update public.profiles set last_seen = null where show_seen = false;

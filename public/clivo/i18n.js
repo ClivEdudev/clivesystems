@@ -25,7 +25,7 @@ window.CLIVO_T = {
     g_ttt: 'Krestik-nolik', g_ttt_d: 'Ikki kishi, uchtasi bir qatorda', g_duel: 'So‘z dueli', g_duel_d: 'Kim tezroq tarjima qiladi', g_quiz: 'Guruh viktorinasi', g_quiz_d: 'Hamma birga, tezlik ochko beradi',
     g_focus: 'Birga fokus', g_focus_d: 'Vaqt seansi do‘stlar bilan', g_chain: 'So‘z zanjiri', g_chain_d: 'Oxirgi harfdan yangi so‘z', g_roleplay: 'Rolli o‘yin', g_roleplay_d: 'Har kimga rol va maxfiy maqsad',
     g_rps: 'Tosh-qaychi-qog‘oz', g_rps_d: 'Tez va oddiy', g_dice: 'Zar', g_dice_d: 'Omadingizni sinang', g_icebreak: 'Savol kartalari', g_icebreak_d: 'Suhbatni qizitadigan savollar',
-    waitingPlayer: 'Ikkinchi o‘yinchi kutilmoqda', joinGame: 'Qo‘shilish', yourTurn: 'Sizning navbatingiz', theirTurn: 'navbati', won: 'yutdi!', youWon: 'Siz yutdingiz! 🎉', draw: 'Durang', rematch: 'Yana',
+    waitingPlayer: 'Ikkinchi o‘yinchi kutilmoqda', joinGame: 'Qo‘shilish', yourTurn: 'Sizning navbatingiz', theirTurn: ' navbati', won: 'yutdi!', youWon: 'Siz yutdingiz! 🎉', draw: 'Durang', rematch: 'Yana',
     pick: 'Tanlang', waitPick: 'Raqib tanlamoqda…', roll: 'Zar tashlash', nextCard: 'Keyingi karta', round: 'Raund', score: 'Hisob', wait: 'Kuting…', start: 'Boshlash', getReady: 'Tayyorlaning!',
     leaderboard: 'Natijalar', host: 'Boshlovchi', players: 'o‘yinchi', focusStay: 'Varaqni yopmang: kim ketsa, o‘simligi so‘lib qoladi.', stayed: 'qoldi 🌷', leftEarly: 'ketib qoldi 🥀', focusDone: 'Fokus tugadi!', addedVaqt: 'Vaqt bog‘ingizga qo‘shildi 🌷',
     chainNeed: '{L} harfi bilan so‘z', chainSend: 'So‘z', chainBad: 'Bu so‘z mos emas', chainOver: 'Vaqt tugadi', yourRole: 'Sizning rolingiz', goal: 'Maxfiy maqsad', vote: 'Eng yaxshi aktyorga ovoz', end: 'Tugatish', star: 'Eng yaxshi aktyor',
