@@ -1,6 +1,6 @@
 # Clive · the orbit
 
-Everything Clive makes, in one site: **ClivEdu**, **ClivEdu Class** (clivedu.me), **Sprachwerk**, **Vault Studio**, the Whop shop, client work, and a brand-new product, **Vaqt**, a focus timer and time tracker that grows an Uzbek garden.
+Everything Clive makes, in one site: **Gap** (Russian in chats), **ClivEdu Class** (clivedu.me), **Sprachwerk**, the Whop shop, client work, and a brand-new product, **Vaqt**, a focus timer and time tracker that grows an Uzbek garden.
 
 Plain HTML, CSS and JavaScript. No framework, no build step needed to deploy. Every page works in **English, Uzbek and Russian**.
 
@@ -19,7 +19,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step needed to deploy. Ev
 | Clive ID | `public/me.html` | Visitor profile, look and feel, saved words, Vaqt stats, sync code, backups |
 | Brand kit | `public/brand.html` | Mark, colours (tap to copy), type, product marks, SVG downloads |
 | Links | `public/links.html` | Link-in-bio page for Telegram and Instagram bios |
-| Products | `public/products/*.html` | One page each: Vaqt, ClivEdu, ClivEdu Class, Sprachwerk, Vault Studio |
+| Products | `public/products/*.html` | One page each: Vaqt, Gap, Reja, ClivEdu Class, Sprachwerk |
 | **Vaqt app** | `public/vaqt/` | The focus garden itself (see below) |
 | 404 | `public/404.html` | “Lost in orbit” |
 
@@ -85,7 +85,7 @@ You can also edit the HTML in `public/` directly; just remember the next `build.
 public/
   index.html, ecosystem.html, work.html, learn.html, journal.html, shop.html,
   about.html, contact.html, me.html, brand.html, links.html, 404.html
-  products/        vaqt, clivedu, class, sprachwerk, vault-studio
+  products/        vaqt, gap, reja, class, sprachwerk
   vaqt/            the app: index.html, vaqt.css, vaqt.js, catalog.js (generated), sw.js, manifest, icons
   assets/css/      core.css (design tokens and components)
   assets/js/       core.js (settings, languages, palette), i18n.js (generated),
@@ -98,6 +98,19 @@ source/            page generator (Python 3, no packages needed)
 ```
 
 Made by Clive · Telegram @clive077 · clivesystems94@gmail.com
+
+## Gap, Russian in chats (`public/gap/`)
+
+A standalone app at `/gap/` (plain HTML, CSS and JS, no build step). People write to the learner in Russian
+(Dima, Aunt Galya, Rustam aka, Anna from HR) and the learner replies: pick, build from words, type
+(Latin is turned into Cyrillic), say it into the mic, or answer about a voice message. Padej-bot explains
+Russian cases through Uzbek suffixes (-da = в … -е, -dan = из … -а, menda bor = у меня есть).
+
+- `gap/content.js` is the whole course: contacts, episodes (`order`), lines and rule cards. Add an episode
+  by adding it to `episodes` and its id to `order`; the next person writes when the previous chat ends.
+- Progress lives in localStorage `gap.v1` and syncs to c-ID through `assets/js/cidsync.js` (`gapMerge`).
+- Voices use the browser's Russian speech voice; the mic uses the browser's speech recognition
+  (the site's Permissions-Policy allows the microphone for this origin).
 
 ## Reja, the study and life planner (`public/reja/`)
 

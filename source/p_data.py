@@ -11,14 +11,14 @@ PD = {
   'price': ('Free', 'Bepul', 'Бесплатно'),
   'sign': ('None needed · optional sync code', 'Kerak emas · ixtiyoriy sinxron kod', 'Не нужен · по желанию код синхронизации'),
  },
- 'clivedu': {
-  'tag': ('English among the stars', 'Yulduzlar orasida ingliz tili', 'Английский среди звёзд'),
-  'short': ('A personal English classroom: slide lessons, a Word Galaxy, games, homework and a teacher desk.', 'Shaxsiy ingliz tili sinfi: slayd darslar, So‘z galaktikasi, o‘yinlar, uy vazifasi va o‘qituvchi stoli.', 'Личный класс английского: уроки-слайды, Галактика слов, игры, домашние задания и стол учителя.'),
-  'for': ('English learners and their teacher', 'Ingliz tili o‘rganuvchilar va ularning o‘qituvchisi', 'Изучающим английский и их учителю'),
-  'on': ('Any browser · installable', 'Istalgan brauzer · o‘rnatiladi', 'Любой браузер · устанавливается'),
-  'langs': ('Uzbek first, English', 'Avval o‘zbek, ingliz', 'Сначала узбекский, английский'),
-  'price': ('Free for students', 'O‘quvchilar uchun bepul', 'Бесплатно для учеников'),
-  'sign': ('Email or Google', 'Email yoki Google', 'Email или Google'),
+ 'gap': {
+  'tag': ('Russian in chats', 'Rus tili chatda', 'Русский в чатах'),
+  'short': ('Learn Russian by texting: a groupmate, a neighbour, a taxi driver and an HR manager write to you, and you reply. Russian cases are explained through the Uzbek suffixes you already use.', 'Rus tilini yozishib o‘rganing: guruhdosh, qo‘shni, taksi haydovchisi va HR-menejer sizga yozadi, siz javob berasiz. Rus kelishiklari siz bilgan o‘zbekcha qo‘shimchalar orqali tushuntiriladi.', 'Учите русский в переписке: одногруппник, соседка, таксист и HR-менеджер пишут вам, а вы отвечаете. Падежи объясняются через узбекские суффиксы, которые вы уже знаете.'),
+  'for': ('Uzbek speakers who understand some Russian but freeze when they have to answer', 'Rus tilini biroz tushunadigan, lekin javob berishda qotib qoladigan o‘zbekzabonlar', 'Узбекоговорящим, которые немного понимают по-русски, но теряются, когда надо ответить'),
+  'on': ('Any browser · installable · offline', 'Istalgan brauzer · o‘rnatiladi · oflayn', 'Любой браузер · устанавливается · офлайн'),
+  'langs': ('Russian, explained in Uzbek or English', 'Rus tili, o‘zbekcha yoki inglizcha tushuntirish bilan', 'Русский с объяснениями на узбекском или английском'),
+  'price': ('Free', 'Bepul', 'Бесплатно'),
+  'sign': ('None needed · c-ID to sync', 'Kerak emas · sinxron uchun c-ID', 'Не нужен · c-ID для синхронизации'),
  },
  'class': {
   'tag': ('The live classroom', 'Jonli sinfxona', 'Живой класс'),
@@ -45,15 +45,6 @@ PD = {
   'on': ('Any browser · installable · offline', 'Istalgan brauzer · o‘rnatiladi · oflayn', 'Любой браузер · устанавливается · офлайн'),
   'langs': ('English, with Uzbek subject names', 'Ingliz tili, fanlar nomi o‘zbekcha', 'Английский, названия предметов на узбекском'),
   'price': ('Free', 'Bepul', 'Бесплатно'),
-  'sign': ('None · saves in the browser', 'Kerak emas · brauzerda saqlanadi', 'Не нужен · сохраняет в браузере'),
- },
- 'vault': {
-  'tag': ('Video studio for WonderVault', 'WonderVault uchun video studiya', 'Видеостудия для WonderVault'),
-  'short': ('Script, edit and thumbnail Shorts and long videos for my amazing-facts channel.', 'Ajoyib faktlar kanalim uchun Shorts va uzun videolarni yozish, montaj qilish va muqova yasash.', 'Сценарии, монтаж и обложки для Shorts и длинных видео моего канала об удивительных фактах.'),
-  'for': ('The WonderVault YouTube channel', 'WonderVault YouTube kanali', 'YouTube-канал WonderVault'),
-  'on': ('Phone and computer browsers', 'Telefon va kompyuter brauzerlari', 'Браузеры телефона и компьютера'),
-  'langs': ('English', 'Ingliz', 'Английский'),
-  'price': ('My own tool', 'Shaxsiy vositam', 'Мой личный инструмент'),
   'sign': ('None · saves in the browser', 'Kerak emas · brauzerda saqlanadi', 'Не нужен · сохраняет в браузере'),
  },
 }

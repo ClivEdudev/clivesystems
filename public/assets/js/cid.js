@@ -26,10 +26,10 @@
       back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'Signing in needs Telegram or your own password.',
       daily: 'daily challenges', games: 'games played', best: 'best game', plants: 'plants grown', quizzes: 'quizzes', copy: 'Copy number', copied: 'c-ID number copied',
       rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy'],
-      del: 'Delete my c-ID', delq: 'This deletes your c-ID: the number is retired forever, your photo and the progress saved by every app (Vaqt, Reja, Sprachwerk, Vault Studio…) are deleted, and you are signed out everywhere. Signing in again later opens a brand-new c-ID with a new number.', delclass: 'Also delete my English class points on clivedu.me', deltype: 'Type the last 4 digits of your number to confirm', delyes: 'Delete forever', deldone: 'Your c-ID was deleted',
+      del: 'Delete my c-ID', delq: 'This deletes your c-ID: the number is retired forever, your photo and the progress saved by every app (Vaqt, Reja, Sprachwerk, Gap…) are deleted, and you are signed out everywhere. Signing in again later opens a brand-new c-ID with a new number.', delclass: 'Also delete my English class points on clivedu.me', deltype: 'Type the last 4 digits of your number to confirm', delyes: 'Delete forever', deldone: 'Your c-ID was deleted',
       newno: 'New card number', newnoq: 'Retire this number and get a new one? Your name, picture and all progress stay. The old number is never used again.', newnoyes: 'Yes, new number', newnodone: 'Your new c-ID number is ready',
       pass: 'This pass opens', soon: 'Coming soon', more: 'and more', linked: 'Linked', open: 'Open', locked: 'Sign in',
-      s_class: 'English class', s_clivedu: 'Word Galaxy', s_sprachwerk: 'German', s_vaqt: 'Focus garden', s_reja: 'Study planner', s_vault: 'Video studio', s_dream: 'Grammar library',
+      s_class: 'English class', s_sprachwerk: 'German', s_vaqt: 'Focus garden', s_reja: 'Study planner', s_gap: 'Russian in chats', s_dream: 'Grammar library',
       p_ru: 'Russian', p_math: 'Mathematics', p_web: 'Web development',
       apps: 'Your pass', appsp: 'One c-ID signs you in everywhere. Apps that save progress keep it in your c-ID.',
       wants: 'wants to sign you in with your c-ID', gets: 'It will see your name, picture and c-ID number, and save its own progress to your c-ID. It can’t see anything else.',
@@ -64,10 +64,10 @@
       back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'Kirish uchun Telegram yoki shaxsiy parolingiz kerak.',
       daily: 'kunlik sinov', games: 'o‘yin', best: 'eng yaxshi o‘yin', plants: 'o‘simlik', quizzes: 'test', copy: 'Raqamni nusxalash', copied: 'c-ID raqami nusxalandi',
       rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika'],
-      del: 'c-ID’ni o‘chirish', delq: 'Bu c-ID’ingizni o‘chiradi: raqam butunlay bekor qilinadi, rasmingiz va barcha ilovalar (Vaqt, Reja, Sprachwerk, Vault Studio…) saqlagan natijalar o‘chiriladi, barcha qurilmalardan chiqasiz. Keyinroq qayta kirsangiz, yangi raqamli yangi c-ID ochiladi.', delclass: 'clivedu.me’dagi ingliz tili ballarimni ham o‘chirish', deltype: 'Tasdiqlash uchun raqamingizning oxirgi 4 ta raqamini kiriting', delyes: 'Butunlay o‘chirish', deldone: 'c-ID’ingiz o‘chirildi',
+      del: 'c-ID’ni o‘chirish', delq: 'Bu c-ID’ingizni o‘chiradi: raqam butunlay bekor qilinadi, rasmingiz va barcha ilovalar (Vaqt, Reja, Sprachwerk, Gap…) saqlagan natijalar o‘chiriladi, barcha qurilmalardan chiqasiz. Keyinroq qayta kirsangiz, yangi raqamli yangi c-ID ochiladi.', delclass: 'clivedu.me’dagi ingliz tili ballarimni ham o‘chirish', deltype: 'Tasdiqlash uchun raqamingizning oxirgi 4 ta raqamini kiriting', delyes: 'Butunlay o‘chirish', deldone: 'c-ID’ingiz o‘chirildi',
       newno: 'Yangi karta raqami', newnoq: 'Bu raqam bekor qilinib, yangisi berilsinmi? Ismingiz, rasmingiz va barcha natijalaringiz saqlanadi. Eski raqam boshqa ishlatilmaydi.', newnoyes: 'Ha, yangi raqam', newnodone: 'Yangi c-ID raqamingiz tayyor',
       pass: 'Bu karta ochadi', soon: 'Tez orada', more: 'va boshqalar', linked: 'Ulangan', open: 'Ochiq', locked: 'Kirish',
-      s_class: 'Ingliz tili sinfi', s_clivedu: 'So‘z galaktikasi', s_sprachwerk: 'Nemis tili', s_vaqt: 'Fokus bog‘i', s_reja: 'O‘qish rejasi', s_vault: 'Video studiya', s_dream: 'Grammatika kutubxonasi',
+      s_class: 'Ingliz tili sinfi', s_sprachwerk: 'Nemis tili', s_vaqt: 'Fokus bog‘i', s_reja: 'O‘qish rejasi', s_gap: 'Rus tili chatda', s_dream: 'Grammatika kutubxonasi',
       p_ru: 'Rus tili', p_math: 'Matematika', p_web: 'Veb-dasturlash',
       apps: 'Kartangiz', appsp: 'Bitta c-ID bilan hamma joyga kirasiz. Natijalarni saqlaydigan ilovalar ularni c-ID’ingizda saqlaydi.',
       wants: 'sizni c-ID orqali kiritmoqchi', gets: 'U ismingiz, rasmingiz va c-ID raqamingizni ko‘radi hamda o‘z natijalarini c-ID’ingizga saqlaydi. Boshqa hech narsani ko‘rmaydi.',
@@ -102,10 +102,10 @@
       back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Для входа нужен Telegram или ваш личный пароль.',
       daily: 'ежедневных заданий', games: 'игр', best: 'лучшая игра', plants: 'растений', quizzes: 'тестов', copy: 'Скопировать номер', copied: 'Номер c-ID скопирован',
       rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика'],
-      del: 'Удалить мой c-ID', delq: 'Это удалит ваш c-ID: номер аннулируется навсегда, фото и прогресс всех приложений (Vaqt, Reja, Sprachwerk, Vault Studio…) удалятся, и вы выйдете на всех устройствах. Если войти снова, откроется новый c-ID с новым номером.', delclass: 'Также удалить мои баллы по английскому на clivedu.me', deltype: 'Введите последние 4 цифры номера для подтверждения', delyes: 'Удалить навсегда', deldone: 'Ваш c-ID удалён',
+      del: 'Удалить мой c-ID', delq: 'Это удалит ваш c-ID: номер аннулируется навсегда, фото и прогресс всех приложений (Vaqt, Reja, Sprachwerk, Gap…) удалятся, и вы выйдете на всех устройствах. Если войти снова, откроется новый c-ID с новым номером.', delclass: 'Также удалить мои баллы по английскому на clivedu.me', deltype: 'Введите последние 4 цифры номера для подтверждения', delyes: 'Удалить навсегда', deldone: 'Ваш c-ID удалён',
       newno: 'Новый номер карты', newnoq: 'Аннулировать этот номер и выдать новый? Имя, фото и весь прогресс сохранятся. Старый номер больше никому не выдаётся.', newnoyes: 'Да, новый номер', newnodone: 'Ваш новый номер c-ID готов',
       pass: 'Эта карта открывает', soon: 'Скоро', more: 'и другое', linked: 'Подключено', open: 'Открыто', locked: 'Войти',
-      s_class: 'Класс английского', s_clivedu: 'Галактика слов', s_sprachwerk: 'Немецкий', s_vaqt: 'Сад фокуса', s_reja: 'Учебный план', s_vault: 'Видеостудия', s_dream: 'Библиотека грамматики',
+      s_class: 'Класс английского', s_sprachwerk: 'Немецкий', s_vaqt: 'Сад фокуса', s_reja: 'Учебный план', s_gap: 'Русский в чатах', s_dream: 'Библиотека грамматики',
       p_ru: 'Русский язык', p_math: 'Математика', p_web: 'Веб-разработка',
       apps: 'Ваша карта', appsp: 'Один c-ID открывает всё. Приложения хранят ваш прогресс в c-ID.',
       wants: 'хочет войти через ваш c-ID', gets: 'Оно увидит ваше имя, фото и номер c-ID и будет сохранять свой прогресс в ваш c-ID. Больше ничего.',
@@ -126,14 +126,13 @@
   /* everything a c-ID opens. kind: 'native' = part of clivesystems/clivedu.me, 'client' = signs in through the hub */
   var PASS = [
     { id: 'class', name: 'clivedu.me', icon: 'cap', c: '#22CFC6', url: 'https://clivedu.me/', kind: 'native' },
-    { id: 'clivedu', name: 'ClivEdu', icon: 'star', c: '#5B7CFF', url: 'https://mellifluous-elf-d3aaf0.netlify.app/', kind: 'client', origins: ['https://mellifluous-elf-d3aaf0.netlify.app'] },
     { id: 'sprachwerk', name: 'Sprachwerk', icon: 'globe', c: '#F5C04A', url: 'https://sprachwerkclive.netlify.app/', kind: 'client', origins: ['https://sprachwerkclive.netlify.app'] },
     { id: 'vaqt', name: 'Vaqt', icon: 'leaf', c: '#3DDC97', url: 'vaqt/index.html', kind: 'native' },
+    { id: 'gap', name: 'Gap', icon: 'quote', c: '#FF5C7A', url: 'gap/', kind: 'native' },
     { id: 'reja', name: 'Reja', icon: 'calendar', c: '#9B7BFF', url: 'reja/', kind: 'native' },
-    { id: 'vault', name: 'Vault Studio', icon: 'video', c: '#FF9B3D', url: 'https://wondervaultyoutube.netlify.app/', kind: 'client', origins: ['https://wondervaultyoutube.netlify.app'] },
     { id: 'dream', name: 'English for Dream', icon: 'book', c: '#C9A35A', url: 'https://englishfordream.netlify.app/', kind: 'client', origins: ['https://englishfordream.netlify.app'] }
   ];
-  var SOON = [{ k: 'p_ru', icon: 'book' }, { k: 'p_math', icon: 'chart' }, { k: 'p_web', icon: 'code' }];
+  var SOON = [{ k: 'p_math', icon: 'chart' }, { k: 'p_web', icon: 'code' }];
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) PASS.forEach(function (p) { if (p.origins) p.origins = p.origins.concat(['http://localhost:8767', 'http://localhost:8768']); });
 
   function go() {

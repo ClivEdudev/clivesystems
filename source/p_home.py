@@ -34,9 +34,9 @@ CSS = '''
 .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
 .bento .card{display:flex;flex-direction:column;min-height:300px}
 .b-vaqt{grid-column:span 4;grid-row:span 2}
-.b-clivedu,.b-class,.b-sprach,.b-vault,.b-reja,.b-shop{grid-column:span 2}
+.b-gap,.b-class,.b-sprach,.b-reja,.b-shop{grid-column:span 2}
 .b-wide{grid-column:span 3}
-@media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.b-vaqt{grid-column:1/-1;grid-row:auto}.b-clivedu,.b-class,.b-sprach,.b-vault,.b-reja,.b-shop,.b-wide{grid-column:span 1}}
+@media(max-width:980px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.b-vaqt{grid-column:1/-1;grid-row:auto}.b-gap,.b-class,.b-sprach,.b-reja,.b-shop,.b-wide{grid-column:span 1}}
 @media(max-width:640px){.bento{grid-template-columns:1fr}.bento .card{min-height:0}}
 .bento .shot{margin:18px -28px -28px;border-top:1px solid var(--line);overflow:hidden;flex:1;min-height:150px;position:relative}
 .bento .shot img{width:100%;height:100%;object-fit:cover;object-position:top left;position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -84,7 +84,7 @@ def body():
     J('h.role.2','I make digital products and sell them on Whop.','Men raqamli mahsulotlar yarataman va ularni Whop’da sotaman.','Я создаю цифровые продукты и продаю их на Whop.')
     J('h.role.3','I’m learning German with an app I built for myself.','Men o‘zim uchun yaratgan ilova orqali nemis tilini o‘rganyapman.','Я учу немецкий с приложением, которое сделал для себя.')
     J('h.role.4','I grow focus gardens. One session, one tulip.','Men fokus bog‘larini o‘stiraman. Bitta sessiya — bitta lola.','Я выращиваю сады фокуса. Одна сессия — один тюльпан.')
-    for i,(k,en,uz,ru) in enumerate([('vaqt','Vaqt','Vaqt','Vaqt'),('clivedu','ClivEdu','ClivEdu','ClivEdu'),('class','Class','Class','Class'),('sprachwerk','Sprachwerk','Sprachwerk','Sprachwerk'),('vault','Vault Studio','Vault Studio','Vault Studio'),('reja','Reja','Reja','Reja'),('shop','Shop','Do‘kon','Магазин'),('work','Work','Ishlar','Работы')]):
+    for i,(k,en,uz,ru) in enumerate([('vaqt','Vaqt','Vaqt','Vaqt'),('gap','Gap','Gap','Gap'),('class','Class','Class','Class'),('sprachwerk','Sprachwerk','Sprachwerk','Sprachwerk'),('reja','Reja','Reja','Reja'),('shop','Shop','Do‘kon','Магазин'),('work','Work','Ishlar','Работы')]):
         J('orb.'+k,en,uz,ru)
 
     hero = f'''<section class="hero" aria-label="Intro">
@@ -132,25 +132,24 @@ def body():
         st = status or ('live', T('h.st.live','Live','Ishlayapti','Работает'))
         img = f'<div class="shot"><img src="assets/img/{p["img"]}" alt="" loading="lazy" width="960" height="600"></div>' if p.get('img') else ''
         return f'''<a class="card glow {cls}" style="--c:{p['c']}" href="{p['page']}" data-reveal="{delay}">
-<div class="top"><span class="ico" style="margin:0">{ic(p['icon'])}</span><span class="chip c live" style="--c:{p['c']}"><span class="dot"></span>{st[1]}</span></div>
+<div class="top"><span class="ico" style="margin:0">{ic(p['icon'])}</span>{f'<span class="chip c" style="--c:{p["c"]}">{ic("sparkle")}{st[1]}</span>' if st[0] == 'new' else f'<span class="chip c live" style="--c:{p["c"]}"><span class="dot"></span>{st[1]}</span>'}</div>
 <h3 class="mt2">{p['name']}</h3>{T(d_key,d_en,d_uz,d_ru,'p')}{img}</a>'''
 
     vaqt_card = f'''<a class="card glow b-vaqt" style="--c:var(--green)" href="products/vaqt.html" data-reveal>
-<div class="top"><span class="ico" style="margin:0">{ic('leaf')}</span><span class="chip c" style="--c:var(--green)">{ic('sparkle')}{T('h.st.new','New today','Bugun yangi','Новинка')}</span></div>
+<div class="top"><span class="ico" style="margin:0">{ic('leaf')}</span><span class="chip c live" style="--c:var(--green)"><span class="dot"></span>{T('h.st.live','Live','Ishlayapti','Работает')}</span></div>
 <h3 class="mt2">Vaqt</h3>
 {T('h.vq.p','A focus timer and time tracker that grows an Uzbek garden. Leave the tab during deep focus and your tulip wilts. Stay, and your orchard grows: lola, paxta, anor, o‘rik, chinor.','Fokus taymeri va vaqt hisoblagichi, u o‘zbek bog‘ini o‘stiradi. Chuqur fokus paytida varaqni tark etsangiz, lola so‘liydi. Qolsangiz, bog‘ingiz o‘sadi: lola, paxta, anor, o‘rik, chinor.','Таймер фокуса и трекер времени, который растит узбекский сад. Уйдёте с вкладки во время глубокого фокуса — тюльпан завянет. Останетесь — сад растёт: лола, пахта, анор, урюк, чинара.','p')}
 <div class="garden" id="mini-garden" aria-hidden="true"></div>
 <div class="row mt1"><span class="chip">{ic('timer')}Pomodoro · Flow · Timer</span><span class="chip">{ic('headphones')}{T('h.vq.c2','6 ambient sounds','6 ta fon ovozi','6 фоновых звуков')}</span><span class="chip">{ic('wifi')}{T('h.vq.c3','Works offline','Oflayn ishlaydi','Работает офлайн')}</span></div>
 </a>'''
     bento = f'''<section class="band"><div class="wrap">
-{sh('h.orb.l','The orbit','Orbita','Орбита','h.orb.h','Six products, one maker','Oltita mahsulot, bitta yaratuvchi','Шесть продуктов, один автор',('h.orb.p','Each one started as something I needed: for my students, for my German, for my YouTube channel, for my own focus and my own university week.','Ularning har biri menga kerak bo‘lgan narsadan boshlangan: o‘quvchilarim, nemis tilim, YouTube kanalim, o‘z fokusim va universitet haftam uchun.','Каждый начался с того, что было нужно мне: моим ученикам, моему немецкому, моему YouTube-каналу, моему фокусу и моей учебной неделе.'))}
+{sh('h.orb.l','The orbit','Orbita','Орбита','h.orb.h','Five products, one maker','Beshta mahsulot, bitta yaratuvchi','Пять продуктов, один автор',('h.orb.p','Each one started as something someone needed: my students’ English and Russian, my German, my own focus and my own university week.','Ularning har biri kimgadir kerak bo‘lgan narsadan boshlangan: o‘quvchilarimning ingliz va rus tili, mening nemis tilim, o‘z fokusim va universitet haftam uchun.','Каждый начался с того, что было кому-то нужно: английский и русский моих учеников, мой немецкий, мой фокус и моя учебная неделя.'))}
 <div class="grid bento">
 {vaqt_card}
-{pcard('b-clivedu','clivedu','','','','','h.cd.p','An English classroom among the stars: lessons, a Word Galaxy that grows with every word, games and a teacher desk.','Yulduzlar orasidagi ingliz tili sinfi: darslar, har bir so‘z bilan o‘sadigan So‘z galaktikasi, o‘yinlar va o‘qituvchi stoli.','Класс английского среди звёзд: уроки, Галактика слов, которая растёт с каждым словом, игры и стол учителя.',delay=80)}
+{pcard('b-gap','gap','','','','','h.gp.p','Russian in chats: a groupmate, a neighbour and a taxi driver write to you, and Russian cases finally make sense through Uzbek suffixes.','Rus tili chatda: guruhdosh, qo‘shni va taksichi sizga yozadi, rus kelishiklari esa o‘zbekcha qo‘shimchalar orqali nihoyat tushunarli bo‘ladi.','Русский в чатах: вам пишут одногруппник, соседка и таксист, а падежи наконец становятся понятны через узбекские суффиксы.',status=('new', T('h.st.new','New today','Bugun yangi','Новинка')))}
 {pcard('b-class','class','','','','','h.cl.p','The live classroom at clivedu.me. My students open each lesson on their phones while it plays on the board.','clivedu.me’dagi jonli sinf. O‘quvchilarim har bir darsni doskada ko‘rsatilayotganda telefonlarida ochadi.','Живой класс на clivedu.me. Ученики открывают урок на телефонах, пока он идёт на доске.',delay=160)}
-{pcard('b-sprach','sprachwerk','','','','','h.sw.p','German, engineered: a metro line to A1, voiced Berlin missions, a shadowing studio and a radar that guesses der, die or das.','Nemis tili, muhandislik bilan: A1 gacha metro chizig‘i, ovozli Berlin topshiriqlari, takrorlash studiyasi va der, die yoki das ni taxmin qiluvchi radar.','Немецкий, собранный как механизм: линия метро до A1, озвученные берлинские миссии, студия повторения и радар, угадывающий der, die или das.',delay=0)}
-{pcard('b-vault','vault','','','','','h.vs.p','My browser video studio for the WonderVault channel: scripts, a timeline with captions, exports and thumbnails.','WonderVault kanali uchun brauzerdagi video studiyam: ssenariylar, subtitrli taymlayn, eksport va muqovalar.','Моя видеостудия в браузере для канала WonderVault: сценарии, монтаж с субтитрами, экспорт и обложки.',status=('live',T('h.st.tool','My tool','Mening vositam','Мой инструмент')),delay=80)}
-{pcard('b-reja','reja','','','','','h.rj.p','My study and life planner: classes in their pairs, A and B weeks, deadlines with files, and a timetable you rearrange by holding and dragging.','O‘qish va hayot rejalashtirgichim: juftliklardagi darslar, A va B haftalar, fayl biriktirilgan muddatlar va bosib turib suriladigan jadval.','Мой планировщик учёбы и жизни: пары на своих местах, недели A и B, дедлайны с файлами и расписание, которое меняется зажатием и перетаскиванием.',status=('live',T('h.st.new','New today','Bugun yangi','Новинка')),delay=160)}
+{pcard('b-sprach b-wide','sprachwerk','','','','','h.sw.p','German, engineered: a metro line to A1, voiced Berlin missions, a shadowing studio and a radar that guesses der, die or das.','Nemis tili, muhandislik bilan: A1 gacha metro chizig‘i, ovozli Berlin topshiriqlari, takrorlash studiyasi va der, die yoki das ni taxmin qiluvchi radar.','Немецкий, собранный как механизм: линия метро до A1, озвученные берлинские миссии, студия повторения и радар, угадывающий der, die или das.',delay=0)}
+{pcard('b-reja b-wide','reja','','','','','h.rj.p','My study and life planner: classes in their pairs, A and B weeks, deadlines with files, and a timetable you rearrange by holding and dragging.','O‘qish va hayot rejalashtirgichim: juftliklardagi darslar, A va B haftalar, fayl biriktirilgan muddatlar va bosib turib suriladigan jadval.','Мой планировщик учёбы и жизни: пары на своих местах, недели A и B, дедлайны с файлами и расписание, которое меняется зажатием и перетаскиванием.',delay=160)}
 </div></div></section>'''
 
     hats = f'''<section class="band"><div class="wrap">

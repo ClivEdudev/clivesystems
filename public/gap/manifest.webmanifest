@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Gap · Russian in chats",
+  "short_name": "Gap",
+  "description": "Learn Russian in chats: people write to you, you reply. Cases explained through Uzbek.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6EFE3",
+  "theme_color": "#0E8F8A",
+  "lang": "uz",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

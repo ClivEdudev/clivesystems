@@ -183,10 +183,9 @@ def mark(uid='m', size=None, mono=False):
 # ---------------------------------------------------------------- products (shared data)
 PRODUCTS = [
  {'id':'vaqt','name':'Vaqt','c':'var(--green)','ci':'#03170d','url':'vaqt/index.html','page':'products/vaqt.html','icon':'leaf','img':None,'phone':None,'ext':False},
- {'id':'clivedu','name':'ClivEdu','c':'var(--blue)','ci':'#fff','url':'https://mellifluous-elf-d3aaf0.netlify.app/','page':'products/clivedu.html','icon':'star','img':'work/clivedu.webp','phone':'phone/clivedu.webp','ext':True},
+ {'id':'gap','name':'Gap','c':'var(--rose)','ci':'#2a0710','url':'gap/','page':'products/gap.html','icon':'quote','img':'work/gap.webp','phone':'phone/gap.webp','ext':False},
  {'id':'class','name':'ClivEdu Class','c':'var(--turq)','ci':'#02201e','url':'https://clivedu.me/','page':'products/class.html','icon':'cap','img':'work/class.webp','phone':'phone/class.webp','ext':True},
  {'id':'sprachwerk','name':'Sprachwerk','c':'var(--gold)','ci':'#1a1400','url':'https://sprachwerkclive.netlify.app/','page':'products/sprachwerk.html','icon':'globe','img':'work/sprachwerk.webp','phone':'phone/sprach.webp','ext':True},
- {'id':'vault','name':'Vault Studio','c':'var(--amber)','ci':'#1b0d00','url':'https://wondervaultyoutube.netlify.app/','page':'products/vault-studio.html','icon':'video','img':'work/vault.webp','phone':'phone/vault.webp','ext':True},
  {'id':'reja','name':'Reja','c':'var(--violet)','ci':'#120a2b','url':'reja/','page':'products/reja.html','icon':'calendar','img':'work/reja.webp','phone':'phone/reja.webp','ext':False},
 ]
 WHOP_STORE = 'https://whop.com/digital-products-a902/'

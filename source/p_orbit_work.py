@@ -39,24 +39,21 @@ def orbit_body():
     nodes = {
       'clive': (500, 300, 54, 'var(--blue)', 'Clive', None, 'index.html'),
       'vaqt': (500, 70, 34, 'var(--green)', 'Vaqt', 'pd.vaqt.tag', 'products/vaqt.html'),
-      'clivedu': (210, 180, 34, 'var(--blue)', 'ClivEdu', 'pd.clivedu.tag', 'products/clivedu.html'),
+      'gap': (210, 180, 34, 'var(--rose)', 'Gap', 'pd.gap.tag', 'products/gap.html'),
       'class': (215, 430, 34, 'var(--turq)', 'ClivEdu Class', 'pd.class.tag', 'products/class.html'),
       'dilnura': (60, 530, 20, 'var(--turq)', 'Dilnura Edu', None, 'work.html'),
       'sprachwerk': (790, 180, 34, 'var(--gold)', 'Sprachwerk', 'pd.sprachwerk.tag', 'products/sprachwerk.html'),
       'reja': (915, 300, 30, 'var(--violet)', 'Reja', 'pd.reja.tag', 'products/reja.html'),
-      'vault': (785, 430, 30, 'var(--amber)', 'Vault Studio', 'pd.vault.tag', 'products/vault-studio.html'),
-      'wv': (945, 530, 20, 'var(--rose)', 'WonderVault', None, YT),
       'shop': (500, 520, 28, 'var(--rose)', 'Whop shop', None, 'shop.html'),
     }
     J('o.l.style','same lesson style','bir xil dars uslubi','один стиль уроков')
     links = [
-      ('clivedu','class','M210 214 L215 396','var(--turq)', 'o.l.style','same lesson style','bir xil dars uslubi','один стиль уроков', (150, 305)),
+      ('gap','class','M210 214 L215 396','var(--turq)', 'o.l.uzb','explained through Uzbek','o‘zbekcha orqali tushuntiriladi','объяснения через узбекский', (150, 305)),
       ('class','dilnura','M190 455 L75 515','var(--turq)', 'o.l.engine','engine reused','dvigatel qayta ishlatilgan','тот же движок', (95, 470)),
-      ('clivedu','sprachwerk','M244 186 Q500 250 756 186','var(--gold)', 'o.l.sync','same sign-in & progress sync','bir xil kirish va sinxronlash','один вход и синхронизация', (500, 214)),
-      ('vaqt','clivedu','M470 84 Q330 90 240 160','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (330, 100)),
+      ('gap','sprachwerk','M244 186 Q500 250 756 186','var(--gold)', 'o.l.langs','two language apps, one c-ID','ikki til ilovasi, bitta c-ID','два языковых приложения, один c-ID', (500, 214)),
+      ('vaqt','gap','M470 84 Q330 90 240 160','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (330, 100)),
       ('vaqt','sprachwerk','M530 84 Q670 90 760 160','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (670, 100)),
       ('vaqt','reja','M534 74 Q900 80 912 266','var(--violet)', 'o.l.plan','plan the week, then focus','haftani rejalang, keyin fokus','спланируй неделю — и фокус', (905, 150)),
-      ('vault','wv','M810 450 L930 518','var(--rose)', 'o.l.videos','makes the videos','videolarni tayyorlaydi','делает видео', (905, 470)),
     ]
     svg = ['<svg viewBox="0 0 1000 580" role="img" aria-labelledby="ctitle"><title id="ctitle">How the Clive products connect</title>']
     for k,(x,y,r,c,n,sub,h) in nodes.items():
@@ -88,13 +85,13 @@ def orbit_body():
     hero = f'''<section class="phero"><div class="wrap">
 <div class="crumbs"><a href="index.html">Clive</a>{ic('chevr')}<span>{T('nav.orbit','Orbit','Orbita','Орбита')}</span></div>
 {T('o.h','The Clive orbit','Clive orbitasi','Орбита Clive','h1')}
-{T('o.p','Six products and a shop, made by one person. What each one does, who it’s for, and how they help each other.','Bir inson yaratgan oltita mahsulot va do‘kon. Har biri nima qiladi, kim uchun va bir-biriga qanday yordam beradi.','Шесть продуктов и магазин, сделанные одним человеком. Что делает каждый, для кого он и как они помогают друг другу.','p','lead')}
+{T('o.p','Five products and a shop, made by one person. What each one does, who it’s for, and how they help each other.','Bir inson yaratgan beshta mahsulot va do‘kon. Har biri nima qiladi, kim uchun va bir-biriga qanday yordam beradi.','Пять продуктов и магазин, сделанные одним человеком. Что делает каждый, для кого он и как они помогают друг другу.','p','lead')}
 <div class="const card mt3" data-reveal>{''.join(svg)}</div>
 <ul class="conlist mt2">{conl}</ul>
 </div></section>'''
 
     rows = []
-    order = ['vaqt','reja','clivedu','class','sprachwerk','vault']
+    order = ['vaqt','gap','reja','class','sprachwerk']
     for i,pid in enumerate(order):
         p = P(pid)
         if pid == 'vaqt':
@@ -134,7 +131,7 @@ ORBIT_JS = 'assets/js/orbitpage.js'
 
 def build_orbit():
     return page('ecosystem', '', 'pt.orbit', 'The orbit', 'Orbita', 'Орбита',
-                'All Clive products in one place: Vaqt, Reja, ClivEdu, ClivEdu Class, Sprachwerk and Vault Studio, and how they connect.',
+                'All Clive products in one place: Vaqt, Gap, Reja, ClivEdu Class and Sprachwerk, and how they connect.',
                 orbit_body(), ORBIT_CSS, ['assets/js/garden.js', ORBIT_JS])
 
 # ------------------------------------------------------------------ work
@@ -185,18 +182,14 @@ WORKS = [
   ('English lessons for a Navigate A1 Beginner class, built on my ClivEdu Class engine and handed to another teacher.','Navigate A1 Beginner sinfi uchun ingliz tili darslari: ClivEdu Class dvigatelim asosida qurilib, boshqa o‘qituvchiga topshirilgan.','Уроки английского для класса Navigate A1 Beginner на моём движке ClivEdu Class, переданные другому учителю.'),
   [('Teacher dashboard: students, payments by month, groups','O‘qituvchi paneli: o‘quvchilar, oylik to‘lovlar, guruhlar','Панель учителя: ученики, оплаты по месяцам, группы'),('Shared room plan with an automatic planner','Avtomatik rejalashtiruvchili umumiy xona rejasi','Общий план кабинета с автопланировщиком'),('Live class quiz on the board and phones, Telegram bot','Doska va telefonlarda jonli viktorina, Telegram bot','Живая викторина на доске и телефонах, Telegram-бот')],
   ['JavaScript','Netlify Blobs','Telegram bot','EN · UZ']),
+ ('gap','edu','Gap','gap/','w.gap','Russian-learning app','Rus tili ilovasi','Приложение для русского',
+  ('Russian in chats for Uzbek speakers: characters text you, you reply, and Russian cases are explained through Uzbek suffixes.','O‘zbekzabonlar uchun chatdagi rus tili: qahramonlar sizga yozadi, siz javob berasiz, rus kelishiklari esa o‘zbekcha qo‘shimchalar orqali tushuntiriladi.','Русский в чатах для узбекоговорящих: персонажи пишут вам, вы отвечаете, а падежи объясняются через узбекские суффиксы.'),
+  [('Seven episodes with four characters','To‘rt qahramon bilan yetti qism','Семь эпизодов с четырьмя персонажами'),('Latin-to-Cyrillic typing and a mic','Lotindan kirillga yozish va mikrofon','Ввод латиницей с переводом в кириллицу и микрофон'),('Progress synced to c-ID','Natijalar c-ID bilan sinxron','Прогресс синхронизируется с c-ID')],
+  ['JavaScript','Web Speech','UZ · EN','c-ID']),
  ('class','edu','ClivEdu Class','https://clivedu.me/','w.class','My own classroom','Mening sinfxonam','Мой собственный класс',
   ('The site my students use in every class. Lessons open on their phones when class starts, on the smart board at the front.','O‘quvchilarim har darsda foydalanadigan sayt. Dars boshlanganda telefonlarida ochiladi, oldinda aqlli doskada ham.','Сайт, которым мои ученики пользуются на каждом уроке. Уроки открываются на их телефонах, когда начинается занятие, и на доске.'),
   [('Class game with a code from the board','Doskadagi kod bilan sinf o‘yini','Игра класса по коду с доски'),('Points, levels and 12 badges','Ballar, darajalar va 12 ta nishon','Баллы, уровни и 12 значков'),('Runs on an old smart-board browser','Eski aqlli doska brauzerida ishlaydi','Работает в старом браузере интерактивной доски')],
   ['JavaScript','Telegram sign-in','EN + UZ','Netlify']),
- ('vault','tool','Vault Studio','https://wondervaultyoutube.netlify.app/','w.vault','Tool for my YouTube channel','YouTube kanalim uchun vosita','Инструмент для моего YouTube-канала',
-  ('A browser video studio for WonderVault: scripts, a timeline with captions and transitions, exports and thumbnails.','WonderVault uchun brauzer video studiyasi: ssenariylar, subtitr va o‘tishli taymlayn, eksport va muqovalar.','Видеостудия в браузере для WonderVault: сценарии, монтаж с субтитрами и переходами, экспорт и обложки.'),
-  [('Idea bank from the channel brief','Kanal brifidan g‘oyalar banki','Банк идей из брифа канала'),('Shorts and long-form projects','Shorts va uzun videolar loyihalari','Проекты Shorts и длинных видео'),('Works on phone and computer','Telefon va kompyuterda ishlaydi','Работает на телефоне и компьютере')],
-  ['Single HTML page','No build step','Canvas','Netlify']),
- ('clivedu','edu','ClivEdu','https://mellifluous-elf-d3aaf0.netlify.app/','w.clivedu','English platform','Ingliz tili platformasi','Платформа английского',
-  ('A personal English classroom among the stars: lessons with your own slides, a Word Galaxy, games and a teacher desk.','Yulduzlar orasidagi shaxsiy ingliz tili sinfi: o‘z slaydlaringiz bilan darslar, So‘z galaktikasi, o‘yinlar va o‘qituvchi stoli.','Личный класс английского среди звёзд: уроки на своих слайдах, Галактика слов, игры и стол учителя.'),
-  [('35 starter lessons and 23 word sets with Uzbek','O‘zbekcha bilan 35 ta boshlang‘ich dars va 23 ta so‘z to‘plami','35 стартовых уроков и 23 набора слов с узбекским'),('Class arena for team games on the projector','Proyektorda jamoaviy o‘yinlar uchun sinf arenasi','Арена класса для командных игр на проекторе'),('Google sign-in, progress saved with Netlify Blobs','Google orqali kirish, natijalar Netlify Blobs’da saqlanadi','Вход через Google, прогресс хранится в Netlify Blobs')],
-  ['JavaScript','Netlify Functions','Netlify Blobs','UZ · EN']),
 ]
 
 LAB = [

@@ -56,7 +56,7 @@ def feat_grid(pid, feats, c):
 def how_grid(pid, steps, c):
     return '<div class="grid how">' + ''.join(f'<article class="card" style="--c:{c}" data-reveal="{i*80}"><span class="n">{i+1}</span>{T(f"pp.{pid}.h{i}.h",*h,tag="h3")}{T(f"pp.{pid}.h{i}.p",*p,tag="p")}</article>' for i,(h,p) in enumerate(steps)) + '</div>'
 
-ORDER = ['vaqt','reja','clivedu','class','sprachwerk','vault']
+ORDER = ['vaqt','gap','reja','class','sprachwerk']
 
 def product_page(pid, hero_pic, feats, steps, built, extra='', logo=None, open_label=None, sec_btn=''):
     p = P(pid); c = p['c']
@@ -104,23 +104,22 @@ def comp(pid, dom):
 
 def build_all():
     out = {}
-    # ---------------- ClivEdu
+    # ---------------- Gap
     feats = [
-     ('star',('Word Galaxy','So‘z galaktikasi','Галактика слов'),('Every word you learn becomes a star. Similar words link up into constellations.','O‘rgangan har bir so‘zingiz yulduzga aylanadi. O‘xshash so‘zlar yulduz turkumlariga bog‘lanadi.','Каждое выученное слово становится звездой. Похожие слова складываются в созвездия.')),
-     ('book',('Slide lessons','Slayd darslar','Уроки-слайды'),('Lessons from the teacher’s own slides. The first slides are a free preview; the rest unlock with access.','O‘qituvchining o‘z slaydlaridan darslar. Dastlabki slaydlar bepul ko‘rinadi, qolgani ruxsat bilan ochiladi.','Уроки на слайдах учителя. Первые слайды — бесплатный предпросмотр, остальные открываются с доступом.')),
-     ('game',('Games and class arena','O‘yinlar va sinf arenasi','Игры и арена класса'),('Solo games, plus a class arena on the projector: pick a game, a word set and teams; keys 1–6 give points.','Yakka o‘yinlar va proyektordagi sinf arenasi: o‘yin, so‘z to‘plami va jamoalarni tanlang; 1–6 tugmalari ball beradi.','Одиночные игры и арена класса на проекторе: выберите игру, набор слов и команды; клавиши 1–6 дают баллы.')),
-     ('bell',('Homework with notifications','Bildirishnomali uy vazifasi','Домашка с уведомлениями'),('Send homework to the class, a group or chosen students. They see a badge and, if they opt in, a notification.','Uy vazifasini sinfga, guruhga yoki tanlangan o‘quvchilarga yuboring. Ular belgi va, xohlasa, bildirishnoma oladi.','Отправляйте задания классу, группе или отдельным ученикам. Они увидят значок и, по желанию, уведомление.')),
-     ('users',('Teacher desk','O‘qituvchi stoli','Стол учителя'),('Lessons, students, levels A1–C1, groups, vocabulary and announcements, all live without a redeploy.','Darslar, o‘quvchilar, A1–C1 darajalar, guruhlar, lug‘at va e’lonlar — hammasi qayta joylashtirmasdan darhol.','Уроки, ученики, уровни A1–C1, группы, словарь и объявления — всё сразу, без передеплоя.')),
-     ('user',('Student profiles','O‘quvchi profillari','Профили учеников'),('24 illustrated characters or a real photo, a poster to show off progress, and a level only the teacher sets.','24 ta chizilgan qahramon yoki haqiqiy surat, natijani ko‘rsatish uchun poster va faqat o‘qituvchi belgilaydigan daraja.','24 нарисованных персонажа или фото, постер с прогрессом и уровень, который ставит только учитель.')),
-     ('refresh',('Progress that follows you','Siz bilan yuradigan natijalar','Прогресс всегда с вами'),('XP, streaks, words and badges are saved on the account and move between devices.','XP, seriyalar, so‘zlar va nishonlar hisobda saqlanadi va qurilmalar orasida ko‘chadi.','XP, серии, слова и значки хранятся в аккаунте и переходят между устройствами.')),
-     ('globe',('Uzbek first','Avval o‘zbekcha','Сначала по-узбекски'),('Menus and word translations open in Uzbek. One tap switches to English.','Menyular va so‘z tarjimalari o‘zbekcha ochiladi. Bir bosish bilan inglizchaga o‘tadi.','Меню и переводы слов открываются на узбекском. Одно касание — и всё на английском.')),
-     ('cards',('35 lessons, 23 word sets','35 dars, 23 so‘z to‘plami','35 уроков, 23 набора слов'),('Starter lessons and word sets come built in, all with Uzbek translations.','Boshlang‘ich darslar va so‘z to‘plamlari ichida bor, hammasi o‘zbekcha tarjimalar bilan.','Стартовые уроки и наборы слов уже встроены, все с переводом на узбекский.')),
+     ('quote',('People write to you','Odamlar sizga yozadi','Вам пишут люди'),('No lessons, only chats. Dima from your group, your neighbour Aunt Galya, Rustam the taxi driver and Anna from HR each write to you in Russian.','Dars yo‘q, faqat chatlar. Guruhdoshingiz Dima, qo‘shningiz Galya opa, taksichi Rustam aka va HR-menejer Anna sizga ruscha yozadi.','Никаких уроков, только чаты. Одногруппник Дима, соседка тётя Галя, таксист Рустам и Анна из HR пишут вам по-русски.')),
+     ('bridge',('Cases through Uzbek','Kelishiklar o‘zbekcha orqali','Падежи через узбекский'),('Toshkent-da = в Ташкенте, Toshkent-dan = из Ташкента, menda bor = у меня есть. Padej-bot drops in with a card the moment you need it.','Toshkent-da = в Ташкенте, Toshkent-dan = из Ташкента, menda bor = у меня есть. Padej-bot kerakli paytda karta bilan kirib keladi.','Toshkent-da = в Ташкенте, Toshkent-dan = из Ташкента, menda bor = у меня есть. Падеж-бот приходит с карточкой в нужный момент.')),
+     ('hand',('Five ways to answer','Javob berishning besh usuli','Пять способов ответить'),('Pick the natural reply, build it from words, type it, say it into the mic, or listen to a voice message and show you got it.','Tabiiy javobni tanlang, so‘zlardan yig‘ing, yozing, mikrofonga ayting yoki ovozli xabarni tinglab tushunganingizni ko‘rsating.','Выберите естественный ответ, соберите его из слов, напечатайте, скажите в микрофон или прослушайте голосовое.')),
+     ('type',('Type in Latin, get Cyrillic','Lotincha yozing, kirillcha chiqadi','Пишите латиницей — выйдет кириллица'),('No Russian keyboard needed: privet becomes привет as you type. A Latin line under every message helps if you read only Latin.','Rus klaviaturasi kerak emas: privet yozsangiz, привет chiqadi. Faqat lotincha o‘qisangiz, har bir xabar ostida lotincha qator bor.','Русская раскладка не нужна: privet превращается в привет. Строка латиницей под каждым сообщением.')),
+     ('mic',('Voice messages','Ovozli xabarlar','Голосовые сообщения'),('The people in the chats send voice notes in real Russian, at their own pitch and speed. Slow them down any time.','Chatdagi odamlar haqiqiy rus tilida ovozli xabar yuboradi. Istalgan payt sekinlashtiring.','Собеседники присылают голосовые на живом русском, каждый своим голосом. Можно замедлить.')),
+     ('book',('A notebook that reminds you','Eslatib turadigan daftar','Тетрадь, которая напоминает'),('Save any message. Gap brings it back after 1, 3, 7, 16 and 35 days, until it sticks.','Istalgan xabarni saqlang. Gap uni 1, 3, 7, 16 va 35 kundan keyin qaytaradi.','Сохраните любое сообщение. Gap вернёт его через 1, 3, 7, 16 и 35 дней.')),
+     ('id',('Saved to your c-ID','c-ID’ingizga saqlanadi','Сохраняется в c-ID'),('Stars, phrases and the chat you’re in follow you from your phone to the computer in class.','Yulduzlar, iboralar va hozirgi chatingiz telefondan sinfdagi kompyuterga ko‘chadi.','Звёзды, фразы и текущий чат переходят с телефона на компьютер в классе.')),
+     ('wifi',('Works offline','Oflayn ishlaydi','Работает офлайн'),('Install it like an app. The chats play without internet; only the mic needs it.','Ilova kabi o‘rnating. Chatlar internetsiz ishlaydi, faqat mikrofon uchun kerak.','Установите как приложение. Чаты работают без интернета, только микрофону он нужен.')),
     ]
-    steps = [(('The teacher adds a lesson','O‘qituvchi dars qo‘shadi','Учитель добавляет урок'),('Upload the slides as a PDF (and the PowerPoint), paste the new words, choose who can see it.','Slaydlarni PDF (va PowerPoint) sifatida yuklang, yangi so‘zlarni joylang, kim ko‘rishini tanlang.','Загрузите слайды в PDF (и PowerPoint), вставьте новые слова, выберите, кому доступно.')),
-             (('Students sign in and learn','O‘quvchilar kirib o‘rganadi','Ученики входят и учатся'),('With email or Google. They study the slides, play the games and save words.','Email yoki Google orqali. Slaydlarni o‘rganadi, o‘yin o‘ynaydi va so‘zlarni saqlaydi.','Через email или Google. Изучают слайды, играют и сохраняют слова.')),
-             (('The galaxy grows','Galaktika o‘sadi','Галактика растёт'),('Every word becomes a star. Homework and the arena keep the class moving.','Har bir so‘z yulduzga aylanadi. Uy vazifasi va arena sinfni harakatda ushlaydi.','Каждое слово — звезда. Домашка и арена не дают классу стоять на месте.'))]
-    out['clivedu'] = product_page('clivedu', comp('clivedu','clivedu · netlify.app'), feats, steps, 'HTML, CSS, JavaScript · Netlify Functions · Netlify Blobs · Google Identity · pdf.js',
-        logo=f'<div class="logo"><img src="{R}assets/img/clivedu-logo.webp" alt="ClivEdu logo" width="72" height="72"></div>')
+    steps = [(('Tell Gap your name','Ismingizni ayting','Скажите своё имя'),('The people in the chats will call you by it, written in Cyrillic.','Chatdagi odamlar sizga shu ism bilan, kirillchada murojaat qiladi.','Собеседники будут обращаться к вам по имени, кириллицей.')),
+             (('Answer Dima','Dimaga javob bering','Ответьте Диме'),('Your groupmate writes first. Reply, make mistakes, and let Padej-bot explain them in Uzbek.','Guruhdoshingiz birinchi yozadi. Javob bering, xato qiling, Padej-bot o‘zbekcha tushuntiradi.','Одногруппник пишет первым. Отвечайте, ошибайтесь — Падеж-бот объяснит по-узбекски.')),
+             (('New people write','Yangi odamlar yozadi','Пишут новые люди'),('Each finished chat brings the next person: the neighbour, the taxi, the job interview.','Har bir tugagan chatdan keyin keyingi odam yozadi: qo‘shni, taksi, ish suhbati.','Каждый законченный чат приводит следующего: соседку, таксиста, собеседование.'))]
+    out['gap'] = product_page('gap', comp('gap','clivesystems.netlify.app/gap'), feats, steps, 'HTML, CSS, JavaScript · Web Speech (voices and the mic) · service worker · c-ID sync',
+        logo=f'<div class="logo"><img src="{R}gap/icon.svg" alt="Gap logo" width="72" height="72"></div>', open_label=T('pp.gap.open','Open Gap','Gap’ni ochish','Открыть Gap'))
 
     # ---------------- ClivEdu Class
     feats = [
@@ -170,24 +169,6 @@ def build_all():
 </ul></div></div></section>'''
     out['sprachwerk'] = product_page('sprachwerk', comp('sprachwerk','sprachwerkclive.netlify.app'), feats, steps, 'HTML, CSS, JavaScript · service worker · Web Speech API · Netlify Functions · Netlify Blobs', extra,
         logo=f'<div class="logo"><img src="{R}assets/img/sprachwerk-logo.webp" alt="Sprachwerk logo" width="72" height="72"></div>')
-
-    # ---------------- Vault Studio
-    feats = [
-     ('pen',('Script','Ssenariy','Сценарий'),('Write the script for a Short or a long video right next to the edit.','Shorts yoki uzun video ssenariysini montaj yonida yozing.','Пишите сценарий Short или длинного видео прямо рядом с монтажом.')),
-     ('scissors',('Timeline','Taymlayn','Монтаж'),('Edit on a timeline with captions and transitions.','Subtitr va o‘tishlar bilan taymlaynda montaj qiling.','Монтируйте на таймлайне с субтитрами и переходами.')),
-     ('download',('Export','Eksport','Экспорт'),('Export the finished video to your device.','Tayyor videoni qurilmangizga eksport qiling.','Экспортируйте готовое видео на устройство.')),
-     ('image',('Thumbnails','Muqovalar','Обложки'),('Make the thumbnail in the same place.','Muqovani shu yerning o‘zida yasang.','Делайте обложку там же.')),
-     ('sparkle',('Idea bank','G‘oyalar banki','Банк идей'),('Video ideas from the WonderVault brief, ready to start with one tap.','WonderVault brifidan video g‘oyalari, bir bosishda boshlashga tayyor.','Идеи видео из брифа WonderVault — старт одним касанием.')),
-     ('phone',('Phone and computer','Telefon va kompyuter','Телефон и компьютер'),('The same studio on both screens.','Ikkala ekranda bir xil studiya.','Одна и та же студия на обоих экранах.')),
-    ]
-    steps = [(('Pick an idea','G‘oya tanlang','Выберите идею'),('Start from the idea bank or a blank Short or long-form project.','G‘oyalar bankidan yoki bo‘sh Shorts yoki uzun video loyihasidan boshlang.','Начните из банка идей или с пустого проекта Short или длинного видео.')),
-             (('Write and edit','Yozing va montaj qiling','Пишите и монтируйте'),('Script, then cut it together with captions and transitions.','Ssenariy yozing, so‘ng subtitr va o‘tishlar bilan yig‘ing.','Сценарий, затем монтаж с субтитрами и переходами.')),
-             (('Export and post','Eksport qiling va joylang','Экспорт и публикация'),('Export the video and thumbnail, then publish to WonderVault.','Video va muqovani eksport qilib, WonderVault’ga joylang.','Экспортируйте видео и обложку и публикуйте на WonderVault.'))]
-    extra = f'''<section class="band tight"><div class="wrap"><div class="cta" style="--c:var(--amber)" data-reveal>
-{T('pp.vault.x.h','WonderVault on YouTube','YouTube’da WonderVault','WonderVault на YouTube','h2')}
-{T('pp.vault.x.p','Amazing facts and mysteries, in English, as Shorts and long videos. This studio makes them.','Ajoyib faktlar va sirlar, ingliz tilida, Shorts va uzun videolar ko‘rinishida. Bu studiya ularni yaratadi.','Удивительные факты и тайны на английском — Shorts и длинные видео. Их делает эта студия.','p','lead')}
-<div class="row"><a class="btn primary" style="--c:var(--amber);--ci:#1b0d00" href="{YT}" target="_blank" rel="noopener">{ic('youtube')}@wondervaultclive{ic('ext')}</a></div></div></div></section>'''
-    out['vault'] = product_page('vault', comp('vault','wondervaultyoutube.netlify.app'), feats, steps, 'One static HTML page · Canvas · browser storage · Netlify', extra)
 
     # ---------------- Reja
     feats = [
@@ -239,11 +220,10 @@ def build_all():
 
 def build():
     pages = build_all()
-    titles = {'clivedu':('ClivEdu','ClivEdu','ClivEdu','ClivEdu: an English classroom among the stars, with a Word Galaxy, games, homework and a teacher desk.'),
+    titles = {'gap':('Gap · Russian in chats','Gap · rus tili chatda','Gap · русский в чатах','Gap: learn Russian in chats. People write to you and you reply; Russian cases explained through Uzbek suffixes. Free, offline, synced with c-ID.'),
               'class':('ClivEdu Class','ClivEdu Class','ClivEdu Class','ClivEdu Class at clivedu.me: the live classroom for Clive’s English groups.'),
               'sprachwerk':('Sprachwerk','Sprachwerk','Sprachwerk','Sprachwerk: learn German with Linie A1, slide lessons, Berlin Missions and Shadow Studio.'),
               'reja':('Reja · study planner','Reja · o‘qish rejasi','Reja · планировщик учёбы','Reja: a study and life planner with a real calendar, A/B weeks, drag-to-move classes, deadlines with files and reminders.'),
-              'vault':('Vault Studio','Vault Studio','Vault Studio','Vault Studio: a browser video studio for the WonderVault YouTube channel.'),
               'vaqt':('Vaqt · focus garden','Vaqt · fokus bog‘i','Vaqt · сад фокуса','Vaqt: a focus timer and time tracker that grows an Uzbek garden. 34 plants, a bazaar, levels and 57 awards. Free, offline, in three languages.')}
     out = {}
     for pid, body in pages.items():

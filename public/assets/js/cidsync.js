@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/api' : 'https://clivedu.me/api';
-  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1'];
+  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1'];
   var AUTH = 'clive.cid', META = 'clive.cid.sync';
   function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -83,6 +83,18 @@
     return out;
   }
 
+  /* Gap (Russian in chats): finished episodes, saved phrases, study days and seen rule cards from both devices.
+     A finished episode keeps its best stars; an episode in progress keeps the copy that got further. */
+  function gapMerge(a, b) {
+    if (!a) return b; if (!b) return a;
+    var out = clone(b);
+    ['ep', 'notes', 'days', 'seen', 'prog'].forEach(function (k) { out[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
+    Object.keys(a.ep || {}).forEach(function (e) { var x = a.ep[e], y = (b.ep || {})[e]; if (y) out.ep[e] = { t: Math.min(x.t || 0, y.t || 0) || x.t || y.t, stars: Math.max(x.stars || 0, y.stars || 0), m: Math.min(x.m == null ? 99 : x.m, y.m == null ? 99 : y.m) }; });
+    Object.keys(a.notes || {}).forEach(function (n) { var x = a.notes[n], y = (b.notes || {})[n]; if (y && (x.due || 0) > (y.due || 0)) out.notes[n] = x; });
+    Object.keys(a.prog || {}).forEach(function (e) { var x = a.prog[e], y = (b.prog || {})[e]; if (y && (x.i || 0) > (y.i || 0)) out.prog[e] = x; });
+    ['name', 'lang'].forEach(function (k) { if (!out[k] && a[k]) out[k] = a[k]; });
+    return out;
+  }
   /* both sides changed: keep everything from both where we can */
   function merge(mine, theirs) {
     var out = clone(theirs);
@@ -96,6 +108,7 @@
       out['clive.vaqt.v1'] = Object.assign({}, big, { sessions: all.sort(function (x, y) { return (x.start || 0) - (y.start || 0); }) });
     } else if (a && !b) out['clive.vaqt.v1'] = a;
     out['reja.v1'] = stampedMerge(mine['reja.v1'], theirs['reja.v1']);
+    out['gap.v1'] = gapMerge(mine['gap.v1'], theirs['gap.v1']);
     ['clive.settings', 'clive.profile'].forEach(function (k) { if (theirs[k] == null && mine[k] != null) out[k] = mine[k]; });
     return out;
   }

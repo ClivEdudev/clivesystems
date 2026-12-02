@@ -134,7 +134,7 @@ def learn_body():
 <section class="band"><div class="wrap">
 {sh('l.tools.l','Between classes','Darslar orasida','Между уроками','l.tools.h','Practise on your own','Mustaqil mashq qiling','Практикуйтесь сами')}
 <div class="grid g3">
-<a class="card glow" style="--c:var(--blue)" href="products/clivedu.html" data-reveal><span class="ico">{ic('star')}</span><h3>ClivEdu</h3>{T('l.t1','Self-study lessons and a Word Galaxy that grows with every word you learn.','Mustaqil darslar va siz o‘rgangan har bir so‘z bilan o‘sadigan So‘z galaktikasi.','Уроки для самостоятельного изучения и Галактика слов, растущая с каждым словом.','p')}</a>
+<a class="card glow" style="--c:var(--rose)" href="gap/" data-reveal><span class="ico">{ic('quote')}</span><h3>Gap</h3>{T('l.t1g','Russian in chats: people write to you, you reply, and the cases are explained through Uzbek.','Chatda rus tili: odamlar sizga yozadi, siz javob berasiz, kelishiklar o‘zbekcha orqali tushuntiriladi.','Русский в чатах: вам пишут, вы отвечаете, а падежи объясняются через узбекский.','p')}</a>
 <a class="card glow" style="--c:var(--green)" href="vaqt/index.html" data-reveal="60"><span class="ico">{ic('leaf')}</span><h3>Vaqt</h3>{T('l.t2','Study in focused blocks. Every session grows a plant; tag it “English” and watch the hours add up.','Diqqat bilan bloklarda o‘qing. Har bir sessiya o‘simlik o‘stiradi; uni “Ingliz tili” deb belgilang va soatlar qo‘shilishini kuzating.','Учитесь блоками. Каждая сессия растит растение; отметьте её тегом «Английский» и смотрите, как копятся часы.','p')}</a>
 <a class="card glow" style="--c:var(--gold)" href="index.html#main" data-reveal="120"><span class="ico">{ic('sparkle')}</span>{T('l.t3h','Word of the day','Kun so‘zi','Слово дня','h3')}{T('l.t3','One word in English, Uzbek, Russian and German on the home page, with sound.','Bosh sahifada bitta so‘z ingliz, o‘zbek, rus va nemis tillarida, ovozi bilan.','На главной — одно слово на английском, узбекском, русском и немецком, с озвучкой.','p')}</a>
 </div></div></section>
@@ -149,6 +149,8 @@ def build_learn():
 
 # ================================================================== JOURNAL
 JOURNAL = [
+ ('2026-12-02','launch',('Gap: Russian in chats','Gap: chatda rus tili','Gap: русский в чатах'),
+  ('A Russian app that teaches through conversations instead of lessons, and explains Russian cases through the Uzbek suffixes my students already use.','Darslar o‘rniga suhbatlar orqali o‘rgatadigan va rus kelishiklarini o‘quvchilarim biladigan o‘zbekcha qo‘shimchalar orqali tushuntiradigan rus tili ilovasi.','Приложение для русского, которое учит через переписку, а не уроки, и объясняет падежи через узбекские суффиксы, знакомые моим ученикам.'),'gap/'),
  ('2026-11-28','build',('Reja: a planner for study and life','Reja: o‘qish va hayot uchun rejalashtiruvchi','Reja: планировщик для учёбы и жизни'),
   ('A new app for my own semester: the timetable with its every-other-week class, deadlines with files and reminders, and a note box for the class that is happening right now.','O‘z semestrim uchun yangi ilova: har ikki haftada bo‘ladigan darsi bilan dars jadvali, fayl va eslatmali muddatlar, hozir ketayotgan dars uchun eslatma oynasi.','Новое приложение для моего семестра: расписание с парой через неделю, дедлайны с файлами и напоминаниями и заметки к паре, которая идёт прямо сейчас.'),'reja/'),
  ('2026-11-27','build',('Vaqt sounds, recorded for real','Vaqt ovozlari endi haqiqiy','Звуки Vaqt теперь настоящие'),
@@ -177,14 +179,10 @@ JOURNAL = [
   ('A home for the digital products I make, under the name Digital Products.','Men yaratadigan raqamli mahsulotlar uchun uy, Digital Products nomi ostida.','Дом для цифровых продуктов, которые я делаю, под названием Digital Products.'),WHOP_STORE),
  ('2026-11-07','build',('TM HOTEL: an honest availability calendar','TM HOTEL: halol bandlik taqvimi','TM HOTEL: честный календарь занятости'),
   ('The hotel updates it by hand, and the site stays what it should be: information and availability, no fake bookings.','Mehmonxona uni qo‘lda yangilaydi, sayt esa o‘zi bo‘lishi kerak bo‘lgandek qoladi: ma’lumot va bandlik, soxta bronlarsiz.','Отель обновляет его вручную, а сайт остаётся тем, чем должен быть: информация и занятость, без фальшивых броней.'),'https://tmhotel.netlify.app/'),
- ('2026-11-05','build',('Vault Studio for WonderVault','WonderVault uchun Vault Studio','Vault Studio для WonderVault'),
-  ('A browser studio to write, edit and thumbnail amazing-facts videos, on my phone or my computer.','Ajoyib faktlar videolarini yozish, montaj qilish va muqova yasash uchun brauzer studiyasi, telefonimda ham, kompyuterimda ham.','Студия в браузере, чтобы писать, монтировать и делать обложки для видео об удивительных фактах — на телефоне или компьютере.'),'products/vault-studio.html'),
  ('2026-11-01','build',('Frans Burger','Frans Burger','Frans Burger'),
   ('A burger and coffee shop site with builders for burgers, coffee, shawarma and hot dogs, and orders that land in the shop’s Telegram.','Burger, qahva, shaurma va hot-dog konstruktorlari bilan burger va qahva do‘koni sayti, buyurtmalar do‘kon Telegram’iga tushadi.','Сайт бургерной и кофейни с конструкторами бургеров, кофе, шаурмы и хот-догов; заказы приходят в Telegram заведения.'),'https://ffsand.netlify.app/'),
  ('2026-10-30','build',('RIVA HOTEL and Robiya mebellari','RIVA HOTEL va Robiya mebellari','RIVA HOTEL и Robiya mebellari'),
   ('Two Andijan businesses, two sites in three languages: a calm hotel and a furniture store whose rooms furnish themselves.','Andijondagi ikki biznes, uch tilda ikki sayt: sokin mehmonxona va xonalari o‘zi jihozlanadigan mebel do‘koni.','Два бизнеса из Андижана, два сайта на трёх языках: спокойный отель и мебельный магазин, где комнаты обставляются сами.'),'work.html'),
- ('2026-10-20','build',('ClivEdu: English among the stars','ClivEdu: yulduzlar orasida ingliz tili','ClivEdu: английский среди звёзд'),
-  ('A personal English classroom with a Word Galaxy that grows with every word, games, homework and a teacher desk.','Har bir so‘z bilan o‘sadigan So‘z galaktikasi, o‘yinlar, uy vazifasi va o‘qituvchi stoli bilan shaxsiy ingliz tili sinfi.','Личный класс английского с Галактикой слов, которая растёт с каждым словом, играми, домашними заданиями и столом учителя.'),'products/clivedu.html'),
 ]
 JCAT = {'launch':('j.c.launch','Launch','Ishga tushirish','Запуск','var(--rose)'),'build':('j.c.build','Build','Qurish','Разработка','var(--blue)'),'teach':('j.c.teach','Teach','Dars','Преподавание','var(--turq)'),'learn':('j.c.learn','Learn','O‘rganish','Учёба','var(--gold)')}
 
@@ -272,7 +270,7 @@ def shop_body():
             ('s.q3','What language is it in?','Kitob qaysi tilda?','На каком языке книга?','English.','Ingliz tilida.','На английском.'),
             ('s.q4','Something isn’t clear. Who do I ask?','Nimadir tushunarsiz. Kimdan so‘rayman?','Что-то непонятно. К кому обратиться?','Me. Write on Telegram @clive077 or email clivesystems94@gmail.com.','Menga. Telegram @clive077 yoki clivesystems94@gmail.com ga yozing.','Ко мне. Пишите в Telegram @clive077 или на clivesystems94@gmail.com.')]
     fq = ''.join(f'<details class="faq">{T(k+".q",q,quz,qru,"summary")}{T(k+".a",a,auz,aru,"p")}</details>' for k,q,quz,qru,a,auz,aru in faqs)
-    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','clivedu','sprachwerk']))
+    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','gap','sprachwerk']))
     return f'''<section class="phero"><div class="wrap">
 {crumbs('nav.shop','Shop','Do‘kon','Магазин')}
 {T('s.h','Shop','Do‘kon','Магазин','h1')}
@@ -476,7 +474,7 @@ BRAND_CSS = '''
 .logos + .list-check{margin-top:28px}
 '''
 def brand_body():
-    colours = [('Night','#070A18','#F4F6FC','bg'),('ClivEdu blue','#5B7CFF','#2F55E8','blue'),('Class turquoise','#22CFC6','#0B8E88','turq'),('Sprachwerk gold','#F5C04A','#9A7000','gold'),('Vaqt green','#3DDC97','#13884F','green'),('Vault amber','#FF9B3D','#B35A00','amber'),('Shop pomegranate','#FF5C7A','#D22A50','rose'),('Glow violet','#9B7BFF','#6A45E0','violet')]
+    colours = [('Night','#070A18','#F4F6FC','bg'),('Orbit blue','#5B7CFF','#2F55E8','blue'),('Class turquoise','#22CFC6','#0B8E88','turq'),('Sprachwerk gold','#F5C04A','#9A7000','gold'),('Vaqt green','#3DDC97','#13884F','green'),('Signal amber','#FF9B3D','#B35A00','amber'),('Gap & shop pomegranate','#FF5C7A','#D22A50','rose'),('Glow violet','#9B7BFF','#6A45E0','violet')]
     sw = ''.join(f'<button data-copy="{d}" style="--c:{d}" data-reveal="{i*40}"><span class="chipc"></span><span class="txt"><b>{esc(n)}</b><code>{T("b.night","Night","Tun","Ночь")} {d} · {T("b.day","Day","Kun","День")} {l}</code></span></button>' for i,(n,d,l,v) in enumerate(colours))
     m = mark('bm1', None)
     J('b.svgc','SVG copied','SVG nusxalandi','SVG скопирован')
@@ -510,9 +508,9 @@ def brand_body():
 {sh('b.p.l','Product marks','Mahsulot belgilari','Знаки продуктов','b.p.h','The planets','Sayyoralar','Планеты')}
 <div class="grid marks">
 <div class="card" data-reveal>{vaqt_icon('bv')}<b>Vaqt</b><span class="chip c" style="--c:var(--green)">#3DDC97</span></div>
-<div class="card" data-reveal="60"><img src="assets/img/clivedu-logo.webp" alt="ClivEdu logo" width="96" height="96"><b>ClivEdu · Class</b><span class="chip c" style="--c:var(--blue)">#5B7CFF</span></div>
+<div class="card" data-reveal="60"><img src="assets/img/clivedu-logo.webp" alt="ClivEdu Class logo" width="96" height="96"><b>ClivEdu Class</b><span class="chip c" style="--c:var(--blue)">#5B7CFF</span></div>
 <div class="card" data-reveal="120"><img src="assets/img/sprachwerk-logo.webp" alt="Sprachwerk logo" width="96" height="96"><b>Sprachwerk</b><span class="chip c" style="--c:var(--gold)">#F5C04A</span></div>
-<div class="card" data-reveal="180"><span style="width:96px;height:96px;border-radius:24px;display:grid;place-items:center;background:#1b1206;color:var(--amber)">{ic('video')}</span><b>Vault Studio</b><span class="chip c" style="--c:var(--amber)">#FF9B3D</span></div>
+<div class="card" data-reveal="180"><img src="gap/icon.svg" alt="Gap logo" width="96" height="96"><b>Gap</b><span class="chip c" style="--c:#0E8F8A">#0E8F8A</span></div>
 </div></div></section>'''
 
 def build_brand():
@@ -532,7 +530,7 @@ LINKS_CSS = '''
 .lk a.l>svg{margin-left:auto;width:18px;height:18px;color:var(--mute);flex:none}
 '''
 def links_body():
-    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--blue)','star','ClivEdu',P('clivedu')['url'],'pd.clivedu.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
+    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--rose)','quote','Gap','gap/','pd.gap.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
     out = ''
     for i,(c,icn,n,u,sub) in enumerate(L):
         ext = u.startswith('http')

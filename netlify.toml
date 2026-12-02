@@ -18,3 +18,13 @@
   for = "/assets/img/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+# products that were taken down
+[[redirects]]
+  from = "/products/clivedu.html"
+  to = "/ecosystem.html"
+  status = 301
+[[redirects]]
+  from = "/products/vault-studio.html"
+  to = "/ecosystem.html"
+  status = 301
