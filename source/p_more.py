@@ -351,13 +351,13 @@ def about_body():
 <div>{crumbs('nav.about','About','Men haqimda','Обо мне')}
 {T('a.h','Hi, I’m Clive.','Salom, men Clive.','Привет, я Clive.','h1')}
 <div class="story mt2">
-{T('a.s1','My name is <b>Baxriddin Imonqulov</b>. Online I go by Clive. I teach English to Uzbek students, and I build the websites and apps that my students, my clients and I actually use.','Mening ismim <b>Baxriddin Imonqulov</b>. Internetda meni Clive deb bilishadi. O‘zbek o‘quvchilariga ingliz tilini o‘rgataman va o‘quvchilarim, mijozlarim va o‘zim haqiqatan foydalanadigan sayt va ilovalarni quraman.','Меня зовут <b>Бахриддин Имонкулов</b>. В сети я Clive. Я преподаю английский узбекским ученикам и делаю сайты и приложения, которыми действительно пользуются мои ученики, клиенты и я сам.','p')}
+{T('a.s1','I teach English to Uzbek students, and I build the websites and apps that my students, my clients and I actually use.','O‘zbek o‘quvchilariga ingliz tilini o‘rgataman va o‘quvchilarim, mijozlarim va o‘zim haqiqatan foydalanadigan sayt va ilovalarni quraman.','Я преподаю английский узбекским ученикам и делаю сайты и приложения, которыми действительно пользуются мои ученики, клиенты и я сам.','p')}
 {T('a.s2','My classroom runs on a site I wrote. When a lesson starts, it opens on every student’s phone and on the smart board. When I decided to learn German, I didn’t look for a course. I built Sprachwerk and started from the first sound.','Sinfxonam o‘zim yozgan saytda ishlaydi. Dars boshlanganda u har bir o‘quvchining telefonida va aqlli doskada ochiladi. Nemis tilini o‘rganishga qaror qilganimda kurs qidirmadim. Sprachwerk’ni qurdim va birinchi tovushdan boshladim.','Мой класс работает на сайте, который я написал. Когда начинается урок, он открывается на телефоне каждого ученика и на доске. Решив учить немецкий, я не стал искать курс: я сделал Sprachwerk и начал с первого звука.','p')}
 {T('a.s3','For hotels, shops and cafés in Andijan I make sites that work on cheap phones and speak three languages. And when I need to focus, I grow a garden. That’s Vaqt, the newest planet here.','Andijondagi mehmonxonalar, do‘konlar va kafelar uchun arzon telefonlarda ishlaydigan va uch tilda gapiradigan saytlar yarataman. Diqqatimni jamlashim kerak bo‘lganda esa bog‘ o‘stiraman. Bu Vaqt — bu yerdagi eng yangi sayyora.','Для отелей, магазинов и кафе Андижана я делаю сайты, которые работают на дешёвых телефонах и говорят на трёх языках. А когда мне нужно сосредоточиться, я выращиваю сад. Это Vaqt — самая новая планета здесь.','p')}
 </div><div class="row mt2"><a class="btn primary" href="contact.html">{T('a.cta','Say hi','Salom deng','Напишите мне')}{ic('arrow')}</a><a class="btn ghost" href="journal.html">{T('h.hat4.a','Read the journal','Kundalikni o‘qish','Читать дневник')}</a></div></div>
 <div data-reveal><div class="idc" id="idc" aria-label="Clive ID card">
 <div class="hd"><span>c-ID · UZ</span>{mark("idm", 42)}</div>
-<div class="nm"><b>Clive</b><span>Imonqulov Baxriddin</span></div>
+<div class="nm"><b>Clive</b></div>
 <dl><div><dt>{T('a.id.r','Roles','Rollar','Роли')}</dt><dd>{T('a.id.rv','Teacher · Dev · Maker','O‘qituvchi · Dasturchi · Yaratuvchi','Учитель · Разработчик · Автор')}</dd></div>
 <div><dt>{T('a.id.b','Base','Joy','Где')}</dt><dd>{T('a.id.bv','Uzbekistan · UTC+5','O‘zbekiston · UTC+5','Узбекистан · UTC+5')}</dd></div>
 <div><dt>{T('a.id.l','Learning','O‘rganyapti','Учит')}</dt><dd>{T('a.id.lv','German · A1','Nemis · A1','Немецкий · A1')}</dd></div>
@@ -378,7 +378,7 @@ def about_body():
 </div></div></section>'''
 
 def build_about():
-    return page('about', '', 'pt.about', 'About', 'Men haqimda', 'Обо мне', 'About Clive (Baxriddin Imonqulov): English teacher, web developer and maker in Uzbekistan.', about_body(), ABOUT_CSS, ['assets/js/about.js'])
+    return page('about', '', 'pt.about', 'About', 'Men haqimda', 'Обо мне', 'About Clive: English teacher, web developer and maker in Uzbekistan.', about_body(), ABOUT_CSS, ['assets/js/about.js'])
 
 # ================================================================== CONTACT
 CONTACT_CSS = '''
@@ -550,7 +550,7 @@ def links_body():
 {T('lk.p','Teacher · Web developer · Maker','O‘qituvchi · Veb-dasturchi · Yaratuvchi','Учитель · Веб-разработчик · Автор','p','muted')}
 <div class="langsel" role="group" aria-label="Language" style="margin:4px auto 10px;width:max-content"><button data-setlang="en">EN</button><button data-setlang="uz">UZ</button><button data-setlang="ru">RU</button></div>
 {out}
-<p class="small faint mt2">© <span data-year>2026</span> Imonqulov Baxriddin</p>
+<p class="small faint mt2">© <span data-year>2026</span> Clive</p>
 </div></div>'''
 
 def build_links():

@@ -305,7 +305,7 @@ def footer(root):
 <li><a href="{TG}" target="_blank" rel="noopener">Telegram</a></li><li><a href="{GH}" target="_blank" rel="noopener">GitHub</a></li></ul></div>
 </div>
 <div class="big" aria-hidden="true">Clive.</div>
-<div class="bottom"><span>© <span data-year>2026</span> Imonqulov Baxriddin · Clive</span><span>{T('ft.made','Hand-built: plain HTML, CSS and JavaScript.','Qo‘lda qurilgan: oddiy HTML, CSS va JavaScript.','Сделано вручную: чистые HTML, CSS и JavaScript.')}</span></div>
+<div class="bottom"><span>© <span data-year>2026</span> Clive</span><span>{T('ft.made','Hand-built: plain HTML, CSS and JavaScript.','Qo‘lda qurilgan: oddiy HTML, CSS va JavaScript.','Сделано вручную: чистые HTML, CSS и JavaScript.')}</span></div>
 </div></footer>'''
 
 import hashlib as _hl, os as _os

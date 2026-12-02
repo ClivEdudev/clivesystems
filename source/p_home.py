@@ -212,5 +212,5 @@ def body():
 
 def build():
     return page('index', '', 'pt.home', 'Clive', 'Clive', 'Clive',
-                'Clive (Baxriddin Imonqulov): English teacher, web developer and maker. ClivEdu, Sprachwerk, Vaqt and more in one orbit.',
+                'Clive: English teacher, web developer and maker. ClivEdu, Sprachwerk, Vaqt and more in one orbit.',
                 body(), CSS, ['assets/js/garden.js', 'assets/js/orbit.js', 'assets/js/home.js'])
