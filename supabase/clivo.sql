@@ -140,6 +140,16 @@ alter table public.blocks enable row level security;
 alter table public.reports enable row level security;
 alter table public.games enable row level security;
 
+-- table access (new Supabase projects grant nothing by default; row-level security below decides which rows)
+revoke all on public.profiles, public.chats, public.members, public.messages, public.reactions, public.blocks, public.reports, public.games from anon;
+grant select, insert, update, delete on public.profiles, public.chats, public.members, public.messages, public.reactions, public.blocks, public.reports, public.games to service_role;
+grant select on public.profiles, public.chats, public.members, public.messages, public.reactions, public.games to authenticated;
+grant insert on public.messages, public.reactions, public.blocks, public.reports to authenticated;
+grant select, delete on public.blocks to authenticated;
+grant delete on public.members, public.reactions to authenticated;
+grant select on public.reports to authenticated;
+grant update (resolved) on public.reports to authenticated;
+
 drop policy if exists p_profiles_read on public.profiles;
 create policy p_profiles_read on public.profiles for select to authenticated using (true);
 drop policy if exists p_profiles_update on public.profiles;
