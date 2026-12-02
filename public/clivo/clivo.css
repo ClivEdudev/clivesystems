@@ -732,3 +732,111 @@ a.srcl:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
 /* the tips and gestures page */
 .gst{padding:4px}.gi{display:flex;align-items:center;gap:14px;padding:10px 12px}.gi>.i{width:22px;height:22px;flex:none;color:var(--sub)}
 .gi span{display:grid;gap:2px}.gi small{color:var(--sub);font-size:.8rem}
+
+/* ---------------- hold to record ---------------- */
+.sendb{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cin.rec>*:not(.sendb):not(.recov):not(.lockp){visibility:hidden}
+.recov{position:absolute;left:0;right:56px;top:0;bottom:0;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:22px;background:var(--panel);border:1px solid var(--line2);animation:fade .15s;overflow:hidden}
+.recov b{font-variant-numeric:tabular-nums;min-width:38px}
+.recov .vw{flex:1;height:24px;min-width:40px}.recov .vw i{background:var(--bad)}
+.slc{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--sub);font-size:.85rem;font-weight:700;animation:nudge 1.4s ease-in-out infinite}
+.slc .i{width:16px;height:16px}
+@keyframes nudge{0%,100%{margin-right:0}50%{margin-right:8px}}
+.sendb.holding{background:var(--bad)!important;color:#fff!important;transform:scale(1.55);z-index:5;box-shadow:0 0 0 10px color-mix(in srgb,var(--bad) 22%,transparent);transition:transform .2s var(--spring),box-shadow .3s}
+.sendb.holding .mc{display:block}
+.lockp{position:absolute;right:2px;bottom:72px;width:40px;height:84px;padding-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:rise .3s var(--spring);transform:translateY(var(--ly,0))}
+.lockp .i{width:18px;height:18px;color:var(--sub)}
+.lka{width:10px;height:10px;border-left:2px solid var(--sub);border-top:2px solid var(--sub);transform:rotate(45deg);animation:float 1.2s ease-in-out infinite}
+
+/* ---------------- phones: nothing happens by accident ---------------- */
+@media(hover:none){
+  html,body{overscroll-behavior:none}
+  .msgs,.list,.sin,.setp{overscroll-behavior:contain}
+  #tx,input,textarea,select{font-size:16px!important}
+  .ib{width:44px;height:44px}
+  .bub,.row,.sendb,.ib,.btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .bub .tx{-webkit-touch-callout:none}
+  a,button{-webkit-tap-highlight-color:transparent}
+  .cmi{min-height:48px}
+}
+
+/* ---------------- more ways to make Clivo yours ---------------- */
+.w-custom{background:linear-gradient(rgba(var(--wdc,0,0,0),var(--wdim,.25)),rgba(var(--wdc,0,0,0),var(--wdim,.25))),var(--wimg,none) center/cover no-repeat,var(--bg)!important}
+.wpv.w-custom.empty{display:grid;place-items:center;border-style:dashed;background:var(--card)!important;color:var(--sub)}.wpv.empty .i{width:26px;height:26px}
+.bgx{display:grid;gap:6px;margin-top:12px}.bgx p{margin:4px 0 0;color:var(--sub)}
+.accc{position:relative;width:40px;height:40px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff5c5c,#ffd24a,#4ad07a,#4aa8ff,#9b6bff,#ff5cc8,#ff5c5c);border:3px solid var(--side);box-shadow:0 0 0 2px var(--line2)}
+.accc::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--a)}
+.accc.on{box-shadow:0 0 0 2px var(--ink)}
+.accc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.msg .bub{max-width:min(var(--mw,76%),640px)}
+html.bt-sharp .bub{border-radius:min(6px,var(--br))!important}
+html.bt-tail .msg.last:not(.mine) .bub{border-bottom-left-radius:3px}
+html.bt-tail .msg.last:not(.mine) .bub::after{content:'';position:absolute;left:-6px;bottom:0;width:12px;height:12px;background:inherit;clip-path:path('M12 0 Q12 12 0 12 L12 12 Z')}
+html.bt-tail .msg.mine.last .bub{border-bottom-right-radius:3px}
+html.bt-tail .msg.mine.last .bub::after{content:'';position:absolute;right:-6px;bottom:0;width:12px;height:12px;background:inherit;clip-path:path('M0 0 Q0 12 12 12 L0 12 Z')}
+html.mine-soft .msg.mine .bub{background:var(--card2)!important;color:var(--ink)!important}
+html.mine-line .msg.mine .bub{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
+html.mine-soft .msg.mine .meta,html.mine-line .msg.mine .meta{color:var(--sub)}
+html.list-big .list .row{padding:12px 12px}html.list-big .list .r1 b{font-size:1.06rem}html.list-big .list .pv{font-size:.98rem}
+html.oled{--bg:#000;--side:#000;--panel:#0C0C0C;--card:#0E0E0E;--card2:#171717;--them:#141414}
+.seg{flex-wrap:wrap}
+
+/* ================================================================ Clivo 2.3: a more finished look
+   Same black and white, more depth: soft light on surfaces, hairlines, glass bars, a floating composer. */
+:root{--hair:rgba(255,255,255,.06);--glow:rgba(255,255,255,.035);--shadow:0 1px 1px rgba(0,0,0,.25),0 8px 24px -12px rgba(0,0,0,.6)}
+:root[data-theme=light]{--hair:rgba(0,0,0,.06);--glow:rgba(0,0,0,.02);--shadow:0 1px 1px rgba(0,0,0,.04),0 8px 24px -14px rgba(0,0,0,.25)}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.003em}
+.side{background:linear-gradient(180deg,var(--glow),transparent 220px),var(--side)}
+@media(min-width:860px){.side{border-right:1px solid var(--hair)}}
+.sh{padding:14px 12px 10px 16px}
+.brand b{letter-spacing:-.035em}
+.sbar{height:42px;border-radius:12px;background:var(--card);border-color:var(--hair);box-shadow:inset 0 1px 0 var(--glow);transition:border-color .2s,box-shadow .2s}
+.sbar:focus-within{border-color:var(--line2);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 8%,transparent)}
+.sbar kbd{font:700 .68rem/1 var(--body);padding:4px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mute);background:var(--panel)}
+.flt{gap:4px;padding:2px 12px 10px}
+.flt button{height:32px;padding:0 13px;border-radius:10px;border:0;background:transparent;color:var(--sub);font-size:.85rem}
+.flt button:hover{background:var(--line);color:var(--ink)}
+.flt button.on{background:var(--ink);color:var(--bg)}
+.list{padding:0 8px 16px}
+.row{border-radius:14px;gap:13px;padding:10px 10px}
+.row .av{box-shadow:0 0 0 1px var(--hair),inset 0 1px 0 var(--glow)}
+.row.on{background:var(--card2)!important;box-shadow:inset 3px 0 0 var(--ink)}
+.r1 b{font-weight:750;letter-spacing:-.01em}
+.r1 time{font-size:.74rem;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.r2 .pv{color:var(--sub)}
+.r2>em{min-width:21px;height:21px;border-radius:11px;font:800 .72rem/21px var(--body);background:var(--ink)!important;color:var(--bg)!important}
+.r2>em.mut{background:var(--mute)!important}
+.vf{width:15px;height:15px;background:transparent!important;color:var(--sub)!important}.vf .i{width:14px;height:14px;stroke-width:2.6}
+.av.chat.ic,.av.chat{background:linear-gradient(160deg,var(--card2),var(--panel));color:var(--ink)}
+/* the chat */
+.chh{min-height:64px;padding:8px 12px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.4) blur(20px);-webkit-backdrop-filter:saturate(1.4) blur(20px);border-bottom:1px solid var(--hair)}
+.ct b{font-weight:750;letter-spacing:-.015em;font-size:1.04rem}
+.ct small{font-size:.8rem}
+.msgs.w-plain{background:radial-gradient(1200px 700px at 70% -10%,var(--glow),transparent 60%),var(--bg)}
+.day span{padding:5px 12px;border-radius:999px;font-size:.74rem;letter-spacing:.02em;background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hair)}
+.bub{box-shadow:var(--shadow);padding:8px 13px 6px}
+.msg:not(.mine) .bub{border:1px solid var(--hair)}
+.msg.mine .bub{background:linear-gradient(180deg,color-mix(in srgb,var(--mine1) 100%,#fff 0%),color-mix(in srgb,var(--mine1) 90%,#000 10%))}
+html:not(.mine-soft):not(.mine-line) .msg.mine .bub{box-shadow:0 1px 1px rgba(0,0,0,.25),0 10px 24px -14px color-mix(in srgb,var(--mine1) 60%,transparent)}
+.meta{font-size:.7rem;letter-spacing:.02em;opacity:.8}
+.nm{letter-spacing:-.005em}
+.re{border-radius:999px;border:1px solid var(--hair)!important}
+/* the floating composer */
+.cmp{background:transparent;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:4px;position:relative}
+.cmp::before{content:'';position:absolute;inset:-28px 0 0;background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none;z-index:-1}
+.main{isolation:isolate}
+.cin{padding:5px;border-radius:26px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line2);box-shadow:0 12px 40px -16px rgba(0,0,0,.6)}
+.cin #tx{border:0!important;background:transparent!important;box-shadow:none!important;min-height:42px;padding:10px 44px 10px 10px}
+.cin .sendb{width:42px;height:42px}
+.cin .recov{inset:0 52px 0 0;border:0;background:var(--panel)}
+.bar{border-radius:14px;border-left-width:2px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(16px)}
+.jump{bottom:92px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(12px);border-color:var(--hair);box-shadow:var(--shadow)}
+/* panels */
+.sin{border-radius:26px 26px 0 0;background:var(--side);border:1px solid var(--hair);border-bottom:0;box-shadow:0 -30px 80px -20px rgba(0,0,0,.7)}
+@media(min-width:600px){.sheet{align-items:center}.sin{border-radius:24px;border-bottom:1px solid var(--hair)}}
+.sheet.on{background:rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.cm{border-radius:16px;border-color:var(--hair)}
+.sgrp{border:1px solid var(--hair);box-shadow:inset 0 1px 0 var(--glow)}
+.btn.pri{box-shadow:0 8px 20px -10px color-mix(in srgb,var(--ink) 40%,transparent)}
+.pick h2{letter-spacing:-.025em}
+.pick .logo{width:64px;height:64px;color:var(--ink);filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}

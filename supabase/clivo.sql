@@ -449,7 +449,7 @@ language sql stable security definer set search_path = public as $$
     (select max(o.last_read_at) from members o where o.chat_id = ch.id and o.user_id <> auth.uid()) as others_read,
     (select jsonb_build_object('id', x.id, 'body', case when x.deleted_at is null then left(x.body, 120) else '' end, 'kind', x.kind, 'user_id', x.user_id, 'at', x.created_at,
         'deleted', x.deleted_at is not null, 'data', case when x.kind in ('game','progress','file','voice') then x.data else null end)
-       from messages x where x.chat_id = ch.id and (m.cleared_at is null or x.created_at > m.cleared_at) order by x.created_at desc limit 1) as last,
+       from messages x where x.chat_id = ch.id and x.deleted_at is null and (m.cleared_at is null or x.created_at > m.cleared_at) order by x.created_at desc limit 1) as last,
     case when ch.kind = 'dm' then (select jsonb_build_object('id', p.id, 'name', p.name, 'avatar', p.avatar, 'role', p.role,
         'last_seen', case when p.show_seen then p.last_seen end, 'show_seen', p.show_seen)
        from members o join profiles p on p.id = o.user_id where o.chat_id = ch.id and o.user_id <> auth.uid() limit 1) end as other,

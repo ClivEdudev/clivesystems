@@ -390,6 +390,7 @@
   async function loadChats() {
     try { S.chats = await DB.myChats(); } catch (e) { toast(errText(e)); return; }
     S.byId = {}; S.chats.forEach(function (c) { S.byId[c.id] = c; });
+    var hh = hidden(); S.chats.forEach(function (c) { if (c.last && (c.last.deleted || hh[c.last.id])) refreshLast(c); });
     sortChats(); renderList(); badge();
     if (S.cur && S.byId[S.cur]) { headerSub(); pinnedBar(); }
   }
@@ -733,7 +734,7 @@
   }
 
   /* ---------------- messages ---------------- */
-  function visible(list) { var h = hidden(); return list.filter(function (m) { return !(m.user_id && S.blocked[m.user_id]) && !h[m.id] && !m.deleted_at; }); }
+  function visible(list) { var h = hidden(); return list.filter(function (m) { return !(m.user_id && S.blocked[m.user_id]) && !h[m.id] && !m.deleted_at && !m._gone; }); }
   function renderMsgs() {
     var id = S.cur, c = S.byId[id]; if (!c || !$('#ml')) return;
     var list = visible(S.msgs[id] || []), out = [], lastDay = null;
@@ -940,15 +941,42 @@
     var sh = sheet('<h3>' + esc(list.length > 1 ? tf('deleteN', { n: list.length }) : t('deleteMsg')) + '</h3><p class="muted">' + esc(all ? t('deleteQ') : t('deleteMeQ')) + '</p>' +
       '<div class="stack">' + (all ? '<button class="btn dang block" id="dall">' + ic('trash') + esc(S.byId[S.cur].kind === 'saved' ? t('delete') : t('delEveryone')) + '</button>' : '') +
       (S.byId[S.cur].kind !== 'saved' ? '<button class="btn block' + (all ? '' : ' dang') + '" id="dme">' + esc(t('delForMe')) + '</button>' : '') + '<button class="btn block" data-x="1">' + esc(t('cancel')) + '</button></div>', 'small');
-    var da = $('#dall', sh); if (da) da.onclick = async function () {
-      close(sh);
-      var gone = [];
-      for (var i = 0; i < list.length; i++) { var m = list[i]; try { await DB.remove(m.id); gone.push(m); } catch (e) { toast(errText(e)); } }
-      S.sel = null; header();
-      await outMsgs(gone.map(function (m) { return m.id; }));
-      gone.forEach(function (m) { m.deleted_at = new Date().toISOString(); m.body = ''; }); renderMsgs();
-    };
-    var dm = $('#dme', sh); if (dm) dm.onclick = async function () { close(sh); var ids = list.map(function (m) { return m.id; }); S.sel = null; header(); await outMsgs(ids); hide(ids); renderMsgs(); toast(t('deletedForMe')); };
+    var da = $('#dall', sh); if (da) da.onclick = function () { close(sh); softDelete(list, true); };
+    var dm = $('#dme', sh); if (dm) dm.onclick = function () { close(sh); softDelete(list, false); };
+  }
+  /* deleting waits 5 seconds behind an Undo button, so a wrong tap never costs a message */
+  var pend = {};
+  async function softDelete(list, everyone) {
+    var c = S.byId[S.cur], ids = list.map(function (m) { return m.id; }), done = false, key = 'd' + Date.now() + Math.random();
+    S.sel = null; header();
+    await outMsgs(ids);
+    list.forEach(function (m) { m._gone = 1; }); renderMsgs(); refreshLast(c);
+    function commit() {
+      if (done) return; done = true; delete pend[key];
+      if (!everyone) { hide(ids); return; }
+      list.forEach(function (m) {
+        DB.remove(m.id).then(function () { m.deleted_at = new Date().toISOString(); m.body = ''; if (c.pinned_msg === m.id && S.cur === c.id) pinnedBar(); })
+          .catch(function (e) { m._gone = 0; if (S.cur === c.id) renderMsgs(); refreshLast(c); toast(errText(e)); });
+      });
+    }
+    pend[key] = commit;
+    var tm = setTimeout(commit, 5200);
+    toast(list.length > 1 ? tf('deletedN', { n: list.length }) : t(everyone ? 'msgDeleted' : 'deletedForMe'), function () {
+      if (done) return; done = true; clearTimeout(tm); delete pend[key];
+      list.forEach(function (m) { m._gone = 0; }); if (S.cur === c.id) renderMsgs(); refreshLast(c);
+    });
+  }
+  window.addEventListener('pagehide', function () { Object.keys(pend).forEach(function (k) { pend[k](); }); });
+  /* the chat list shows the newest message that is still there */
+  function okMsg(m, h) { return m && !m.deleted_at && !m._gone && !h[m.id] && !/^tmp/.test(m.id) && !(m.user_id && S.blocked[m.user_id]); }
+  async function refreshLast(c) {
+    if (!c) return; var h = hidden(), list = S.msgs[c.id], m = null, i;
+    if (list) for (i = list.length - 1; i >= 0; i--) if (okMsg(list[i], h)) { m = list[i]; break; }
+    if (!m && !(list && list.length && !S.more[c.id])) {
+      try { var rows = await DB.messages(c.id, null, c.cleared_at); for (i = 0; i < rows.length; i++) if (okMsg(rows[i], h)) { m = rows[i]; break; } } catch (e) { return; }
+    }
+    c.last = m ? { id: m.id, body: m.body, kind: m.kind, user_id: m.user_id, at: m.created_at, deleted: false, data: m.data } : null;
+    renderList();
   }
   function toggleSel(id) {
     if (!S.sel) return; var m = findMsg(id); if (!m || m._tmp || m.kind === 'system') return;
@@ -1021,7 +1049,8 @@
       }
     });
     tx.addEventListener('paste', function (e) { var f = e.clipboardData && e.clipboardData.files && e.clipboardData.files[0]; if (f) { e.preventDefault(); sendFile(f); } });
-    $('#b-send').onclick = function () { if (this.classList.contains('on') || S.editing) send(); else startVoice(); };
+    $('#b-send').onclick = function (e) { if (this.classList.contains('on') || S.editing) send(); else if (e.detail === 0) startVoice(); };
+    holdVoice($('#b-send'), c);
     UI.hold($('#b-send'), function (e) { if (!tx.value.trim()) return; UI.menu([{ ic: 'silent', t: t('sendSilent'), act: function () { send(true); } }, { ic: 'text', t: t('sendPlain'), act: function () { send(false, true); } }], { x: e.clientX - 180, y: e.clientY - 100, touch: e.touch }); });
     $('#b-att').onclick = function () { var r = this.getBoundingClientRect(); attachMenu(r.left, r.top - 8); };
     $('#b-emo').onclick = function () { var r = this.getBoundingClientRect(); UI.emojiPicker({ x: r.right - 330, y: r.top, keep: true, pick: function (em) { insertAt(tx, em); } }); };
@@ -1123,8 +1152,15 @@
   }
   function pick(accept, multi) { var i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = !!multi; i.onchange = function () { Array.prototype.slice.call(i.files, 0, 10).forEach(sendFile); }; i.click(); }
   function sendFile(f) { if (/^image\/(png|jpe?g|webp|gif|bmp)$/.test(f.type)) sendPhoto(f); else sendDoc(f); }
-  async function sendPhoto(file) {
+  /* a photo is shown first, with a caption box: nothing is sent by a stray tap */
+  function sendPhoto(file) {
     var c = S.byId[S.cur]; if (!c) return;
+    var u = URL.createObjectURL(file);
+    var sh = sheet('<h3>' + esc(t('sendPhotoQ')) + '</h3><div class="shot"><img src="' + u + '" alt=""></div><textarea id="pcap" rows="2" maxlength="2000" placeholder="' + esc(t('addCaption')) + '"></textarea>' +
+      '<div class="row2"><button class="btn" data-x="1">' + esc(t('cancel')) + '</button><button class="btn pri" id="pgo">' + ic('send') + esc(t('send')) + '</button></div>', 'share', function () { URL.revokeObjectURL(u); });
+    $('#pgo', sh).onclick = function () { var cap = $('#pcap', sh).value.trim(); sh._done = 1; close(sh); setTimeout(function () { URL.revokeObjectURL(u); }, 400); uploadPhoto(c, file, cap); };
+  }
+  async function uploadPhoto(c, file, cap) {
     try {
       var img = await new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(file); });
       var sc = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
@@ -1133,33 +1169,77 @@
       if (!blob || blob.size > 20e6) return toast(t('tooBig'));
       toast(t('sending'));
       var path = await DB.upload(c.id, blob, 'webp', 'image/webp');
-      post(c, 'image', '', { path: path, w: w, h: h });
+      post(c, 'image', cap || '', { path: path, w: w, h: h });
     } catch (e) { toast(errText(e)); }
   }
-  async function sendDoc(file) {
+  async function sendDoc(file, sure) {
     var c = S.byId[S.cur]; if (!c) return;
     if (file.size > 20 * 1048576) return toast(t('tooBig'));
+    if (!sure) { if (await confirmBox(t('sendFileQ'), file.name + ' · ' + UI.size(file.size), t('send'))) sendDoc(file, true); return; }
     try { toast(t('sending')); var ext = String(file.name).split('.').pop(); var path = await DB.upload(c.id, file, ext, file.type || 'application/octet-stream'); post(c, 'file', '', { path: path, name: String(file.name).slice(0, 120), size: file.size, mime: file.type || '' }); }
     catch (e) { toast(errText(e)); }
   }
   /* voice messages */
+  function voiceTick(s0, lv, levels) {
+    var tm = $('#rtm'); if (tm) tm.textContent = VO.clock(s0);
+    var wv = $('#rwv'); if (wv) wv.innerHTML = VO.bars(levels.slice(-40).map(function (x) { return Math.max(0.08, x); }));
+  }
+  async function sendVoice(c, out) {
+    if (out.dur < 0.6) return toast(t('tooShort'));
+    try { toast(t('sending')); var path = await DB.upload(c.id, out.blob, out.ext, out.type); post(c, 'voice', '', { path: path, dur: out.dur, wave: out.wave, mime: out.type }); } catch (e) { toast(errText(e)); }
+  }
+  /* recording with both hands free: trash or send */
+  function lockedVoice(c) {
+    var cin = $('#cin');
+    cin.innerHTML = '<button class="ib warn" id="rcx" aria-label="' + esc(t('cancel')) + '">' + ic('trash') + '</button><div class="recb"><i class="rdot"></i><b id="rtm">0:00</b><span class="vw live" id="rwv"></span></div><button class="sendb on" id="rgo" aria-label="' + esc(t('send')) + '">' + ic('send', 'snd') + '</button>';
+    function back() { composer(c); }
+    $('#rcx').onclick = function () { if (S.rec) S.rec.cancel(); S.rec = null; back(); };
+    $('#rgo').onclick = async function () { var r = S.rec; S.rec = null; if (!r) return; var out = await r.stop(); back(); sendVoice(c, out); };
+  }
   async function startVoice() {
     var c = S.byId[S.cur]; if (!c || S.rec || !VO.supported()) return;
-    var cin = $('#cin'), keep = cin.innerHTML;
-    try {
-      S.rec = await VO.start(function (s, lv, levels) {
-        var tm = $('#rtm'); if (tm) tm.textContent = VO.clock(s);
-        var wv = $('#rwv'); if (wv) wv.innerHTML = VO.bars(levels.slice(-40).map(function (x) { return Math.max(0.08, x); }));
-      });
-    } catch (e) { S.rec = null; toast(t('micDenied')); return; }
-    cin.innerHTML = '<button class="ib warn" id="rcx" aria-label="' + esc(t('cancel')) + '">' + ic('trash') + '</button><div class="recb"><i class="rdot"></i><b id="rtm">0:00</b><span class="vw live" id="rwv"></span></div><button class="sendb on" id="rgo" aria-label="' + esc(t('send')) + '">' + ic('send', 'snd') + '</button>';
-    function back() { cin.innerHTML = keep; composer(c); }
-    $('#rcx').onclick = function () { if (S.rec) S.rec.cancel(); S.rec = null; back(); };
-    $('#rgo').onclick = async function () {
-      var r = S.rec; S.rec = null; if (!r) return; var out = await r.stop(); back();
-      if (out.dur < 0.6) return toast(t('tooShort'));
-      try { toast(t('sending')); var path = await DB.upload(c.id, out.blob, out.ext, out.type); post(c, 'voice', '', { path: path, dur: out.dur, wave: out.wave, mime: out.type }); } catch (e) { toast(errText(e)); }
-    };
+    try { S.rec = await VO.start(voiceTick); } catch (e) { S.rec = null; toast(t('micDenied')); return; }
+    lockedVoice(c);
+  }
+  /* like Telegram: hold the mic to record, let go to send, slide left to cancel, slide up to lock */
+  function holdVoice(btn, c) {
+    var st = null;
+    function clean() { var cin = $('#cin'); if (cin) cin.classList.remove('rec'); $$('.recov,.lockp').forEach(function (x) { x.remove(); }); btn.classList.remove('holding'); btn.style.transform = ''; }
+    btn.addEventListener('pointerdown', async function (e) {
+      if (e.button || btn.classList.contains('on') || S.editing || !btn.classList.contains('mic') || S.rec || st) return;
+      e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (er) {}
+      var my = st = { x: e.clientX, y: e.clientY, t: Date.now(), up: false, dead: false, lock: false };
+      var cin = $('#cin'); cin.classList.add('rec'); btn.classList.add('holding');
+      var ov = document.createElement('div'); ov.className = 'recov';
+      ov.innerHTML = '<i class="rdot"></i><b id="rtm">0:00</b><span class="vw live" id="rwv"></span><span class="slc" id="slc">' + ic('back') + esc(t('slideCancel')) + '</span>';
+      cin.appendChild(ov);
+      var lk = document.createElement('div'); lk.className = 'lockp'; lk.innerHTML = ic('lock') + '<i class="lka"></i>'; cin.appendChild(lk);
+      if (navigator.vibrate) navigator.vibrate(12);
+      var r;
+      try { r = await VO.start(voiceTick); } catch (er) { clean(); st = null; toast(t('micDenied')); return; }
+      if (my.dead) { r.cancel(); return; }
+      if (my.up) { r.cancel(); clean(); st = null; toast(Date.now() - my.t > 900 ? t('holdAgain') : t('holdToRec')); return; }
+      S.rec = r;
+    });
+    btn.addEventListener('pointermove', function (e) {
+      var my = st; if (!my || my.dead || my.lock) return;
+      var dx = Math.min(0, e.clientX - my.x), dy = Math.min(0, e.clientY - my.y);
+      var sl = $('#slc'); if (sl) { sl.style.transform = 'translateX(' + dx + 'px)'; sl.style.opacity = String(1 + dx / 140); }
+      btn.style.transform = 'translate(' + (dx * 0.3) + 'px,' + (dy * 0.3) + 'px) scale(1.55)';
+      var lk = $('.lockp'); if (lk) lk.style.setProperty('--ly', Math.max(-30, dy * 0.4) + 'px');
+      if (dx < -110) { my.dead = true; if (S.rec) { S.rec.cancel(); S.rec = null; } clean(); st = null; if (navigator.vibrate) navigator.vibrate([10, 40, 10]); toast(t('recCancelled')); }
+      else if (dy < -80) { my.lock = true; clean(); st = null; if (navigator.vibrate) navigator.vibrate(15); if (S.rec) lockedVoice(c); else my.dead = true; }
+    });
+    async function up() {
+      var my = st; if (!my) return; my.up = true;
+      if (!S.rec) return;
+      st = null; clean();
+      var r = S.rec; S.rec = null;
+      if (Date.now() - my.t < 350) { r.cancel(); toast(t('holdToRec')); return; }
+      sendVoice(c, await r.stop());
+    }
+    btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+    btn.addEventListener('contextmenu', function (e) { if (btn.classList.contains('mic')) e.preventDefault(); });
   }
   /* polls */
   function pollSheet() {
@@ -1487,7 +1567,7 @@
   function wallSheet(c) {
     var cur = PR.get('chatWall')[c.id] || '';
     var sh = sheet('<h3>' + esc(t('wallpaper')) + '</h3><p class="muted small">' + esc(t('wallChatP')) + '</p><div class="walls"><button class="wt' + (!cur ? ' on' : '') + '" data-w=""><span class="wpv wall w-' + esc(PR.get('wall')) + '"></span><small>' + esc(t('wallDefault')) + '</small></button>' +
-      PR.WALLS.map(function (w) { return '<button class="wt' + (cur === w ? ' on' : '') + '" data-w="' + w + '"><span class="wpv wall w-' + w + '"></span><small>' + esc(t('w_' + w)) + '</small></button>'; }).join('') + '</div>');
+      PR.WALLS.filter(function (w) { return w !== 'custom' || PR.hasBg(); }).map(function (w) { return '<button class="wt' + (cur === w ? ' on' : '') + '" data-w="' + w + '"><span class="wpv wall w-' + w + '"></span><small>' + esc(t('w_' + w)) + '</small></button>'; }).join('') + '</div>');
     $$('[data-w]', sh).forEach(function (b) { b.onclick = function () { PR.setWall(c.id, b.getAttribute('data-w')); var ml = $('#msgs'); if (ml && S.cur === c.id) ml.className = 'msgs wall w-' + PR.wall(c.id); close(sh); }; });
   }
   async function infoSheet(c) {
@@ -1555,7 +1635,7 @@
   var SETIC = { profile: 'user', appearance: 'palette', chats: 'msg', notifications: 'bell', privacy: 'lock', data: 'data', language: 'globe', help: 'help', keys: 'kbd' };
   function sw(k, label, desc) { return '<label class="srow"><span><b>' + esc(label) + '</b>' + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span><input type="checkbox" class="tg" data-k="' + k + '"' + (PR.get(k) ? ' checked' : '') + '></label>'; }
   function seg(k, opts, cur, srv) { return '<div class="seg" data-' + (srv ? 'srv' : 'seg') + '="' + k + '">' + opts.map(function (o) { return '<button data-v="' + esc(o[0]) + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
-  function slider(k, min, max, step, unit) { return '<div class="sld"><input type="range" data-r="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + PR.get(k) + '"><output>' + PR.get(k) + unit + '</output></div>'; }
+  function slider(k, min, max, step, unit) { return '<div class="sld"><input type="range" data-r="' + k + '" data-u="' + unit + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + PR.get(k) + '"><output>' + PR.get(k) + unit + '</output></div>'; }
   function openSettings(page) {
     var p = $('#setp'); if (!p) return;
     UI.closeMenu();
@@ -1580,12 +1660,18 @@
     }
     if (page === 'appearance') {
       h = '<div class="apv wall w-' + esc(PR.get('wall')) + '" id="apv"><div class="msg first last"><div class="bub"><button class="nm" style="color:#22CFC6">Malika</button><p class="tx">' + esc(t('pvA')) + '</p><span class="meta">19:40</span></div></div><div class="msg mine first last"><div class="bub"><p class="tx">' + esc(t('pvB')) + '</p><span class="meta">19:41' + ic('checks', 'tk rd') + '</span></div></div></div>' +
-        '<p class="lh">' + esc(t('theme')) + '</p><div class="sgrp pad">' + seg('theme', [['site', t('th_site')], ['dark', t('th_dark')], ['light', t('th_light')], ['auto', t('th_auto')]], PR.get('theme')) + '</div>' +
-        '<p class="lh">' + esc(t('accent')) + '</p><div class="sgrp pad"><div class="accs">' + PR.ACCENTS.map(function (a, i) { return '<button data-acc="' + i + '" class="' + (PR.get('accent') === i ? 'on' : '') + (a ? '' : ' mono') + '" style="--a:' + (a || '#0A0A0A') + ';--b:' + (a || '#EDEDED') + '" aria-label="' + (a ? i + 1 : t('monoAccent')) + '" title="' + (a ? '' : esc(t('monoAccent'))) + '"></button>'; }).join('') + '</div></div>' +
-        '<p class="lh">' + esc(t('wallpaper')) + '</p><div class="sgrp pad"><div class="walls">' + PR.WALLS.map(function (w) { return '<button class="wt' + (PR.get('wall') === w ? ' on' : '') + '" data-wall="' + w + '"><span class="wpv wall w-' + w + '"></span><small>' + esc(t('w_' + w)) + '</small></button>'; }).join('') + '</div></div>' +
+        '<p class="lh">' + esc(t('theme')) + '</p><div class="sgrp pad">' + seg('theme', [['site', t('th_site')], ['dark', t('th_dark')], ['oled', t('th_oled')], ['light', t('th_light')], ['auto', t('th_auto')]], PR.get('theme')) + '</div>' +
+        '<p class="lh">' + esc(t('accent')) + '</p><div class="sgrp pad"><div class="accs">' + PR.ACCENTS.map(function (a, i) { return '<button data-acc="' + i + '" class="' + (PR.get('accent') === i ? 'on' : '') + (a ? '' : ' mono') + '" style="--a:' + (a || '#0A0A0A') + ';--b:' + (a || '#EDEDED') + '" aria-label="' + (a ? i + 1 : t('monoAccent')) + '" title="' + (a ? '' : esc(t('monoAccent'))) + '"></button>'; }).join('') + '<label class="accc' + (PR.get('accent') === -1 ? ' on' : '') + '" title="' + esc(t('customColour')) + '" style="--a:' + PR.get('accentHex') + '"><input type="color" id="acch" value="' + PR.get('accentHex') + '"></label>' + '</div></div>' +
+        '<p class="lh">' + esc(t('myBubbles')) + '</p><div class="sgrp pad">' + seg('mine', [['accent', t('mb_fill')], ['soft', t('mb_soft')], ['line', t('mb_line')]], PR.get('mine')) + '</div>' +
+        '<p class="lh">' + esc(t('wallpaper')) + '</p><div class="sgrp pad"><div class="walls">' + PR.WALLS.map(function (w) {
+          if (w === 'custom') return '<button class="wt' + (PR.get('wall') === w && PR.hasBg() ? ' on' : '') + '" data-wall="custom"><span class="wpv wall w-custom' + (PR.hasBg() ? '' : ' empty') + '">' + (PR.hasBg() ? '' : ic('plus')) + '</span><small>' + esc(t('w_custom')) + '</small></button>';
+          return '<button class="wt' + (PR.get('wall') === w ? ' on' : '') + '" data-wall="' + w + '"><span class="wpv wall w-' + w + '"></span><small>' + esc(t('w_' + w)) + '</small></button>'; }).join('') + '</div>' +
+          (PR.hasBg() ? '<div class="bgx"><p class="small">' + esc(t('dim')) + '</p>' + slider('wdim', 0, 80, 1, '%') + '<p class="small">' + esc(t('blur')) + '</p>' + slider('wblur', 0, 30, 1, 'px') + '<div class="row2"><button class="btn sm" id="bgch">' + ic('image') + esc(t('changePhoto')) + '</button><button class="btn sm" id="bgrm">' + ic('trash') + esc(t('remove')) + '</button></div></div>' : '') +
+          '<input type="file" id="bgin" accept="image/*" hidden></div>' +
+        '<p class="lh">' + esc(t('font')) + '</p><div class="sgrp pad">' + seg('font', [['manrope', 'Manrope'], ['system', t('f_system')], ['rounded', t('f_rounded')], ['serif', t('f_serif')], ['mono', t('f_mono')]], PR.get('font')) + '</div>' +
         '<p class="lh">' + esc(t('textSize')) + '</p><div class="sgrp pad">' + slider('text', 13, 20, 0.5, 'px') + '</div>' +
-        '<p class="lh">' + esc(t('bubbleRound')) + '</p><div class="sgrp pad">' + slider('radius', 4, 26, 1, 'px') + '</div>' +
-        '<p class="lh">' + esc(t('density')) + '</p><div class="sgrp pad">' + seg('density', [['comfy', t('comfy')], ['compact', t('compact')]], PR.get('density')) + '</div>' +
+        '<p class="lh">' + esc(t('bubbleShape')) + '</p><div class="sgrp pad">' + seg('bubble', [['round', t('bs_round')], ['tail', t('bs_tail')], ['sharp', t('bs_sharp')]], PR.get('bubble')) + '<p class="small muted">' + esc(t('bubbleRound')) + '</p>' + slider('radius', 4, 26, 1, 'px') + '<p class="small muted">' + esc(t('msgWidth')) + '</p>' + slider('mw', 55, 92, 1, '%') + '</div>' +
+        '<p class="lh">' + esc(t('density')) + '</p><div class="sgrp pad">' + seg('density', [['comfy', t('comfy')], ['compact', t('compact')]], PR.get('density')) + '<p class="small muted">' + esc(t('listSize')) + '</p>' + seg('listSize', [['normal', t('ls_normal')], ['big', t('ls_big')]], PR.get('listSize')) + '</div>' +
         '<div class="sgrp">' + sw('bigEmoji', t('bigEmoji'), t('bigEmojiD')) + sw('previews', t('showPreviews')) + sw('listAvatars', t('listAvatars')) + sw('motion', t('animations'), t('animationsD')) + '</div>';
     }
     if (page === 'chats') {
@@ -1633,9 +1719,15 @@
     $$('input.tg[data-k]', p).forEach(function (i) { i.onchange = function () { PR.set(i.getAttribute('data-k'), i.checked); afterPref(i.getAttribute('data-k')); }; });
     $$('[data-seg]', p).forEach(function (g) { $$('button', g).forEach(function (b) { b.onclick = function () { $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); PR.set(g.getAttribute('data-seg'), b.getAttribute('data-v')); afterPref(g.getAttribute('data-seg')); }; }); });
     $$('[data-srv]', p).forEach(function (g) { $$('button', g).forEach(function (b) { b.onclick = async function () { var k = g.getAttribute('data-srv'), v = b.getAttribute('data-v'); if (k === 'show_seen') v = v === '1'; try { var f = {}; f[k] = v; await DB.updateMe(f); $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); toast('✓'); } catch (e) { toast(errText(e)); } }; }); });
-    $$('[data-r]', p).forEach(function (r) { r.oninput = function () { var k = r.getAttribute('data-r'); PR.set(k, +r.value); r.nextElementSibling.textContent = r.value + 'px'; }; });
-    $$('[data-acc]', p).forEach(function (b) { b.onclick = function () { PR.set('accent', +b.getAttribute('data-acc')); $$('[data-acc]', p).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-    $$('[data-wall]', p).forEach(function (b) { b.onclick = function () { var w = b.getAttribute('data-wall'); PR.set('wall', w); $$('[data-wall]', p).forEach(function (x) { x.classList.toggle('on', x === b); }); $('#apv').className = 'apv wall w-' + w; afterPref('wall'); }; });
+    $$('[data-r]', p).forEach(function (r) { r.oninput = function () { var k = r.getAttribute('data-r'); PR.set(k, +r.value); r.nextElementSibling.textContent = r.value + (r.getAttribute('data-u') || ''); }; });
+    $$('[data-acc]', p).forEach(function (b) { b.onclick = function () { PR.set('accent', +b.getAttribute('data-acc')); $$('[data-acc],.accc', p).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    var ach = $('#acch', p); if (ach) ach.oninput = function () { PR.set('accentHex', ach.value); PR.set('accent', -1); ach.parentNode.style.setProperty('--a', ach.value); $$('[data-acc]', p).forEach(function (x) { x.classList.remove('on'); }); ach.parentNode.classList.add('on'); };
+    var bgin = $('#bgin', p);
+    function pickBg() { bgin.click(); }
+    if (bgin) bgin.onchange = async function () { var f = bgin.files[0]; if (!f) return; try { await PR.setBg(f); PR.set('wall', 'custom'); afterPref('wall'); openSettings('appearance'); toast(t('bgSet')); } catch (e) { toast(t('tooBig')); } };
+    var bgch = $('#bgch', p); if (bgch) bgch.onclick = pickBg;
+    var bgrm = $('#bgrm', p); if (bgrm) bgrm.onclick = async function () { if (!(await confirmBox(t('removePhotoQ'), '', t('remove'), true))) return; PR.dropBg(); if (PR.get('wall') === 'custom') PR.set('wall', 'plain'); afterPref('wall'); openSettings('appearance'); };
+    $$('[data-wall]', p).forEach(function (b) { b.onclick = function () { var w = b.getAttribute('data-wall'); if (w === 'custom' && !PR.hasBg()) { pickBg(); return; } PR.set('wall', w); $$('[data-wall]', p).forEach(function (x) { x.classList.toggle('on', x === b); }); $('#apv').className = 'apv wall w-' + w; afterPref('wall'); }; });
     $$('[data-lang]', p).forEach(function (b) { b.onclick = function () { localStorage.setItem('clivo.lang', b.getAttribute('data-lang')); location.reload(); }; });
     $$('[data-um]', p).forEach(function (b) { b.onclick = function () { var c = S.byId[b.getAttribute('data-um')]; if (c) setM(c, { muted: false, mute_until: null }); b.remove(); }; });
     $$('#qrs [data-q]', p).forEach(function (b) { b.onclick = function () { var r = b.getBoundingClientRect(), i = +b.getAttribute('data-q'); UI.emojiPicker({ x: r.left, y: r.top, pick: function (em) { var q = PR.get('quick').slice(); q[i] = em; PR.set('quick', q); b.textContent = em; } }); }; });
@@ -1688,6 +1780,7 @@
           }
         }
       } else if (type === 'UPDATE' && c.last && c.last.id === m.id) { c.last.body = m.body; c.last.deleted = !!m.deleted_at; renderList(); }
+      if (type === 'UPDATE' && m.deleted_at && c.last && c.last.id === m.id) refreshLast(c);
       if (type === 'INSERT' || type === 'POLL') {
         if (!c.last || new Date(m.created_at) >= new Date(c.last.at)) bump(m.chat_id, m);
         if (m.user_id !== DB.me.id && !(S.cur === m.chat_id && !document.hidden)) {
