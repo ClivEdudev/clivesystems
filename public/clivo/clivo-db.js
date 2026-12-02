@@ -26,7 +26,16 @@
       if (!tok) throw err('nocid');
       /* the public config rarely changes: use the saved copy and refresh it quietly */
       var saved = null; try { saved = JSON.parse(localStorage.getItem('clivo.cfg') || 'null'); } catch (e) {}
-      var fresh = fetch('/api/clivo/config').then(function (r) { return r.json(); }).then(function (c) { if (c && c.ready) localStorage.setItem('clivo.cfg', JSON.stringify(c)); return c; }).catch(function () { return null; });
+      var fresh = fetch('/api/clivo/config', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (c) {
+        if (c && c.ready) {
+          if (saved && saved.url && saved.url !== c.url) {
+            // the backend moved: drop the old session and caches, then start clean
+            try { Object.keys(localStorage).forEach(function (k) { if (/^clivo\.(auth|cid|me|chats\.|mc\.|mcl|jo\.)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+            localStorage.setItem('clivo.cfg', JSON.stringify(c)); location.reload(); return c;
+          }
+          localStorage.setItem('clivo.cfg', JSON.stringify(c));
+        }
+        return c; }).catch(function () { return null; });
       cfg = saved && saved.ready ? saved : await fresh;
       if (!cfg || !cfg.ready) throw err('notready');
       sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'clivo.auth' }, realtime: { params: { eventsPerSecond: 20 } } });
