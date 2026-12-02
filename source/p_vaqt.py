@@ -1,3 +1,4 @@
+import re
 from lib import *
 from p_more import vaqt_icon
 
@@ -500,9 +501,10 @@ def html():
     head_extra = '<link rel="manifest" href="manifest.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Vaqt">\n<link rel="stylesheet" href="vaqt.css">\n'
     out = page('vaqt', R, 'pt.vaqt', 'Vaqt · focus garden', 'Vaqt · fokus bog‘i', 'Vaqt · сад фокуса',
                'Vaqt: a focus timer and time tracker that grows an Uzbek garden. 34 plants, a bazaar, 57 awards. Free, offline, in English, Uzbek and Russian.',
-               body, '', ['assets/js/garden.js', 'vaqt/catalog.js', 'vaqt/vaqt.js'], bare=True, extra_head=head_extra)
+               body, '', ['assets/js/garden.js', 'vaqt/catalog.js', 'vaqt/vaqt.js', 'assets/js/clivolink.js'], bare=True, extra_head=head_extra)
     for a in ('assets/css/core.css', 'assets/js/i18n.js', 'assets/js/core.js', 'assets/js/cidsync.js', 'assets/js/garden.js', 'vaqt/catalog.js', 'vaqt/vaqt.js'):
         out = out.replace(R + a + '"', R + a + '?v=' + ASSET_V + '"')
+    out = re.sub(r'(assets/js/clivolink\.js\?v=[^"]*")', r'\1 data-app="vaqt" data-name="Vaqt"', out)
     out = out.replace('href="vaqt.css"', 'href="vaqt.css?v=' + ASSET_V + '"')
     out = out.replace('<link rel="manifest" href="../site.webmanifest">', '')
     out = out.replace('<link rel="icon" href="../favicon.svg" type="image/svg+xml">', '<link rel="icon" id="fav" href="icon.svg" type="image/svg+xml">')

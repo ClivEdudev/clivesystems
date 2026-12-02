@@ -617,6 +617,7 @@ ME_CSS = '''
 @media(max-width:980px){.cidwrap{grid-template-columns:1fr}}
 .cidstage{perspective:1600px;padding:clamp(6px,2vw,24px) 0;position:relative}
 .cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--violet) 45%,transparent),transparent);filter:blur(40px);opacity:.7;z-index:-1}
+.cidcard.snap,.cidcard.snap .cidin,.cidcard.snap .face{transform:none!important;transition:none!important;animation:none!important}.cidcard.snap .face.back{display:none}.cidcard.snap.flip .face.front{display:none}.cidcard.snap.flip .face.back{display:block;opacity:1;visibility:visible}.cidcard.snap .face{box-shadow:0 0 0 1px rgba(255,255,255,.16) inset}.cidhint .busy{opacity:.6;pointer-events:none}
 .cidcard{--rx:0deg;--ry:0deg;--hx:50%;--hy:30%;--ha:40deg;width:min(100%,640px);margin:0 auto;aspect-ratio:1.586;container-type:inline-size;position:relative;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;transform-style:preserve-3d;cursor:grab}
 .cidin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .cidcard.flip .cidin{transform:rotateY(180deg)}
@@ -725,7 +726,7 @@ def me_body():
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap cidwrap">
 <div><div class="cidstage" id="cidstage"><div class="cidcard" id="cidcard" aria-label="c-ID card"></div></div>
-<div class="cidhint"><button class="btn ghost sm" id="cid-flip" type="button">{ic('refresh')}{T('m.flip','Turn the card: see your pass','Kartani aylantiring: kartangiz nimalarni ochadi','Переверните карту: что она открывает')}</button>{T('m.hint','Double-click or swipe the card to turn it over.','Kartani aylantirish uchun ikki marta bosing yoki suring.','Дважды нажмите или проведите по карте, чтобы перевернуть её.','p','small faint mt1')}</div></div>
+<div class="cidhint"><button class="btn ghost sm" id="cid-flip" type="button">{ic('refresh')}{T('m.flip','Turn the card: see your pass','Kartani aylantiring: kartangiz nimalarni ochadi','Переверните карту: что она открывает')}</button><button class="btn ghost sm" id="cid-save" type="button" hidden>{ic('download')}{T('m.saveimg','Save as image','Rasm sifatida saqlash','Сохранить как картинку')}</button><span class="small" id="cid-saven" hidden></span>{T('m.hint','Double-click or swipe the card to turn it over.','Kartani aylantirish uchun ikki marta bosing yoki suring.','Дважды нажмите или проведите по карте, чтобы перевернуть её.','p','small faint mt1')}</div></div>
 <div class="card cidside" id="cidside" aria-live="polite"></div>
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap">

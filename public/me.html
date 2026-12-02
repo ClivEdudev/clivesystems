@@ -61,6 +61,7 @@
 @media(max-width:980px){.cidwrap{grid-template-columns:1fr}}
 .cidstage{perspective:1600px;padding:clamp(6px,2vw,24px) 0;position:relative}
 .cidstage::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--violet) 45%,transparent),transparent);filter:blur(40px);opacity:.7;z-index:-1}
+.cidcard.snap,.cidcard.snap .cidin,.cidcard.snap .face{transform:none!important;transition:none!important;animation:none!important}.cidcard.snap .face.back{display:none}.cidcard.snap.flip .face.front{display:none}.cidcard.snap.flip .face.back{display:block;opacity:1;visibility:visible}.cidcard.snap .face{box-shadow:0 0 0 1px rgba(255,255,255,.16) inset}.cidhint .busy{opacity:.6;pointer-events:none}
 .cidcard{--rx:0deg;--ry:0deg;--hx:50%;--hy:30%;--ha:40deg;width:min(100%,640px);margin:0 auto;aspect-ratio:1.586;container-type:inline-size;position:relative;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;transform-style:preserve-3d;cursor:grab}
 .cidin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .cidcard.flip .cidin{transform:rotateY(180deg)}
@@ -175,7 +176,7 @@
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap cidwrap">
 <div><div class="cidstage" id="cidstage"><div class="cidcard" id="cidcard" aria-label="c-ID card"></div></div>
-<div class="cidhint"><button class="btn ghost sm" id="cid-flip" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="m.flip">Turn the card: see your pass</span></button><p class="small faint mt1" data-i18n="m.hint">Double-click or swipe the card to turn it over.</p></div></div>
+<div class="cidhint"><button class="btn ghost sm" id="cid-flip" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="m.flip">Turn the card: see your pass</span></button><button class="btn ghost sm" id="cid-save" type="button" hidden><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="m.saveimg">Save as image</span></button><span class="small" id="cid-saven" hidden></span><p class="small faint mt1" data-i18n="m.hint">Double-click or swipe the card to turn it over.</p></div></div>
 <div class="card cidside" id="cidside" aria-live="polite"></div>
 </div></section>
 <section class="band tight" style="padding-top:0"><div class="wrap">
@@ -239,8 +240,8 @@
 </div></aside><div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Search">
 <div class="q"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="text" autocomplete="off" spellcheck="false" placeholder="Search pages, products, actions…" data-i18n-attr="placeholder:cmd.ph" aria-label="Search"><span class="kbd">Esc</span></div>
 <ul role="listbox"></ul></div><div class="scrim" id="scrim"></div>
-<script src="assets/js/i18n.js?v=ca6492fd"></script>
+<script src="assets/js/i18n.js?v=d815cb75"></script>
 <script src="assets/js/core.js?v=167bc69d"></script><script src="assets/js/cidsync.js?v=b365f9ac"></script>
-<script src="assets/js/me.js?v=cca1d92b"></script><script src="assets/js/vendor/qrcode.js?v=0c3ad7ed"></script><script src="assets/js/cid.js?v=e3e9e627"></script>
+<script src="assets/js/me.js?v=cca1d92b"></script><script src="assets/js/vendor/qrcode.js?v=0c3ad7ed"></script><script src="assets/js/cid.js?v=860dcfba"></script>
 </body>
 </html>

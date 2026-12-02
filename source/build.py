@@ -86,7 +86,7 @@ for _f in _glob.glob(os.path.join(OUT, '**', '*.html'), recursive=True):
 CSP = ("default-src 'self'; script-src 'self' " + ' '.join(sorted(_hashes)) + "; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
        "img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: data:; "
-       "connect-src 'self' https://clivedu.me https://*.netlify.app https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; "
+       "connect-src 'self' blob: data: https://clivedu.me https://*.netlify.app https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; "
        "worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests")
 w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n/sw.js\n  Cache-Control: no-cache\n/reja/sw.js\n  Cache-Control: no-cache\n/vaqt/sw.js\n  Cache-Control: no-cache\n/gap/sw.js\n  Cache-Control: no-cache\n/clivo/sw.js\n  Cache-Control: no-cache\n")
 print('headers ok,', len(_hashes), 'inline script hash(es)')

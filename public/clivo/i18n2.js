@@ -122,3 +122,13 @@
   var T = window.CLIVO_T = window.CLIVO_T || {};
   Object.keys(A).forEach(function (l) { T[l] = Object.assign(T[l] || {}, A[l]); });
 })();
+/* Clivo 2.1: sharing from the projects */
+(function () {
+  var A = {
+    en: { shareFrom: 'Share from {app}', askHelp: 'Ask for help', markUp: 'Mark it', shareP: 'Say something about it…', helpText: 'Can someone help me with this?', sendTo: 'Send to' },
+    uz: { shareFrom: '{app}dan ulashish', askHelp: 'Yordam so‘rash', markUp: 'Belgilash', shareP: 'Bu haqida biror narsa yozing…', helpText: 'Kimdir shu bo‘yicha yordam bera oladimi?', sendTo: 'Kimga yuborish' },
+    ru: { shareFrom: 'Поделиться из {app}', askHelp: 'Попросить помощи', markUp: 'Отметить', shareP: 'Напишите пару слов…', helpText: 'Кто-нибудь может помочь с этим?', sendTo: 'Кому отправить' }
+  };
+  var T = window.CLIVO_T = window.CLIVO_T || {};
+  Object.keys(A).forEach(function (l) { T[l] = Object.assign(T[l] || {}, A[l]); });
+})();

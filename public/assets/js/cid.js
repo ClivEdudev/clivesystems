@@ -43,7 +43,7 @@
       pwnew: 'New password', pwrep: 'Repeat the new password', pwcur: 'Current password', pwrule: 'At least 8 characters, letters and numbers. Not your c-ID number.',
       pwdiff: 'The two passwords are different.', pwdone: 'Password saved', pwgone: 'Password removed', pwsave: 'Save password',
       pwon: 'Password sign-in: on', pwoff: 'Password sign-in: off', viapw: 'You signed in with your password. To delete this c-ID or change its number, sign in with Telegram.',
-      qr: 'Scan to sign in', show: 'Show'
+      qr: 'Scan to sign in', show: 'Show', imgsaved: 'Saved. Keep the picture to yourself: it shows your c-ID number (your password still protects you).', savefail: 'Couldn’t make the picture. Try again.'
     },
     uz: {
       specimen: 'Namuna', name: 'Ism', no: 'c-ID raqami', issued: 'Berilgan', since: 'A’zo', group: 'Guruh', rank: 'Daraja',
@@ -81,7 +81,7 @@
       pwnew: 'Yangi parol', pwrep: 'Yangi parolni takrorlang', pwcur: 'Hozirgi parol', pwrule: 'Kamida 8 ta belgi, harf va raqam. c-ID raqamingiz emas.',
       pwdiff: 'Ikki parol bir xil emas.', pwdone: 'Parol saqlandi', pwgone: 'Parol olib tashlandi', pwsave: 'Parolni saqlash',
       pwon: 'Parol bilan kirish: yoqilgan', pwoff: 'Parol bilan kirish: o‘chiq', viapw: 'Siz parol bilan kirdingiz. Bu c-ID’ni o‘chirish yoki raqamini almashtirish uchun Telegram orqali kiring.',
-      qr: 'Kirish uchun skanerlang', show: 'Ko‘rsatish'
+      qr: 'Kirish uchun skanerlang', show: 'Ko‘rsatish', imgsaved: 'Saqlandi. Rasmni o‘zingizda saqlang: unda c-ID raqamingiz bor (parolingiz baribir himoya qiladi).', savefail: 'Rasm yaratilmadi. Qayta urinib ko‘ring.'
     },
     ru: {
       specimen: 'Образец', name: 'Имя', no: 'Номер c-ID', issued: 'Выдан', since: 'С нами с', group: 'Группа', rank: 'Ранг',
@@ -119,7 +119,7 @@
       pwnew: 'Новый пароль', pwrep: 'Повторите новый пароль', pwcur: 'Текущий пароль', pwrule: 'Минимум 8 символов, буквы и цифры. Не ваш номер c-ID.',
       pwdiff: 'Пароли не совпадают.', pwdone: 'Пароль сохранён', pwgone: 'Пароль удалён', pwsave: 'Сохранить пароль',
       pwon: 'Вход по паролю: включён', pwoff: 'Вход по паролю: выключен', viapw: 'Вы вошли по паролю. Чтобы удалить c-ID или сменить номер, войдите через Telegram.',
-      qr: 'Сканируйте, чтобы войти', show: 'Показать'
+      qr: 'Сканируйте, чтобы войти', show: 'Показать', imgsaved: 'Сохранено. Не показывайте картинку другим: на ней номер c-ID (пароль всё равно защищает вас).', savefail: 'Не удалось сделать картинку. Попробуйте ещё раз.'
     }
   };
   var RANKS = [0, 100, 300, 700, 1500, 3000, 6000];
@@ -369,6 +369,52 @@
     }
     card.addEventListener('dblclick', turn);
     var fb = document.getElementById('cid-flip'); if (fb) fb.addEventListener('click', function () { turn(); });
+    /* save the card as a picture: both sides on one image. The back carries the QR, so the picture
+       also works to sign in on another device (the password is still asked for). */
+    var sb = document.getElementById('cid-save'); if (sb) sb.addEventListener('click', function () { saveCard(sb); });
+    function saveCard(btn) {
+      if (!me || !me.user || !me.user.cid) return;
+      var lbl = btn.innerHTML; btn.disabled = true; btn.classList.add('busy');
+      var box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;left:-12000px;top:0;width:640px;pointer-events:none';
+      var cd = document.createElement('div'); cd.className = 'cidcard snap'; box.appendChild(cd); document.body.appendChild(box);
+      cd.innerHTML = cardHTML(me);
+      var seed = me.user.cid;
+      Array.prototype.forEach.call(cd.querySelectorAll('canvas.sky'), function (cv, i) { sky(cv, seed, i === 1); });
+      var ms;
+      function done(ok) { box.remove(); btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = lbl; if (!ok) alertBox(); }
+      function alertBox() { var n = document.getElementById('cid-saven'); if (n) { n.textContent = tr('savefail'); n.hidden = false; } }
+      (window.modernScreenshot ? Promise.resolve() : loadScript((C.root || '') + 'assets/js/vendor/modern-screenshot.js'))
+        .then(function () { ms = window.modernScreenshot; return document.fonts ? document.fonts.ready : null; })
+        .then(function () { return ms.domToCanvas(cd, { scale: 2, timeout: 15000 }); })
+        .then(function (front) { cd.classList.add('flip'); return ms.domToCanvas(cd, { scale: 2, timeout: 15000 }).then(function (back) { return [front, back]; }); })
+        .then(function (f) {
+          var P = 56, G = 40, w = f[0].width, h = f[0].height, out = document.createElement('canvas');
+          out.width = w + P * 2; out.height = h * 2 + G + P * 2 + 44;
+          var g = out.getContext('2d'), bg = g.createLinearGradient(0, 0, out.width, out.height);
+          bg.addColorStop(0, '#05061a'); bg.addColorStop(1, '#120a2b'); g.fillStyle = bg; g.fillRect(0, 0, out.width, out.height);
+          g.shadowColor = 'rgba(60,30,200,.55)'; g.shadowBlur = 50; g.shadowOffsetY = 18;
+          g.drawImage(f[0], P, P); g.drawImage(f[1], P, P + h + G);
+          g.shadowColor = 'transparent';
+          g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 26px system-ui,-apple-system,Segoe UI,sans-serif'; g.textAlign = 'center';
+          g.fillText('c-ID · ' + fmtNo(me.user.cid) + ' · clivesystems.netlify.app', out.width / 2, out.height - P + 4);
+          return new Promise(function (ok) { out.toBlob(ok, 'image/png'); });
+        })
+        .then(function (blob) {
+          if (!blob) throw new Error('blob');
+          var name = 'c-ID-' + me.user.cid + '.png', file = null;
+          try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+          var touch = window.matchMedia && matchMedia('(hover:none)').matches;
+          if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            return navigator.share({ files: [file], title: 'c-ID' }).catch(function () {}).then(function () { done(true); });
+          }
+          var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          done(true);
+          var n = document.getElementById('cid-saven'); if (n) { n.textContent = tr('imgsaved'); n.hidden = false; }
+        })
+        .catch(function (e) { if (window.console) console.warn('c-ID image', e); done(false); });
+    }
     var tx0 = null;
     card.addEventListener('touchstart', function (e) { tx0 = e.touches[0].clientX; }, { passive: true });
     card.addEventListener('touchend', function (e) { if (tx0 == null) return; var dx = e.changedTouches[0].clientX - tx0; if (Math.abs(dx) > 60) turn(); tx0 = null; });
@@ -445,6 +491,7 @@
     }
     function render() {
       paintCard();
+      var svb = document.getElementById('cid-save'); if (svb) svb.hidden = !(me && me.user && me.user.cid);
       var h = '';
       if (connect && me && me.user) {
         var ca = connect.app;

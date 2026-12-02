@@ -593,3 +593,101 @@ mark{background:var(--line2)}
 .w-tashkent{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23808080' stroke-opacity='.13' stroke-width='1.2'%3E%3Cpath d='M32 4l8 12 14 2-10 10 2 14-14-6-14 6 2-14L10 18l14-2z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E"),var(--bg);background-size:64px 64px}
 .msg.mine .po .pc{border-color:color-mix(in srgb,var(--mine-ink) 35%,transparent)}
 .msg.mine .chk{border-color:var(--line2)}
+
+/* ---------------- motion: every action has a small, physical response ---------------- */
+:root{--eo:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.55,1)}
+@keyframes paneIn{from{transform:translateX(34%);opacity:.3}to{transform:none;opacity:1}}
+@keyframes paneUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sideIn{from{transform:translateX(-22%);opacity:.4}to{transform:none;opacity:1}}
+@keyframes rowIn{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rowNew{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes msgUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inMine{0%{transform:translate(10px,18px) scale(.86);opacity:0}100%{transform:none;opacity:1}}
+@keyframes inTheirs{0%{transform:translate(-10px,10px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes msgOut{0%{opacity:1;transform:none}60%{opacity:0;transform:scale(.86)}100%{opacity:0;transform:scale(.86);height:0;margin:0;padding:0}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes fly{0%{transform:none}40%{transform:translate(14px,-14px) scale(.6);opacity:0}41%{transform:translate(-12px,12px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes press{50%{transform:scale(.9)}}
+@keyframes pageF{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pageB{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes drop{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes rise{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes zoom{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
+@keyframes cmi{from{transform:translateY(-4px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* opening a chat: on phones it slides in like a page, on wide screens it settles in place */
+.main.enter{animation:paneIn .34s var(--eo)}
+@media(min-width:860px){.main.enter{animation:none}.main.enter>.chh,.main.enter>.msgs,.main.enter>.cmp{animation:paneUp .3s var(--eo) both}.main.enter>.msgs{animation-delay:.03s}.main.enter>.cmp{animation-delay:.06s}}
+.side.enter{animation:sideIn .3s var(--eo)}
+/* the chat list: rows arrive in a quick cascade; a chat with news glides to its new place */
+.list.st .row[data-c]{animation:rowIn .34s var(--eo) both;animation-delay:calc(var(--k,0) * 22ms)}
+.row.nw{animation:rowNew .3s var(--eo)}
+.row.lift{z-index:2;background:var(--card)}
+.r2>em.pop,.re.pop{animation:pop .36s var(--spring)}
+.row:active,.ib:active,.btn:active,.sl:active,.flt button:active{transform:scale(.96);transition:transform .08s}
+.flt button{transition:background .2s,color .2s,transform .12s}
+/* messages: the newest ones rise in on open; new ones pop from their side; deleted ones shrink away */
+.msg.st{animation:msgUp .4s var(--eo) both;animation-delay:calc(var(--k,0) * 18ms)}
+.msg.in .bub{animation:inTheirs .34s var(--spring) both;animation-delay:var(--ad,0s);transform-origin:0 100%}
+.msg.in.mine .bub{animation-name:inMine;transform-origin:100% 100%}
+.msg.in .mav{animation:fade .3s both}
+.msg.out{animation:msgOut .3s var(--eo) forwards;overflow:hidden;pointer-events:none}
+.sys,.day{animation:fade .4s both}
+.msg.held .bub{transform:scale(1.02);transition:transform .18s var(--spring)}
+/* sending: the paper plane takes off and comes back */
+.sendb.fly .snd{animation:fly .42s var(--eo)}
+.sendb.fly{animation:press .25s}
+.sendb .snd,.sendb .mc{transition:transform .2s var(--spring)}
+.sendb:not(.on) .mc{animation:zoom .2s var(--spring)}
+/* bars that appear: pinned message, reply/edit bar, mention list, search, jump buttons */
+.pinb:not([hidden]),.srch:not([hidden]){animation:drop .24s var(--eo)}
+.bar:not([hidden]),.mnt:not([hidden]){animation:rise .22s var(--eo)}
+.jump:not([hidden]){animation:zoom .24s var(--spring)}
+/* sheets spring up; menus unfold item by item */
+.sin{transition:transform .36s var(--spring),opacity .2s}
+.sheet:not(.on) .sin{transition:transform .2s ease-in,opacity .18s}
+.cm{transition:opacity .16s,transform .22s var(--spring)}
+.cm.on>.cmi,.cm.on>.cmr,.cm.on>.cms,.cm.on>.cmt{animation:cmi .22s var(--eo) both}
+.cm.on>:nth-child(2){animation-delay:.015s}.cm.on>:nth-child(3){animation-delay:.03s}.cm.on>:nth-child(4){animation-delay:.045s}.cm.on>:nth-child(5){animation-delay:.06s}.cm.on>:nth-child(6){animation-delay:.075s}.cm.on>:nth-child(7){animation-delay:.09s}.cm.on>:nth-child(8){animation-delay:.105s}.cm.on>:nth-child(n+9){animation-delay:.12s}
+.cmr button{animation:zoom .26s var(--spring) both}.cmr button:nth-child(2){animation-delay:.02s}.cmr button:nth-child(3){animation-delay:.04s}.cmr button:nth-child(4){animation-delay:.06s}.cmr button:nth-child(5){animation-delay:.08s}.cmr button:nth-child(6){animation-delay:.1s}.cmr button:nth-child(n+7){animation-delay:.12s}
+.ep{animation:zoom .24s var(--spring);transform-origin:bottom left}
+/* settings pages slide forward and back */
+.spb.pf{animation:pageF .26s var(--eo)}.spb.pb{animation:pageB .26s var(--eo)}
+.setp{transition:transform .28s var(--eo),opacity .22s}
+/* photos open from small to full; toasts and banners spring */
+.lb{animation:fade .2s}.lb img{animation:zoom .3s var(--spring)}
+#toast{transition:opacity .2s,transform .34s var(--spring)}
+.inapp{transition:opacity .2s,transform .4s var(--spring)}
+.ty{animation:breathe 1.4s ease-in-out infinite}
+.pick .logo{animation:float 5s ease-in-out infinite}
+.empty>.av{animation:zoom .4s var(--spring)}
+.chk{transition:transform .2s var(--spring),background .15s}.msg.chosen .chk{transform:translateY(-50%) scale(1.12)}
+.still .main.enter,.still .side.enter,.still .msg.st,.still .msg.in .bub,.still .list.st .row{animation:none!important}
+
+/* ---------------- shared from a project ---------------- */
+.srcl{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 10px 6px 8px;border-radius:10px;background:color-mix(in srgb,currentColor 9%,transparent);border-left:2px solid currentColor;color:inherit;text-decoration:none;max-width:100%}
+.srcl .i{width:15px;height:15px;flex:none;opacity:.75}
+.srcl span{display:grid;min-width:0;line-height:1.25}.srcl b{font-size:.82rem}
+.srcl small{font-size:.76rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.srcl:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
+.sin>.srcl{margin:0;color:var(--ink)}
+.shh{display:flex;align-items:center;gap:10px;margin:0}.shh .i{width:22px;height:22px}
+.shot{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:var(--card);max-height:46dvh;display:grid;place-items:center;animation:zoom .34s var(--spring)}
+.shot img{display:block;max-width:100%;max-height:46dvh;object-fit:contain}
+.shf{position:relative;display:inline-block;line-height:0;max-width:100%}.shf canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.shot.pen canvas{cursor:crosshair}
+.shtools{display:flex;align-items:center;gap:10px}
+.shtools .btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sws{display:flex;gap:6px;flex:1}
+.sws button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);background:var(--sw);transition:transform .15s var(--spring)}
+.sws button.on{transform:scale(1.18);border-color:var(--ink)}
+.share textarea{width:100%;resize:vertical;min-height:60px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit}
+.stg{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.stg button{flex:none;width:76px;display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:14px;border:1px solid transparent;background:none;color:var(--ink)}
+.stg button span{font-size:.75rem;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg button.on{border-color:var(--ink);background:var(--card)}
+.stg button.pop{animation:pop .3s var(--spring)}
+@media(max-width:600px){.shot,.shot img{max-height:30dvh}}
