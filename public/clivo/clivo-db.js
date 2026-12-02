@@ -102,6 +102,17 @@
       chk(await sb.storage.from('clivo').upload(path, blob, { contentType: type || blob.type || 'application/octet-stream', upsert: false }));
       return path;
     },
+    /* profile photos live in the public "avatars" bucket, in a folder named after the person */
+    setPhoto: async function (blob) {
+      var old = me.avatar && /^ph:/.test(me.avatar) ? me.avatar.slice(3) : null;
+      var path = me.id + '/' + Date.now().toString(36) + '.webp';
+      chk(await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/webp', upsert: false }));
+      await this.updateMe({ avatar: 'ph:' + path });
+      if (old) sb.storage.from('avatars').remove([old]).catch(function () {});
+      return path;
+    },
+    dropPhoto: async function () { var old = me.avatar && /^ph:/.test(me.avatar) ? me.avatar.slice(3) : null; await this.updateMe({ avatar: null }); if (old) sb.storage.from('avatars').remove([old]).catch(function () {}); },
+    photoUrl: function (path) { return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl; },
     mediaUrl: async function (path, download) { var r = await sb.storage.from('clivo').createSignedUrl(path, 3600, download ? { download: download } : undefined); return r.data ? r.data.signedUrl : null; },
 
     /* ---------- live ---------- */

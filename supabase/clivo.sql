@@ -482,3 +482,18 @@ end $$;
 drop trigger if exists profiles_seen on public.profiles;
 create trigger profiles_seen before insert or update on public.profiles for each row execute function public.t_profile_seen();
 update public.profiles set last_seen = null where show_seen = false;
+-- Clivo 2.4: profile photos (public bucket "avatars": anyone can see, each person writes only their own folder)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 2097152, array['image/webp', 'image/jpeg', 'image/png'])
+on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/webp', 'image/jpeg', 'image/png'];
+drop policy if exists avatars_read on storage.objects;
+create policy avatars_read on storage.objects for select using (bucket_id = 'avatars');
+drop policy if exists avatars_write on storage.objects;
+create policy avatars_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text and not public.is_banned());
+drop policy if exists avatars_delete on storage.objects;
+create policy avatars_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+-- reactions can hold Clive wolf emoji (:w-awkward:)
+alter table public.reactions drop constraint if exists reactions_emoji_check;
+alter table public.reactions add constraint reactions_emoji_check check (char_length(emoji) <= 24);

@@ -840,3 +840,27 @@ html:not(.mine-soft):not(.mine-line) .msg.mine .bub{box-shadow:0 1px 1px rgba(0,
 .btn.pri{box-shadow:0 8px 20px -10px color-mix(in srgb,var(--ink) 40%,transparent)}
 .pick h2{letter-spacing:-.025em}
 .pick .logo{width:64px;height:64px;color:var(--ink);filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
+
+/* ---------------- Clive's wolf: emoji and animated stickers ---------------- */
+.cem{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.38em;margin:0 .04em}
+.cgif{display:inline-block;width:3.2em;height:3.2em;vertical-align:middle}
+.tx.big .cem{width:58px;height:58px;vertical-align:middle;margin:2px}
+.msg.stk .bub{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+.msg.stk .bub::after{display:none!important}
+.msg.stk .tx{line-height:0}
+.msg.stk .cgif{width:168px;height:168px;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.msg.stk .meta{justify-self:end;margin-top:-22px;position:relative;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.5);color:#fff!important}
+.msg.stk.in .bub{animation-name:stkIn!important}
+@keyframes stkIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.08) rotate(3deg)}100%{transform:none;opacity:1}}
+.re .cem{width:1.3em;height:1.3em;vertical-align:-.3em}
+.cmr .cem{width:30px;height:30px;vertical-align:middle}
+.heart .cem{width:64px;height:64px}
+.qrs .cem{width:30px;height:30px}
+.epg.wolves{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.epg .wb{height:52px}.epg .wb .cem{width:42px;height:42px;transition:transform .15s var(--spring)}.epg .wb:hover .cem{transform:scale(1.15)}
+.epg.gifs{grid-template-columns:repeat(3,1fr);gap:4px}
+.gifb{height:auto!important;aspect-ratio:1;padding:4px!important;border-radius:14px!important}.gifb:hover{background:var(--line)}
+.gifb .cgif{width:100%;height:100%}
+.tabw{width:22px;height:22px;vertical-align:middle}
+.gtab{font:900 .66rem/1 var(--body);letter-spacing:.04em;padding:3px 4px;border-radius:5px;border:1.5px solid currentColor}
+.phact{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

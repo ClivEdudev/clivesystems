@@ -51,7 +51,7 @@
     if (opts.held) opts.held.classList.add('held');
     function render(list, back) {
       var h = '';
-      if (opts.react && !back) h += '<div class="cmr">' + opts.react.list.map(function (e) { return '<button data-e="' + esc(e) + '" class="' + (opts.react.mine && opts.react.mine.indexOf(e) >= 0 ? 'on' : '') + '">' + e + '</button>'; }).join('') + (opts.react.more ? '<button data-more="1" class="more" aria-label="More">' + ICON('plus') + '</button>' : '') + '</div>';
+      if (opts.react && !back) h += '<div class="cmr">' + opts.react.list.map(function (e) { return '<button data-e="' + esc(e) + '" class="' + (opts.react.mine && opts.react.mine.indexOf(e) >= 0 ? 'on' : '') + '">' + emo(e) + '</button>'; }).join('') + (opts.react.more ? '<button data-more="1" class="more" aria-label="More">' + ICON('plus') + '</button>' : '') + '</div>';
       if (opts.title && !back) h += '<p class="cmt">' + esc(opts.title) + '</p>';
       if (back) h += '<button class="cmi back" data-back="1">' + ICON('back') + '<span>' + esc(back) + '</span></button><i class="cms"></i>';
       list.forEach(function (it, i) {
@@ -132,18 +132,31 @@
     '💡': '⌚ 📱 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💽 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 🎙️ ⏰ ⏳ ⌛ 📡 🔋 🔌 💡 🔦 🕯️ 💸 💵 💰 💳 💎 ⚖️ 🧰 🔧 🔨 ⚒️ 🛠️ ⛏️ 🔩 ⚙️ 🧲 🔫 💣 🔪 🛡️ 🔮 🧿 💊 💉 🧬 🔬 🔭 🧹 🧺 🧻 🧼 🛁 🔑 🗝️ 🚪 🛋️ 🛏️ 🧸 🎁 🎈 🎏 🎀 🎊 🎉 ✉️ 📩 📨 📦 📫 📮 📜 📃 📄 📑 📊 📈 📉 🗒️ 📆 📅 🗑️ 📁 📂 🗂️ 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🔗 📎 📐 📏 📌 📍 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 ✏️ 🔍 🔒 🔓',
     '🇺🇿': '🇺🇿 🇰🇿 🇰🇬 🇹🇯 🇹🇲 🇦🇫 🇷🇺 🇹🇷 🇩🇪 🇬🇧 🇺🇸 🇫🇷 🇮🇹 🇪🇸 🇨🇳 🇯🇵 🇰🇷 🇮🇳 🇦🇪 🇸🇦 🇪🇬 🇵🇰 🇮🇷 🇦🇿 🇬🇪 🇺🇦 🇵🇱 🇨🇦 🇧🇷 🇦🇷 🇦🇺 🏳️ 🏴 🏁 🚩 🏳️‍🌈'
   };
+  /* Clive's black wolf: custom emoji (:w-name:) and animated stickers (:wg-name:), drawn as SVG in wolf/ */
+  var WOLF = ["happy", "grin", "laugh", "joy", "love", "kiss", "wink", "cool", "think", "wow", "shock", "sad", "cry", "angry", "sleepy", "shy", "smug", "awkward", "party", "dizzy", "howl", "thumbs", "wave", "heart"], WGIF = ["wave", "laugh", "love", "cry", "angry", "party", "sleepy", "howl", "thumbs", "wink", "dizzy", "heart"];
+  var WRE = /:(wg?)-([a-z]+):/g;
+  function wolfImg(kind, name, cls) { var ok = (kind === 'wg' ? WGIF : WOLF).indexOf(name) >= 0; if (!ok) return null; return '<img class="' + (cls || (kind === 'wg' ? 'cgif' : 'cem')) + '" src="wolf/' + (kind === 'wg' ? 'a/' : '') + name + '.svg" alt=":' + kind + '-' + name + ':" title="' + name + '" draggable="false" loading="lazy">'; }
+  /* one emoji (or wolf token) as HTML, for reactions and buttons */
+  function emo(e) { var m = /^:(wg?)-([a-z]+):$/.exec(e || ''); return (m && wolfImg(m[1], m[2])) || esc(e); }
+  function isWolf(e) { return /^:wg?-[a-z]+:$/.test(e || ''); }
   function recent() { try { return JSON.parse(localStorage.getItem('clivo.emoji') || '[]'); } catch (e) { return []; } }
   function addRecent(e) { var r = recent().filter(function (x) { return x !== e; }); r.unshift(e); localStorage.setItem('clivo.emoji', JSON.stringify(r.slice(0, 32))); }
   function emojiPicker(opts) {
     closeMenu();
     var bg = document.createElement('div'); bg.className = 'cmb on';
     var box = document.createElement('div'); box.className = 'ep';
-    var cats = ['🕘'].concat(Object.keys(EM)), cur = recent().length ? '🕘' : '😀';
+    var cats = ['🕘', 'W'].concat(opts.sticker ? ['GIF'] : []).concat(Object.keys(EM)), cur = recent().length ? '🕘' : 'W';
     document.body.appendChild(bg); document.body.appendChild(box);
-    function grid(c) { var l = c === '🕘' ? recent() : EM[c].split(' '); return l.map(function (e) { return '<button data-e="' + e + '">' + e + '</button>'; }).join('') || '<p class="muted">…</p>'; }
+    function grid(c) {
+      if (c === 'GIF') return WGIF.map(function (n) { return '<button class="gifb" data-g=":wg-' + n + ':">' + wolfImg('wg', n) + '</button>'; }).join('');
+      var l = c === '🕘' ? recent().filter(function (e) { return !/^:wg-/.test(e); }) : c === 'W' ? WOLF.map(function (n) { return ':w-' + n + ':'; }) : EM[c].split(' ');
+      return l.map(function (e) { return '<button data-e="' + esc(e) + '"' + (isWolf(e) ? ' class="wb"' : '') + '>' + emo(e) + '</button>'; }).join('') || '<p class="muted">…</p>';
+    }
+    function tab(c) { return c === 'W' ? wolfImg('w', 'happy', 'cem tabw') : c === 'GIF' ? '<b class="gtab">GIF</b>' : c; }
     function draw() {
-      box.innerHTML = '<div class="ept">' + cats.map(function (c) { return '<button data-c="' + c + '" class="' + (c === cur ? 'on' : '') + '">' + c + '</button>'; }).join('') + '</div><div class="epg">' + grid(cur) + '</div>';
+      box.innerHTML = '<div class="ept">' + cats.map(function (c) { return '<button data-c="' + c + '" class="' + (c === cur ? 'on' : '') + '" title="' + (c === 'W' ? 'Clive wolf' : c === 'GIF' ? 'GIF' : '') + '">' + tab(c) + '</button>'; }).join('') + '</div><div class="epg' + (cur === 'GIF' ? ' gifs' : cur === 'W' ? ' wolves' : '') + '">' + grid(cur) + '</div>';
       box.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); cur = b.getAttribute('data-c'); draw(); }; });
+      box.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); opts.sticker(b.getAttribute('data-g')); shut(); }; });
       box.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var em = b.getAttribute('data-e'); addRecent(em); opts.pick(em); if (!opts.keep) shut(); }; });
     }
     function shut() { box.remove(); bg.remove(); document.removeEventListener('keydown', key, true); if (opts.onClose) opts.onClose(); }
@@ -164,6 +177,7 @@
     var s = String(text || '');
     s = s.replace(/```([\s\S]+?)```/g, function (_, c) { return stash('<pre>' + esc(c.replace(/^\n/, '')) + '</pre>'); });
     s = s.replace(/`([^`\n]+)`/g, function (_, c) { return stash('<code>' + esc(c) + '</code>'); });
+    s = s.replace(WRE, function (all, k, n) { var h = wolfImg(k, n); return h ? stash(h) : all; });
     s = s.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, function (u) { return stash('<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow" data-link="1">' + esc(u.length > 60 ? u.slice(0, 57) + '…' : u) + '</a>'); });
     (mentions || []).forEach(function (m) {
       if (!m || !m.n) return;
@@ -175,7 +189,7 @@
       .replace(/\|\|([^|\n][\s\S]*?)\|\|/g, '<span class="spo" data-spo="1">$1</span>').replace(/\n/g, '<br>');
     return s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return keep[+i]; });
   }
-  function plain(text) { return String(text || '').replace(/```|\*\*|__|~~|\|\||`/g, ''); }
+  function plain(text) { return String(text || '').replace(/```|\*\*|__|~~|\|\||`/g, '').replace(WRE, function (all, k, n) { return (k === 'wg' ? WGIF : WOLF).indexOf(n) >= 0 ? '🐺' : all; }); }
 
   /* ---------------- sounds ---------------- */
   var ac = null;
@@ -194,5 +208,5 @@
 
   function size(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
 
-  window.ClivoUI = { addIcons: function (m) { Object.keys(m).forEach(function (k) { if (!IC[k]) IC[k] = m[k]; }); }, menu: menu, closeMenu: closeMenu, hold: hold, icon: ICON, emojiPicker: emojiPicker, EM: EM, fmt: fmt, plain: plain, sound: sound, size: size, esc: esc, touch: touch, addRecent: addRecent };
+  window.ClivoUI = { emo: emo, isWolf: isWolf, WOLF: WOLF, WGIF: WGIF, addIcons: function (m) { Object.keys(m).forEach(function (k) { if (!IC[k]) IC[k] = m[k]; }); }, menu: menu, closeMenu: closeMenu, hold: hold, icon: ICON, emojiPicker: emojiPicker, EM: EM, fmt: fmt, plain: plain, sound: sound, size: size, esc: esc, touch: touch, addRecent: addRecent };
 })();
