@@ -48,6 +48,7 @@ IC = {
  'bag': '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
  'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.2a3.5 3.5 0 0 1 0 7.6M18 15c2.4.6 4 2.6 4 6"/>',
+ 'chat': '<path d="M12 3.5c-5 0-9 3.4-9 7.7 0 2.4 1.3 4.6 3.3 6L5.5 21l4.4-2.2c.7.2 1.4.3 2.1.3 5 0 9-3.4 9-7.9s-4-7.7-9-7.7z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
  'send': '<path d="M21.5 2.5L10.5 13.5"/><path d="M21.5 2.5l-7 19-4-8.5-8.5-4z"/>',
  'id': '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16c.6-1.4 1.8-2.2 3.2-2.2s2.6.8 3.2 2.2M14.5 10h4M14.5 13.5h3"/>',
  'palette': '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-1.2-1-1.5-1-2.6 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.2" fill="currentColor"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor"/>',
@@ -186,6 +187,7 @@ PRODUCTS = [
  {'id':'gap','name':'Gap','c':'var(--rose)','ci':'#2a0710','url':'gap/','page':'products/gap.html','icon':'quote','img':'work/gap.webp','phone':'phone/gap.webp','ext':False},
  {'id':'class','name':'ClivEdu Class','c':'var(--turq)','ci':'#02201e','url':'https://clivedu.me/','page':'products/class.html','icon':'cap','img':'work/class.webp','phone':'phone/class.webp','ext':True},
  {'id':'sprachwerk','name':'Sprachwerk','c':'var(--gold)','ci':'#1a1400','url':'https://sprachwerkclive.netlify.app/','page':'products/sprachwerk.html','icon':'globe','img':'work/sprachwerk.webp','phone':'phone/sprach.webp','ext':True},
+ {'id':'clivo','name':'Clivo','c':'var(--blue)','ci':'#070b24','url':'clivo/','page':'products/clivo.html','icon':'chat','img':'work/clivo.webp','phone':'phone/clivo.webp','ext':False},
  {'id':'reja','name':'Reja','c':'var(--violet)','ci':'#120a2b','url':'reja/','page':'products/reja.html','icon':'calendar','img':'work/reja.webp','phone':'phone/reja.webp','ext':False},
 ]
 WHOP_STORE = 'https://whop.com/digital-products-a902/'

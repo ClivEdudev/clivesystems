@@ -1,5 +1,5 @@
 /* Clive: the whole-site app. Pages load fresh when you're online and fall back to the last copy when you're not.
-   Reja, Vaqt and Gap keep their own workers (reja/sw.js, vaqt/sw.js, gap/sw.js), so this one leaves their folders alone. */
+   Reja, Vaqt, Gap and Clivo keep their own workers (reja/sw.js, vaqt/sw.js, gap/sw.js, clivo/sw.js), so this one leaves their folders alone. */
 var CACHE = 'clive-site-v1';
 var SHELL = ['./', 'index.html', 'ecosystem.html', 'me.html', 'install.html', '404.html', 'site.webmanifest', 'favicon.svg', 'assets/img/icon-192.png'];
 
@@ -19,7 +19,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
   var p = url.pathname;
-  if (p.indexOf(BASE + 'reja/') === 0 || p.indexOf(BASE + 'vaqt/') === 0 || p.indexOf(BASE + 'gap/') === 0 || p.indexOf('/api') === 0 || /\/sw\.js$/.test(p)) return;
+  if (p.indexOf(BASE + 'reja/') === 0 || p.indexOf(BASE + 'vaqt/') === 0 || p.indexOf(BASE + 'gap/') === 0 || p.indexOf(BASE + 'clivo/') === 0 || p.indexOf('/api') === 0 || /\/sw\.js$/.test(p)) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (res) {

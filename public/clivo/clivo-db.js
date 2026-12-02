@@ -1,0 +1,130 @@
+/* Clivo data layer: everything the app asks of the server goes through here (Supabase: database, live updates,
+   photos). Signing in: the c-ID sign-in is exchanged for a Clivo session at /api/clivo/session. */
+(function () {
+  'use strict';
+  var sb = null, me = null, cfg = null, listeners = {}, live = null, typingChs = {}, presenceCh = null, online = {}, rtOk = false, pollT = 0, watched = null, lastSeenAt = {};
+  var CID_KEY = 'clive.cid';
+  function emit(ev, a, b) { (listeners[ev] || []).forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); }
+  function cidToken() { try { var a = JSON.parse(localStorage.getItem(CID_KEY) || 'null'); return a && /^[a-f0-9]{48}$/.test(a.token || '') ? a.token : null; } catch (e) { return null; } }
+  function err(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
+  function chk(r) { if (r.error) { var e = err(r.error.code || 'db', r.error.message); e.status = r.status; throw e; } return r.data; }
+  var AUTHOR = 'author:profiles!messages_user_id_fkey(id,name,avatar,role)';
+
+  var DB = {
+    get me() { return me; },
+    online: function (id) { return !!online[id]; },
+    on: function (ev, f) { (listeners[ev] = listeners[ev] || []).push(f); },
+
+    start: async function () {
+      var tok = cidToken();
+      if (!tok) throw err('nocid');
+      cfg = await fetch('/api/clivo/config').then(function (r) { return r.json(); }).catch(function () { return null; });
+      if (!cfg || !cfg.ready) throw err('notready');
+      sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'clivo.auth' }, realtime: { params: { eventsPerSecond: 20 } } });
+      var s = (await sb.auth.getSession()).data.session, bound = localStorage.getItem('clivo.cid');
+      if (!s || bound !== tok.slice(0, 12)) {
+        if (s) await sb.auth.signOut();
+        var r = await fetch('/api/clivo/session', { method: 'POST', headers: { authorization: 'Bearer ' + tok } });
+        var j = await r.json().catch(function () { return {}; });
+        if (r.status === 401) throw err('nocid');
+        if (!r.ok) throw err('session', j.error);
+        chk(await sb.auth.signInWithPassword({ email: j.email, password: j.password }));
+        localStorage.setItem('clivo.cid', tok.slice(0, 12));
+        s = (await sb.auth.getSession()).data.session;
+      }
+      me = chk(await sb.from('profiles').select('*').eq('id', s.user.id).single());
+      chk(await sb.rpc('join_officials'));
+      sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id).then(function () {});
+      this.live();
+      return me;
+    },
+    signOut: async function () { try { await sb.auth.signOut(); } catch (e) {} localStorage.removeItem('clivo.cid'); },
+
+    /* ---------- reading ---------- */
+    myChats: async function () { return chk(await sb.rpc('my_chats')); },
+    messages: async function (chatId, before) {
+      var q = sb.from('messages').select('*,' + AUTHOR).eq('chat_id', chatId).order('created_at', { ascending: false }).limit(40);
+      if (before) q = q.lt('created_at', before);
+      return chk(await q);
+    },
+    message: async function (id) { return chk(await sb.from('messages').select('*,' + AUTHOR).eq('id', id).maybeSingle()); },
+    reactions: async function (ids) { if (!ids.length) return []; return chk(await sb.from('reactions').select('message_id,user_id,emoji').in('message_id', ids)); },
+    members: async function (chatId) { return chk(await sb.from('members').select('user_id,role,profile:profiles(id,name,avatar,role,bio,last_seen)').eq('chat_id', chatId)); },
+    people: async function (q) {
+      var r = sb.from('profiles').select('id,name,avatar,role,bio,last_seen,dm_policy').neq('id', me.id).eq('banned', false).order('last_seen', { ascending: false }).limit(30);
+      if (q) r = r.ilike('name', '%' + q.replace(/[%_]/g, '') + '%');
+      return chk(await r);
+    },
+    profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,dm_policy,banned,created_at').eq('id', id).single()); },
+    blocks: async function () { return chk(await sb.from('blocks').select('blocked')).map(function (b) { return b.blocked; }); },
+    game: async function (id) { return chk(await sb.from('games').select('*').eq('id', id).single()); },
+    reports: async function () { return chk(await sb.from('reports').select('*,reporter_p:profiles!reports_reporter_fkey(name),reported_p:profiles!reports_reported_fkey(id,name,banned)').eq('resolved', false).order('created_at', { ascending: false })); },
+
+    /* ---------- writing ---------- */
+    send: async function (chatId, kind, body, data, replyTo) {
+      return chk(await sb.from('messages').insert({ chat_id: chatId, user_id: me.id, kind: kind || 'text', body: body || '', data: data || {}, reply_to: replyTo || null }).select('*,' + AUTHOR).single());
+    },
+    edit: async function (id, body) { chk(await sb.from('messages').update({ body: body }).eq('id', id)); },
+    remove: async function (id) { chk(await sb.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', id)); },
+    react: async function (msgId, chatId, emoji) { chk(await sb.from('reactions').insert({ message_id: msgId, chat_id: chatId, user_id: me.id, emoji: emoji })); },
+    unreact: async function (msgId, emoji) { chk(await sb.from('reactions').delete().eq('message_id', msgId).eq('user_id', me.id).eq('emoji', emoji)); },
+    markRead: async function (chatId) { await sb.from('members').update({ last_read_at: new Date().toISOString() }).eq('chat_id', chatId).eq('user_id', me.id); },
+    setMuted: async function (chatId, m) { chk(await sb.from('members').update({ muted: m }).eq('chat_id', chatId).eq('user_id', me.id)); },
+    openDM: async function (uid) { return chk(await sb.rpc('open_dm', { other: uid })); },
+    createGroup: async function (t, e, c, ids) { return chk(await sb.rpc('create_group', { t: t, e: e, col: c, people: ids })); },
+    addPeople: async function (chatId, ids) { chk(await sb.rpc('add_to_group', { c: chatId, people: ids })); },
+    leave: async function (chatId) { chk(await sb.from('members').delete().eq('chat_id', chatId).eq('user_id', me.id)); },
+    kick: async function (chatId, uid) { chk(await sb.from('members').delete().eq('chat_id', chatId).eq('user_id', uid)); },
+    renameChat: async function (chatId, f) { chk(await sb.from('chats').update(f).eq('id', chatId)); },
+    updateMe: async function (f) { chk(await sb.from('profiles').update(f).eq('id', me.id)); Object.assign(me, f); },
+    block: async function (uid) { chk(await sb.from('blocks').insert({ blocker: me.id, blocked: uid })); },
+    unblock: async function (uid) { chk(await sb.from('blocks').delete().eq('blocker', me.id).eq('blocked', uid)); },
+    report: async function (msg, reason) { chk(await sb.from('reports').insert({ reporter: me.id, message_id: msg ? msg.id : null, reported: msg ? msg.user_id : null, reason: reason || '', snapshot: msg ? (msg.body || '').slice(0, 500) : null })); },
+    resolveReport: async function (id) { chk(await sb.from('reports').update({ resolved: true }).eq('id', id)); },
+    ban: async function (uid, yes) { chk(await sb.rpc('owner_ban', { p: uid, yes: yes })); },
+    gameNew: async function (chatId, type, opts) { return chk(await sb.rpc('game_new', { c: chatId, t: type, o: opts || {} })); },
+    gameMove: async function (id, move) { return chk(await sb.rpc('game_move', { g: id, m: move })); },
+    upload: async function (chatId, blob, ext) {
+      var path = chatId + '/' + crypto.randomUUID() + '.' + ext;
+      chk(await sb.storage.from('clivo').upload(path, blob, { contentType: blob.type, upsert: false }));
+      return path;
+    },
+    mediaUrl: async function (path) { var r = await sb.storage.from('clivo').createSignedUrl(path, 3600); return r.data ? r.data.signedUrl : null; },
+
+    /* ---------- live ---------- */
+    live: function () {
+      if (live) return;
+      live = sb.channel('clivo-db')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (p) { onMsg(p.new, p.eventType); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, function (p) { emit('reaction', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, function (p) { if (p.new && p.new.id) emit('game', p.new); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, function (p) { emit('member', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
+        .subscribe(function (status) { rtOk = status === 'SUBSCRIBED'; emit('status', rtOk); });
+      presenceCh = sb.channel('clivo-online', { config: { presence: { key: me.id } } })
+        .on('presence', { event: 'sync' }, function () { online = {}; Object.keys(presenceCh.presenceState()).forEach(function (k) { online[k] = 1; }); emit('presence', online); })
+        .subscribe(function (s) { if (s === 'SUBSCRIBED') presenceCh.track({ at: Date.now() }); });
+      clearInterval(pollT);
+      pollT = setInterval(function () { if (!rtOk && watched && !document.hidden) poll(watched); }, 4000);
+    },
+    watch: function (chatId) {
+      watched = chatId;
+      if (chatId && !typingChs[chatId]) {
+        typingChs[chatId] = sb.channel('clivo-chat-' + chatId).on('broadcast', { event: 'typing' }, function (p) { if (p.payload && p.payload.u !== me.id) emit('typing', chatId, p.payload); }).subscribe();
+      }
+    },
+    typing: function (chatId, name) { var ch = typingChs[chatId]; if (ch) ch.send({ type: 'broadcast', event: 'typing', payload: { u: me.id, n: name } }); }
+  };
+  async function onMsg(row, type) {
+    if (!row || !row.id) return;
+    var full = row;
+    if (!row.author) { try { full = (await DB.message(row.id)) || row; } catch (e) {} }
+    emit('message', full, type);
+  }
+  async function poll(chatId) {
+    try {
+      var rows = await DB.messages(chatId);
+      rows.reverse().forEach(function (m) { var k = m.id + (m.edited_at || '') + (m.deleted_at || ''); if (!lastSeenAt[k]) { lastSeenAt[k] = 1; emit('message', m, 'POLL'); } });
+    } catch (e) {}
+  }
+  window.ClivoDB = DB;
+})();

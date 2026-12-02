@@ -56,7 +56,7 @@ def feat_grid(pid, feats, c):
 def how_grid(pid, steps, c):
     return '<div class="grid how">' + ''.join(f'<article class="card" style="--c:{c}" data-reveal="{i*80}"><span class="n">{i+1}</span>{T(f"pp.{pid}.h{i}.h",*h,tag="h3")}{T(f"pp.{pid}.h{i}.p",*p,tag="p")}</article>' for i,(h,p) in enumerate(steps)) + '</div>'
 
-ORDER = ['vaqt','gap','reja','class','sprachwerk']
+ORDER = ['vaqt','gap','clivo','reja','class','sprachwerk']
 
 def product_page(pid, hero_pic, feats, steps, built, extra='', logo=None, open_label=None, sec_btn=''):
     p = P(pid); c = p['c']
@@ -120,6 +120,23 @@ def build_all():
              (('Walk the map','Xarita bo‘ylab yuring','Идите по карте'),('Each finished scene opens the next place and gives you a Padej-bot stamp: the mahalla, the taxi, the bazaar, the job interview.','Har bir tugagan sahna keyingi joyni ochadi va Padej-bot markasini beradi: mahalla, taksi, bozor, ish suhbati.','Каждая пройденная сцена открывает следующее место и даёт марку Падеж-бота: махалля, такси, базар, собеседование.'))]
     out['gap'] = product_page('gap', comp('gap','clivesystems.netlify.app/gap'), feats, steps, 'HTML, CSS, JavaScript · Web Speech (voices and the mic) · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}gap/icon.svg" alt="Gap logo" width="72" height="72"></div>', open_label=T('pp.gap.open','Open Gap','Gap’ni ochish','Открыть Gap'))
+
+    # ---------------- Clivo
+    feats = [
+     ('orbit',('A chat for every project','Har bir loyiha uchun chat','Чат для каждого проекта'),('Choyxona for everyone, plus English, Russian, German, Vaqt and Reja chats, and Clive’s own news channel. You’re in them the moment you sign in.','Hamma uchun Choyxona, ingliz, rus, nemis tillari, Vaqt va Reja chatlari hamda Clive’ning yangiliklar kanali. Kirgan zahoti ulardasiz.','Чайхана для всех, чаты английского, русского, немецкого, Vaqt и Reja и новостной канал Clive. Вы в них сразу после входа.')),
+     ('send',('Fast, simple messaging','Tez va oddiy yozishma','Быстрая и простая переписка'),('Replies, reactions, edits, photos, typing dots and unread counts. Double-tap for ❤️, swipe right to reply, hold for everything else.','Javoblar, reaksiyalar, tahrir, rasmlar, «yozyapti» belgisi va o‘qilmaganlar soni. ❤️ uchun ikki marta bosing, javob uchun o‘ngga suring, qolgani uchun bosib turing.','Ответы, реакции, правки, фото, «печатает» и счётчик непрочитанного. Двойной тап — ❤️, свайп вправо — ответ, удержание — всё остальное.')),
+     ('chart',('Share your progress','Yutuqlaringizni ulashing','Делитесь прогрессом'),('One tap turns your Vaqt garden, Gap stars or English points into a card in the chat.','Bir bosishda Vaqt bog‘ingiz, Gap yulduzlaringiz yoki ingliz tili ballaringiz chatda karta bo‘ladi.','Одно нажатие — и ваш сад Vaqt, звёзды Gap или баллы английского становятся карточкой в чате.')),
+     ('sparkle',('Games together','Birga o‘yinlar','Игры вместе'),('Word duels and group quizzes in English, Russian or German, word chains, tic-tac-toe, dice and question cards.','Ingliz, rus yoki nemis tilida so‘z duellari va guruh viktorinalari, so‘z zanjiri, krestik-nolik, zar va savol kartalari.','Дуэли слов и викторины на английском, русском или немецком, цепочки слов, крестики-нолики, кубик и карточки с вопросами.')),
+     ('leaf',('Focus together','Birga fokus','Фокус вместе'),('Start a focus session with friends. Whoever stays to the end grows a tulip, and the session lands in their Vaqt garden.','Do‘stlar bilan fokus sessiyasini boshlang. Oxirigacha qolganlar lola o‘stiradi, sessiya esa Vaqt bog‘iga tushadi.','Начните сессию фокуса с друзьями. Кто досидит до конца, вырастит тюльпан, и сессия попадёт в его сад Vaqt.')),
+     ('quote',('Role-play to relax','Dam olish uchun rolli o‘yin','Ролевые игры для отдыха'),('Bargain at Chorsu, a wedding toast, a job interview: everyone gets a role and a secret goal, then votes for the best actor.','Chorsuda savdolashuv, to‘y tosti, ish suhbati: har kim rol va maxfiy maqsad oladi, oxirida eng yaxshi aktyorga ovoz beradi.','Торг на Чорсу, тост на свадьбе, собеседование: каждый получает роль и тайную цель, а в конце голосует за лучшего актёра.')),
+     ('shield',('Safe by design','Xavfsizlik birinchi','Безопасность прежде всего'),('Your c-ID number is never shown. Block anyone, close your DMs, report a message in two taps; Clive reviews reports.','c-ID raqamingiz hech kimga ko‘rinmaydi. Istalgan odamni bloklang, shaxsiy xabarlarni yoping, xabarni ikki bosishda shikoyat qiling; shikoyatlarni Clive ko‘rib chiqadi.','Номер c-ID никому не виден. Блокируйте, закрывайте личку, жалуйтесь на сообщение в два касания; жалобы рассматривает Clive.')),
+     ('id',('One c-ID','Bitta c-ID','Один c-ID'),('No new account: sign in with the c-ID you already use for Vaqt, Gap and the English class.','Yangi akkaunt kerak emas: Vaqt, Gap va ingliz tili darsi uchun ishlatadigan c-ID bilan kiring.','Новый аккаунт не нужен: войдите с c-ID, который уже используете для Vaqt, Gap и уроков английского.')),
+    ]
+    steps = [(('Sign in with c-ID','c-ID bilan kiring','Войдите через c-ID'),('Your name and picture come from your c-ID. Nobody sees your c-ID number.','Ismingiz va rasmingiz c-ID’dan olinadi. c-ID raqamingizni hech kim ko‘rmaydi.','Имя и фото берутся из c-ID. Номер c-ID никто не видит.')),
+             (('Say hi in Choyxona','Choyxonada salom bering','Поздоровайтесь в Чайхане'),('Every project chat is already in your list. Ask a question, share a win.','Barcha loyiha chatlari ro‘yxatingizda. Savol bering, yutug‘ingizni ulashing.','Все чаты проектов уже в списке. Спросите, поделитесь успехом.')),
+             (('Tap + and play','+ ni bosing va o‘ynang','Нажмите + и играйте'),('Send a progress card, a photo, or start a game right in the chat.','Yutuq kartasi, rasm yuboring yoki chatning o‘zida o‘yin boshlang.','Отправьте карточку прогресса, фото или начните игру прямо в чате.'))]
+    out['clivo'] = product_page('clivo', comp('clivo','clivesystems.netlify.app/clivo'), feats, steps, 'HTML, CSS, JavaScript · Supabase (Postgres with row-level security, Realtime, Storage) · Netlify Functions · c-ID sign-in',
+        logo=f'<div class="logo"><img src="{R}clivo/icon.svg" alt="Clivo logo" width="72" height="72"></div>', open_label=T('pp.clivo.open','Open Clivo','Clivo’ni ochish','Открыть Clivo'))
 
     # ---------------- ClivEdu Class
     feats = [
@@ -221,6 +238,7 @@ def build_all():
 def build():
     pages = build_all()
     titles = {'gap':('Gap · Russian in Tashkent','Gap · Toshkentda rus tili','Gap · русский в Ташкенте','Gap: Russian on the streets of Tashkent. Walk the map, talk to the people you meet, and learn Russian cases through Uzbek suffixes. Free, offline, synced with c-ID.'),
+              'clivo':('Clivo · the orbit messenger','Clivo · orbita messenjeri','Clivo · мессенджер орбиты','Clivo: the messenger of the Clive orbit. A chat for every project, progress cards and games you play together. Sign in with c-ID.'),
               'class':('ClivEdu Class','ClivEdu Class','ClivEdu Class','ClivEdu Class at clivedu.me: the live classroom for Clive’s English groups.'),
               'sprachwerk':('Sprachwerk','Sprachwerk','Sprachwerk','Sprachwerk: learn German with Linie A1, slide lessons, Berlin Missions and Shadow Studio.'),
               'reja':('Reja · study planner','Reja · o‘qish rejasi','Reja · планировщик учёбы','Reja: a study and life planner with a real calendar, A/B weeks, drag-to-move classes, deadlines with files and reminders.'),

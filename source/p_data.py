@@ -20,6 +20,15 @@ PD = {
   'price': ('Free', 'Bepul', 'Бесплатно'),
   'sign': ('None needed · c-ID to sync', 'Kerak emas · sinxron uchun c-ID', 'Не нужен · c-ID для синхронизации'),
  },
+ 'clivo': {
+  'tag': ('The messenger of the orbit', 'Orbitaning messenjeri', 'Мессенджер орбиты'),
+  'short': ('Chats for every project, private messages and groups, progress cards from Vaqt, Gap and the English course, and games you play together: word duels, group quizzes, focus sessions, role-play.', 'Har bir loyiha uchun chat, shaxsiy xabarlar va guruhlar, Vaqt, Gap va ingliz tili kursidan yutuq kartalari hamda birga o‘ynaladigan o‘yinlar: so‘z duellari, guruh viktorinalari, birgalikda fokus, rolli o‘yinlar.', 'Чаты для каждого проекта, личные сообщения и группы, карточки прогресса из Vaqt, Gap и курса английского и игры вместе: дуэли слов, викторины, совместный фокус, ролевые игры.'),
+  'for': ('Everyone in the orbit: my students, learners of English, Russian and German, Vaqt gardeners', 'Orbitadagi hamma: o‘quvchilarim, ingliz, rus va nemis tilini o‘rganuvchilar, Vaqt bog‘bonlari', 'Всем в орбите: моим ученикам, тем, кто учит английский, русский и немецкий, садовникам Vaqt'),
+  'on': ('Any browser · installable', 'Istalgan brauzer · o‘rnatiladi', 'Любой браузер · устанавливается'),
+  'langs': ('Uzbek, English, Russian', 'O‘zbek, ingliz, rus', 'Узбекский, английский, русский'),
+  'price': ('Free', 'Bepul', 'Бесплатно'),
+  'sign': ('c-ID', 'c-ID', 'c-ID'),
+ },
  'class': {
   'tag': ('The live classroom', 'Jonli sinfxona', 'Живой класс'),
   'short': ('My students’ site at clivedu.me: each lesson opens on their phones while it plays on the smart board.', 'O‘quvchilarimning clivedu.me’dagi sayti: har bir dars aqlli doskada ko‘rsatilayotganda telefonlarida ochiladi.', 'Сайт моих учеников на clivedu.me: каждый урок открывается у них на телефонах, пока идёт на интерактивной доске.'),

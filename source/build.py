@@ -52,7 +52,7 @@ w('site.webmanifest', json.dumps({
   'shortcuts': [{'name': 'Vaqt focus', 'url': './vaqt/index.html#focus'}, {'name': 'Reja planner', 'url': './reja/'}, {'name': 'My c-ID', 'url': './me.html'}]
 }, indent=2))
 
-urls = [k for k in pages if k not in ('404.html', 'admin.html')] + ['vaqt/', 'reja/', 'gap/']
+urls = [k for k in pages if k not in ('404.html', 'admin.html')] + ['vaqt/', 'reja/', 'gap/', 'clivo/']
 base = SITE.rstrip('/') + '/' if SITE else 'https://YOUR-SITE.netlify.app/'
 w('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{u}</loc></url>' for u in urls) + '</urlset>\n')
 w('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')
@@ -85,10 +85,10 @@ for _f in _glob.glob(os.path.join(OUT, '**', '*.html'), recursive=True):
         _hashes.add("'sha256-" + base64.b64encode(hashlib.sha256(_m.group(1).encode('utf-8')).digest()).decode() + "'")
 CSP = ("default-src 'self'; script-src 'self' " + ' '.join(sorted(_hashes)) + "; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; "
-       "img-src 'self' data: blob:; media-src 'self' blob: data:; "
-       "connect-src 'self' https://clivedu.me https://*.netlify.app https://fonts.googleapis.com https://fonts.gstatic.com; "
+       "img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: data:; "
+       "connect-src 'self' https://clivedu.me https://*.netlify.app https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; "
        "worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests")
-w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n/sw.js\n  Cache-Control: no-cache\n/reja/sw.js\n  Cache-Control: no-cache\n/vaqt/sw.js\n  Cache-Control: no-cache\n")
+w('_headers', "/*\n  Content-Security-Policy: " + CSP + "\n  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n/sw.js\n  Cache-Control: no-cache\n/reja/sw.js\n  Cache-Control: no-cache\n/vaqt/sw.js\n  Cache-Control: no-cache\n/gap/sw.js\n  Cache-Control: no-cache\n/clivo/sw.js\n  Cache-Control: no-cache\n")
 print('headers ok,', len(_hashes), 'inline script hash(es)')
 
 # pages point at i18n.js by its content hash; it is written last, so build once more if it changed

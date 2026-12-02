@@ -19,7 +19,8 @@ Plain HTML, CSS and JavaScript. No framework, no build step needed to deploy. Ev
 | Clive ID | `public/me.html` | Visitor profile, look and feel, saved words, Vaqt stats, sync code, backups |
 | Brand kit | `public/brand.html` | Mark, colours (tap to copy), type, product marks, SVG downloads |
 | Links | `public/links.html` | Link-in-bio page for Telegram and Instagram bios |
-| Products | `public/products/*.html` | One page each: Vaqt, Gap, Reja, ClivEdu Class, Sprachwerk |
+| Products | `public/products/*.html` | One page each: Vaqt, Gap, Clivo, Reja, ClivEdu Class, Sprachwerk |
+| **Clivo messenger** | `public/clivo/` | Chats for every project, DMs, groups, progress cards and games (see below) |
 | **Vaqt app** | `public/vaqt/` | The focus garden itself (see below) |
 | 404 | `public/404.html` | “Lost in orbit” |
 
@@ -110,6 +111,30 @@ cases through Uzbek suffixes and hands out a stamp for each rule (-da = в … -
 - `gap/content.js` is the whole course: people, scenes (`order`), lines and rule stamps.
 - `gap/art.js` draws the scenes and people as SVG; `gap/gap.js` is the app.
 - Progress lives in localStorage `gap.v1` and syncs to c-ID through `assets/js/cidsync.js` (`gapMerge`).
+
+## Clivo, the messenger of the orbit (`public/clivo/`)
+
+A Telegram-style messenger for everyone with a c-ID. Every project has an official chat (Choyxona, English,
+Русский, Deutsch, Vaqt, Reja, O‘yinxona) plus Clive's news channel; people can also write privately and make
+groups. The **+** button sends photos, progress cards (Vaqt, Gap, English points) and starts games: tic-tac-toe,
+word duel, group quiz, focus together (lands in Vaqt), word chain, role-play with secret goals, rock-paper-scissors,
+dice and question cards. Safety: c-ID numbers are never shown, anyone can block or close their DMs, messages can be
+reported and the owner (c-ID 265366036787) sees reports and can delete messages or ban.
+
+- `clivo/clivo.js` is the app, `clivo/clivo-db.js` the data layer, `clivo/games.js` the game rules (every game is a
+  list of moves, so all players compute the same board), `clivo/i18n.js` the uz/en/ru text.
+- The server is **Supabase**: `supabase/clivo.sql` creates the tables, row-level security rules, the functions and the
+  official chats (safe to run again). `netlify/functions/clivo.mjs` turns a c-ID sign-in into a Clivo session.
+
+### Turning Clivo on (once)
+
+1. Create a free project at supabase.com (region: Frankfurt is closest).
+2. In the project's **SQL editor**, paste all of `supabase/clivo.sql` and run it.
+3. In Netlify → Site configuration → Environment variables, add:
+   - `SUPABASE_URL`: Project Settings → API → Project URL
+   - `SUPABASE_ANON_KEY`: the **anon / publishable** key
+   - `SUPABASE_SERVICE_ROLE_KEY`: the **service_role / secret** key (never put this in any page)
+4. Redeploy. Until these are set, `/clivo/` shows a friendly "almost ready" screen.
 
 ## Reja, the study and life planner (`public/reja/`)
 

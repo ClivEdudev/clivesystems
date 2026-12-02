@@ -270,7 +270,7 @@ def shop_body():
             ('s.q3','What language is it in?','Kitob qaysi tilda?','На каком языке книга?','English.','Ingliz tilida.','На английском.'),
             ('s.q4','Something isn’t clear. Who do I ask?','Nimadir tushunarsiz. Kimdan so‘rayman?','Что-то непонятно. К кому обратиться?','Me. Write on Telegram @clive077 or email clivesystems94@gmail.com.','Menga. Telegram @clive077 yoki clivesystems94@gmail.com ga yozing.','Ко мне. Пишите в Telegram @clive077 или на clivesystems94@gmail.com.')]
     fq = ''.join(f'<details class="faq">{T(k+".q",q,quz,qru,"summary")}{T(k+".a",a,auz,aru,"p")}</details>' for k,q,quz,qru,a,auz,aru in faqs)
-    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','gap','sprachwerk']))
+    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','gap','clivo','sprachwerk']))
     return f'''<section class="phero"><div class="wrap">
 {crumbs('nav.shop','Shop','Do‘kon','Магазин')}
 {T('s.h','Shop','Do‘kon','Магазин','h1')}
@@ -511,6 +511,7 @@ def brand_body():
 <div class="card" data-reveal="60"><img src="assets/img/clivedu-logo.webp" alt="ClivEdu Class logo" width="96" height="96"><b>ClivEdu Class</b><span class="chip c" style="--c:var(--blue)">#5B7CFF</span></div>
 <div class="card" data-reveal="120"><img src="assets/img/sprachwerk-logo.webp" alt="Sprachwerk logo" width="96" height="96"><b>Sprachwerk</b><span class="chip c" style="--c:var(--gold)">#F5C04A</span></div>
 <div class="card" data-reveal="180"><img src="gap/icon.svg" alt="Gap logo" width="96" height="96"><b>Gap</b><span class="chip c" style="--c:#0E8F8A">#0E8F8A</span></div>
+<div class="card" data-reveal="200"><img src="clivo/icon.svg" alt="Clivo logo" width="96" height="96"><b>Clivo</b><span class="chip c" style="--c:#5B7CFF">#5B7CFF</span></div>
 </div></div></section>'''
 
 def build_brand():
@@ -530,7 +531,7 @@ LINKS_CSS = '''
 .lk a.l>svg{margin-left:auto;width:18px;height:18px;color:var(--mute);flex:none}
 '''
 def links_body():
-    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--rose)','quote','Gap','gap/','pd.gap.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
+    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--rose)','quote','Gap','gap/','pd.gap.tag'),('var(--blue)','chat','Clivo','clivo/','pd.clivo.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
     out = ''
     for i,(c,icn,n,u,sub) in enumerate(L):
         ext = u.startswith('http')
