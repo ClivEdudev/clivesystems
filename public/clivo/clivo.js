@@ -30,11 +30,12 @@
     palette: '<path d="M12 3a9 9 0 0 0 0 18c1 0 1.5-.8 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15" cy="8" r="1.3" fill="currentColor"/>',
     msg: '<path d="M12 3.5c-5 0-9 3.4-9 7.7 0 2.4 1.3 4.6 3.3 6L5.5 21l4.4-2.2c.7.2 1.4.3 2.1.3 5 0 9-3.4 9-7.9s-4-7.7-9-7.7z"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     data: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     kbd: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
   };
   UI.addIcons(LIC);
   function ic(n, cls) { return LIC[n] ? '<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + LIC[n] + '</svg>' : UI.icon(n, cls); }
-  var LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="clg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B7CFF"/><stop offset="1" stop-color="#9B7BFF"/></linearGradient></defs><path d="M24 5C13.5 5 5 12.6 5 22c0 5.2 2.6 9.9 6.8 13L10 43l9.3-4.6c1.5.4 3.1.6 4.7.6 10.5 0 19-7.6 19-17S34.5 5 24 5z" fill="url(#clg)"/><ellipse cx="24" cy="22" rx="12" ry="5" fill="none" stroke="#fff" stroke-width="2.4" transform="rotate(-22 24 22)" opacity=".9"/><circle cx="24" cy="22" r="4.2" fill="#fff"/><circle cx="34.5" cy="17" r="2.6" fill="#F5C04A"/></svg>';
+  var LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C13.5 5 5 12.6 5 22c0 5.2 2.6 9.9 6.8 13L10 43l9.3-4.6c1.5.4 3.1.6 4.7.6 10.5 0 19-7.6 19-17S34.5 5 24 5z" fill="currentColor"/><ellipse cx="24" cy="22" rx="12" ry="5" fill="none" stroke="var(--bg)" stroke-width="2.4" transform="rotate(-22 24 22)"/><circle cx="24" cy="22" r="4.2" fill="var(--bg)"/><circle cx="34.5" cy="17" r="2.4" fill="var(--bg)"/></svg>';
 
   /* ---------------- small helpers ---------------- */
   function initials(n) { return String(n || '?').trim().charAt(0).toUpperCase(); }
@@ -48,9 +49,13 @@
   function chatAvatar(c, size) {
     if (c.kind === 'dm' && c.other) return avatar(c.other, size, true);
     var s = size || 48;
-    if (c.kind === 'saved') return '<span class="av chat sv" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.46) + 'px">' + ic('save') + '</span>';
-    return '<span class="av chat" style="width:' + s + 'px;height:' + s + 'px;--h:' + esc(c.color || '#5B7CFF') + ';font-size:' + Math.round(s * 0.48) + 'px"><b>' + esc(c.emoji || '💬') + '</b></span>';
+    if (c.kind === 'saved') return '<span class="av chat sv" style="width:' + s + 'px;height:' + s + 'px">' + ic('save') + '</span>';
+    var icn = OFFICIAL_IC[c.slug];
+    if (icn) return '<span class="av chat ic" style="width:' + s + 'px;height:' + s + 'px">' + (icn.length <= 2 ? '<b style="font-size:' + Math.round(s * 0.34) + 'px">' + icn + '</b>' : ic(icn)) + '</span>';
+    return '<span class="av chat" style="width:' + s + 'px;height:' + s + 'px;font-size:' + Math.round(s * 0.36) + 'px"><b>' + esc(mono(c.title)) + '</b></span>';
   }
+  var OFFICIAL_IC = { clive: 'orbit', lounge: 'msg', english: 'EN', russian: 'RU', german: 'DE', vaqt: 'clock', reja: 'cal', games: 'game' };
+  function mono(t) { var w = String(t || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); return ((w[0] || '?').charAt(0) + (w[1] ? w[1].charAt(0) : (w[0] || '').charAt(1) || '')).toUpperCase(); }
   function chatTitle(c) { return c.kind === 'dm' ? (c.other ? c.other.name : '…') : c.kind === 'saved' ? t('saved') : c.title; }
   function isMuted(c) { return !!(c && (c.muted || (c.mute_until && new Date(c.mute_until) > Date.now()))); }
   function canPin(c) { return c && (c.kind === 'dm' || c.kind === 'saved' || DB.me.role === 'owner' || c.my_role === 'admin'); }
@@ -1148,12 +1153,11 @@
     var chosen = {}, e0 = edit ? edit.emoji : EMO[0], c0 = edit ? edit.color : COLS[0];
     var sh = sheet('<h3>' + esc(edit ? t('editGroup') : t('newGroup')) + '</h3><div class="gprev" id="gpv"></div><input id="gn" maxlength="60" placeholder="' + esc(t('groupName')) + '" value="' + esc(edit ? edit.title : '') + '">' +
       (edit ? '<textarea id="ga" maxlength="300" rows="2" placeholder="' + esc(t('about')) + '">' + esc(edit.about || '') + '</textarea>' : '') +
-      '<div class="emo">' + EMO.map(function (e) { return '<button data-e="' + e + '" class="' + (e === e0 ? 'on' : '') + '">' + e + '</button>'; }).join('') + '</div>' +
-      '<div class="cols">' + COLS.map(function (c) { return '<button data-c="' + c + '" style="--c:' + c + '" class="' + (c === c0 ? 'on' : '') + '"></button>'; }).join('') + '</div>' +
+
       (edit ? '' : '<p class="lh">' + esc(t('pickPeople')) + '</p><div class="sbar">' + ic('search') + '<input id="ppq" type="search" placeholder="' + esc(t('search')) + '"></div><div id="pp" class="pp"></div>') +
       '<button class="btn pri block" id="gc">' + esc(edit ? t('save') : t('create')) + '</button>', 'tall');
-    function pv() { $('#gpv', sh).innerHTML = chatAvatar({ kind: 'group', emoji: e0, color: c0 }, 64); }
-    pv();
+    function pv() { $('#gpv', sh).innerHTML = chatAvatar({ kind: 'group', title: $('#gn', sh).value || '?' }, 64); }
+    pv(); $('#gn', sh).addEventListener('input', pv);
     $$('[data-e]', sh).forEach(function (b) { b.onclick = function () { e0 = b.getAttribute('data-e'); $$('[data-e]', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); pv(); }; });
     $$('[data-c]', sh).forEach(function (b) { b.onclick = function () { c0 = b.getAttribute('data-c'); $$('[data-c]', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); pv(); }; });
     if (!edit) pickPeople(sh, chosen);
@@ -1294,7 +1298,7 @@
     if (page === 'appearance') {
       h = '<div class="apv wall w-' + esc(PR.get('wall')) + '" id="apv"><div class="msg first last"><div class="bub"><button class="nm" style="color:#22CFC6">Malika</button><p class="tx">' + esc(t('pvA')) + '</p><span class="meta">19:40</span></div></div><div class="msg mine first last"><div class="bub"><p class="tx">' + esc(t('pvB')) + '</p><span class="meta">19:41' + ic('checks', 'tk rd') + '</span></div></div></div>' +
         '<p class="lh">' + esc(t('theme')) + '</p><div class="sgrp pad">' + seg('theme', [['site', t('th_site')], ['dark', t('th_dark')], ['light', t('th_light')], ['auto', t('th_auto')]], PR.get('theme')) + '</div>' +
-        '<p class="lh">' + esc(t('accent')) + '</p><div class="sgrp pad"><div class="accs">' + PR.ACCENTS.map(function (a, i) { return '<button data-acc="' + i + '" class="' + (PR.get('accent') === i ? 'on' : '') + '" style="--a:' + a[0] + ';--b:' + a[1] + '" aria-label="' + (i + 1) + '"></button>'; }).join('') + '</div></div>' +
+        '<p class="lh">' + esc(t('accent')) + '</p><div class="sgrp pad"><div class="accs">' + PR.ACCENTS.map(function (a, i) { return '<button data-acc="' + i + '" class="' + (PR.get('accent') === i ? 'on' : '') + (a ? '' : ' mono') + '" style="--a:' + (a || '#0A0A0A') + ';--b:' + (a || '#EDEDED') + '" aria-label="' + (a ? i + 1 : t('monoAccent')) + '" title="' + (a ? '' : esc(t('monoAccent'))) + '"></button>'; }).join('') + '</div></div>' +
         '<p class="lh">' + esc(t('wallpaper')) + '</p><div class="sgrp pad"><div class="walls">' + PR.WALLS.map(function (w) { return '<button class="wt' + (PR.get('wall') === w ? ' on' : '') + '" data-wall="' + w + '"><span class="wpv wall w-' + w + '"></span><small>' + esc(t('w_' + w)) + '</small></button>'; }).join('') + '</div></div>' +
         '<p class="lh">' + esc(t('textSize')) + '</p><div class="sgrp pad">' + slider('text', 13, 20, 0.5, 'px') + '</div>' +
         '<p class="lh">' + esc(t('bubbleRound')) + '</p><div class="sgrp pad">' + slider('radius', 4, 26, 1, 'px') + '</div>' +

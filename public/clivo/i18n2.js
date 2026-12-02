@@ -2,7 +2,7 @@
 (function () {
   var A = {
     en: {
-      unread: 'Unread', saved: 'Saved messages', savedP: 'Notes, links and messages you keep for yourself', savedEmpty: 'Forward messages here or write notes to yourself. Only you can see this chat.',
+      monoAccent: 'Black and white', w_grain: 'Grain', w_lines: 'Lines', w_fog: 'Fog', w_paper: 'Paper', unread: 'Unread', saved: 'Saved messages', savedP: 'Notes, links and messages you keep for yourself', savedEmpty: 'Forward messages here or write notes to yourself. Only you can see this chat.',
       seenRecently: 'last seen recently', seenNow: 'last seen just now', seenAt: 'last seen at {t}', seenYday: 'last seen yesterday at {t}', seenOn: 'last seen {d}', seenLong: 'last seen a long time ago',
       undo: 'Undo', tooBig: 'That file is too big (20 MB max)', badType: 'This kind of file can’t be sent', ok: 'OK', settings: 'Settings',
       voice: 'Voice message', file: 'File', poll: 'Poll', g_: 'Game', archived: 'Archived chats', nothingFound: 'Nothing found', allRead: 'You’re all caught up ✨', noChats: 'No chats here yet', messages: 'Messages',
@@ -41,7 +41,7 @@
       w_stars: 'Night sky', w_plain: 'Plain', w_aurora: 'Aurora', w_dots: 'Dots', w_grid: 'Grid', w_waves: 'Waves', w_sunset: 'Sunset', w_mint: 'Mint', w_tashkent: 'Tashkent'
     },
     uz: {
-      unread: 'O‘qilmagan', saved: 'Saqlanganlar', savedP: 'O‘zingiz uchun eslatmalar, havolalar va xabarlar', savedEmpty: 'Xabarlarni shu yerga yuboring yoki o‘zingizga eslatma yozing. Bu chatni faqat siz ko‘rasiz.',
+      monoAccent: 'Oq-qora', w_grain: 'Don', w_lines: 'Chiziqlar', w_fog: 'Tuman', w_paper: 'Qog‘oz', unread: 'O‘qilmagan', saved: 'Saqlanganlar', savedP: 'O‘zingiz uchun eslatmalar, havolalar va xabarlar', savedEmpty: 'Xabarlarni shu yerga yuboring yoki o‘zingizga eslatma yozing. Bu chatni faqat siz ko‘rasiz.',
       seenRecently: 'yaqinda shu yerda edi', seenNow: 'hozirgina shu yerda edi', seenAt: 'soat {t} da shu yerda edi', seenYday: 'kecha {t} da shu yerda edi', seenOn: '{d} da shu yerda edi', seenLong: 'ancha oldin shu yerda edi',
       undo: 'Qaytarish', tooBig: 'Fayl juda katta (ko‘pi bilan 20 MB)', badType: 'Bunday faylni yuborib bo‘lmaydi', ok: 'OK', settings: 'Sozlamalar',
       voice: 'Ovozli xabar', file: 'Fayl', poll: 'So‘rovnoma', g_: 'O‘yin', archived: 'Arxivlangan chatlar', nothingFound: 'Hech narsa topilmadi', allRead: 'Hammasini o‘qib bo‘ldingiz ✨', noChats: 'Bu yerda hali chat yo‘q', messages: 'Xabarlar',
@@ -80,7 +80,7 @@
       w_stars: 'Tungi osmon', w_plain: 'Oddiy', w_aurora: 'Shafaq', w_dots: 'Nuqtalar', w_grid: 'Katak', w_waves: 'To‘lqinlar', w_sunset: 'Quyosh botishi', w_mint: 'Yalpiz', w_tashkent: 'Toshkent'
     },
     ru: {
-      unread: 'Непрочитанные', saved: 'Избранное', savedP: 'Заметки, ссылки и сообщения для себя', savedEmpty: 'Пересылайте сюда сообщения или пишите заметки себе. Этот чат видите только вы.',
+      monoAccent: 'Чёрно-белый', w_grain: 'Зерно', w_lines: 'Линии', w_fog: 'Туман', w_paper: 'Бумага', unread: 'Непрочитанные', saved: 'Избранное', savedP: 'Заметки, ссылки и сообщения для себя', savedEmpty: 'Пересылайте сюда сообщения или пишите заметки себе. Этот чат видите только вы.',
       seenRecently: 'был(а) недавно', seenNow: 'был(а) только что', seenAt: 'был(а) в {t}', seenYday: 'был(а) вчера в {t}', seenOn: 'был(а) {d}', seenLong: 'был(а) давно',
       undo: 'Отменить', tooBig: 'Файл слишком большой (до 20 МБ)', badType: 'Такой файл нельзя отправить', ok: 'OK', settings: 'Настройки',
       voice: 'Голосовое', file: 'Файл', poll: 'Опрос', g_: 'Игра', archived: 'Архив', nothingFound: 'Ничего не найдено', allRead: 'Всё прочитано ✨', noChats: 'Здесь пока нет чатов', messages: 'Сообщения',
