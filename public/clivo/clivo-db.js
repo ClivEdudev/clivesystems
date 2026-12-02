@@ -102,7 +102,7 @@
     kick: async function (chatId, uid) { chk(await sb.from('members').delete().eq('chat_id', chatId).eq('user_id', uid)); },
     renameChat: async function (chatId, f) { chk(await sb.from('chats').update(f).eq('id', chatId)); },
     updateMe: async function (f) {
-      chk(await sb.from('profiles').update(f).eq('id', me.id)); Object.assign(me, f);
+      chk(await sb.from('profiles').update(f).eq('id', me.id)); Object.assign(me, f); try { localStorage.setItem('clivo.me', JSON.stringify(me)); } catch (e) {}
       if ('show_seen' in f && presenceCh) { if (f.show_seen) presenceCh.track({ at: Date.now() }); else presenceCh.untrack(); }
     },
     block: async function (uid) { chk(await sb.from('blocks').insert({ blocker: me.id, blocked: uid })); },
@@ -127,7 +127,11 @@
       return path;
     },
     dropPhoto: async function () { var old = me.avatar && /^ph:/.test(me.avatar) ? me.avatar.slice(3) : null; await this.updateMe({ avatar: null }); if (old) sb.storage.from('avatars').remove([old]).catch(function () {}); },
-    photoUrl: function (path) { return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl; },
+    photoUrl: function (path) {
+      if (sb) return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      var c = cfg; if (!c) { try { c = JSON.parse(localStorage.getItem('clivo.cfg') || 'null'); } catch (e) {} }
+      return c && c.url ? c.url.replace(/\/$/, '') + '/storage/v1/object/public/avatars/' + path.split('/').map(encodeURIComponent).join('/') : '';
+    },
     mediaUrl: async function (path, download) { var r = await sb.storage.from('clivo').createSignedUrl(path, 3600, download ? { download: download } : undefined); return r.data ? r.data.signedUrl : null; },
 
     /* ---------- live ---------- */

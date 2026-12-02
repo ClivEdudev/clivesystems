@@ -349,8 +349,8 @@
   async function start() {
     /* show what we had last time straight away; the server catches up underneath */
     var c0 = DB.cached();
-    if (c0) { DB.prime(c0.me); S.chats = c0.chats; S.byId = {}; S.chats.forEach(function (c) { S.byId[c.id] = c; }); shell(); renderList(); app.classList.add('warm'); }
-    else screen(LOGO + '<p class="muted">' + esc(t('loading')) + '</p>');
+    if (c0) { try { DB.prime(c0.me); S.chats = c0.chats; S.byId = {}; S.chats.forEach(function (c) { S.byId[c.id] = c; }); shell(); renderList(); app.classList.add('warm'); } catch (e) { c0 = null; } }
+    if (!c0) screen(LOGO + '<p class="muted">' + esc(t('loading')) + '</p>');
     try { await DB.start(); }
     catch (e) {
       if (e.code === 'nocid') return screen(LOGO + '<h1>' + esc(t('needCid')) + '</h1><p class="muted">' + esc(t('needCidP')) + '</p><a class="btn pri" href="../me.html">' + ic('user') + esc(t('openCid')) + '</a>');
