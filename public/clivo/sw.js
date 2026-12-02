@@ -1,6 +1,6 @@
 /* Clivo service worker: the app shell opens instantly and offline; messages always come from the network */
-var CACHE = 'clivo-v3';
-var SHELL = ['./', 'index.html', 'clivo.css?v=3', 'settings.js?v=3', 'i18n.js?v=3', 'i18n2.js?v=3', 'ui.js?v=3', 'voice.js?v=2', 'games.js?v=2', 'clivo-db.js?v=2', 'clivo.js?v=3', '../assets/js/vendor/supabase.js?v=2120', '../assets/js/cidsync.js?v=13', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
+var CACHE = 'clivo-v4';
+var SHELL = ['./', 'index.html', 'clivo.css?v=3', 'settings.js?v=3', 'i18n.js?v=3', 'i18n2.js?v=3', 'ui.js?v=3', 'voice.js?v=2', 'games.js?v=2', 'clivo-db.js?v=2', 'clivo.js?v=4', '../assets/js/vendor/supabase.js?v=2120', '../assets/js/cidsync.js?v=13', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('clivo-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

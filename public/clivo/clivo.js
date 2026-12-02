@@ -477,7 +477,7 @@
   }
 
   /* ---------------- messages ---------------- */
-  function visible(list) { var h = hidden(); return list.filter(function (m) { return !(m.user_id && S.blocked[m.user_id]) && !h[m.id]; }); }
+  function visible(list) { var h = hidden(); return list.filter(function (m) { return !(m.user_id && S.blocked[m.user_id]) && !h[m.id] && !m.deleted_at; }); }
   function renderMsgs() {
     var id = S.cur, c = S.byId[id]; if (!c || !$('#ml')) return;
     var list = visible(S.msgs[id] || []), out = [], lastDay = null;
