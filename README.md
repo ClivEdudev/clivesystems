@@ -97,7 +97,7 @@ netlify/functions/sync.mjs
 source/            page generator (Python 3, no packages needed)
 ```
 
-Made by Clive · Telegram @clive077 · imonkulovclive@gmail.com
+Made by Clive · Telegram @clive077 · clivesystems94@gmail.com
 
 ## Reja, the study and life planner (`public/reja/`)
 

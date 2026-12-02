@@ -285,7 +285,7 @@
         { t: 'English', ic: 'globe', g: 'actions', act: function () { set('lang', 'en'); } },
         { t: 'O‘zbekcha', ic: 'globe', g: 'actions', act: function () { set('lang', 'uz'); } },
         { t: 'Русский', ic: 'globe', g: 'actions', act: function () { set('lang', 'ru'); } },
-        { t: t('cmd.email', 'Copy email address'), s: 'imonkulovclive@gmail.com', ic: 'mail', g: 'actions', act: function () { copy('imonkulovclive@gmail.com'); } },
+        { t: t('cmd.email', 'Copy email address'), s: 'clivesystems94@gmail.com', ic: 'mail', g: 'actions', act: function () { copy('clivesystems94@gmail.com'); } },
         { t: 'Telegram @clive077', href: 'https://t.me/clive077', ic: 'send', c: 'var(--turq)', g: 'actions', ext: 1 }
       ];
     }

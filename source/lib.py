@@ -192,7 +192,7 @@ PRODUCTS = [
 WHOP_STORE = 'https://whop.com/digital-products-a902/'
 WHOP_EBOOK = 'https://whop.com/digital-products-a902/technical-issues-q-a-ebook/'
 TG = 'https://t.me/clive077'
-EMAIL = 'imonkulovclive@gmail.com'
+EMAIL = 'clivesystems94@gmail.com'
 YT = 'https://www.youtube.com/@wondervaultclive'
 GH = 'https://github.com/ClivEdudev'
 

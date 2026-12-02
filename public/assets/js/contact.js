@@ -11,7 +11,7 @@
       C.$('#cfields').style.display = 'none'; var d = C.$('#cdone'); d.classList.add('on');
       C.$('#cd-msg').textContent = t(msgKey);
       var pre = C.$('#cd-pre'); pre.style.display = withText ? '' : 'none'; pre.textContent = text();
-      C.$('#cd-mail').href = 'mailto:imonkulovclive@gmail.com?subject=' + encodeURIComponent(C.$('#cf-topic').value) + '&body=' + encodeURIComponent(text());
+      C.$('#cd-mail').href = 'mailto:clivesystems94@gmail.com?subject=' + encodeURIComponent(C.$('#cf-topic').value) + '&body=' + encodeURIComponent(text());
     }
     C.$('#cd-copy').addEventListener('click', function () { C.copy(text()); });
     f.addEventListener('submit', function (e) {
