@@ -23,7 +23,7 @@
       pick: 'Your picture', girls: 'Girls', boys: 'Boys', mine: 'My photo', upload: 'Choose a photo', uploadp: 'Square crop, saved small. Only you can see your photo; it is never public.',
       save: 'Save', saving: 'Saving…', remove: 'Remove photo', toobig: 'That photo could not be used. Try another one.', saved: 'Saved',
       newname: 'Your name on the card', namesave: 'Save name', realnote: 'These faces are AI-generated. None of them is a real person.',
-      back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'It works only while you are signed in with Telegram.',
+      back: 'Back of the card', constellation: 'Your number as a constellation', belongs: 'This card belongs to', worksonly: 'Signing in needs Telegram or your own password.',
       daily: 'daily challenges', games: 'games played', best: 'best game', plants: 'plants grown', quizzes: 'quizzes', copy: 'Copy number', copied: 'c-ID number copied',
       rk: ['Stardust', 'Comet', 'Moon', 'Planet', 'Star', 'Nova', 'Galaxy'],
       del: 'Delete my c-ID', delq: 'This deletes your c-ID: the number is retired forever, your photo and the progress saved by every app (Vaqt, Reja, Sprachwerk, Vault Studio…) are deleted, and you are signed out everywhere. Signing in again later opens a brand-new c-ID with a new number.', delclass: 'Also delete my English class points on clivedu.me', deltype: 'Type the last 4 digits of your number to confirm', delyes: 'Delete forever', deldone: 'Your c-ID was deleted',
@@ -33,7 +33,17 @@
       p_ru: 'Russian', p_math: 'Mathematics', p_web: 'Web development',
       apps: 'Your pass', appsp: 'One c-ID signs you in everywhere. Apps that save progress keep it in your c-ID.',
       wants: 'wants to sign you in with your c-ID', gets: 'It will see your name, picture and c-ID number, and save its own progress to your c-ID. It can’t see anything else.',
-      allow: 'Allow and continue', deny: 'Not now', badapp: 'That app is not part of the Clive orbit.', first: 'Sign in with Telegram first, then you’ll come back to this step.'
+      allow: 'Allow and continue', deny: 'Not now', badapp: 'That app is not part of the Clive orbit.', first: 'Sign in with Telegram first, then you’ll come back to this step.',
+      have: 'Already have a c-ID?', haveb: 'Sign in with my c-ID number', haveP: 'Type your c-ID number, or use a picture of the back of your card (the QR code), then your password.',
+      num: 'c-ID number', pw: 'Password', pwin: 'Sign in', scan: 'Use a picture of my card', scanning: 'Reading the picture…', scanok: 'Number found',
+      scanfail: 'No c-ID QR code found. Use a clear picture of the back of your card, or type the number.', badno: 'That is not a c-ID number. Check the 12 digits.',
+      nopwyet: 'No password yet? Sign in with Telegram once, then set one on your card.', back2: 'Back',
+      pwset: 'Set a password', pwchange: 'Change password', pwremove: 'Remove password',
+      pwsetP: 'With a password you can sign in on any device with your c-ID number, without Telegram. Never share it: Clive will never ask you for it.',
+      pwnew: 'New password', pwrep: 'Repeat the new password', pwcur: 'Current password', pwrule: 'At least 8 characters, letters and numbers. Not your c-ID number.',
+      pwdiff: 'The two passwords are different.', pwdone: 'Password saved', pwgone: 'Password removed', pwsave: 'Save password',
+      pwon: 'Password sign-in: on', pwoff: 'Password sign-in: off', viapw: 'You signed in with your password. To delete this c-ID or change its number, sign in with Telegram.',
+      qr: 'Scan to sign in', show: 'Show'
     },
     uz: {
       specimen: 'Namuna', name: 'Ism', no: 'c-ID raqami', issued: 'Berilgan', since: 'A’zo', group: 'Guruh', rank: 'Daraja',
@@ -51,7 +61,7 @@
       pick: 'Rasmingiz', girls: 'Qizlar', boys: 'O‘g‘illar', mine: 'Mening rasmim', upload: 'Rasm tanlash', uploadp: 'Kvadrat qilib qirqiladi va kichik saqlanadi. Rasmingizni faqat siz ko‘rasiz, u hech qachon ommaga ochilmaydi.',
       save: 'Saqlash', saving: 'Saqlanmoqda…', remove: 'Rasmni o‘chirish', toobig: 'Bu rasmni ishlatib bo‘lmadi. Boshqasini tanlang.', saved: 'Saqlandi',
       newname: 'Kartadagi ismingiz', namesave: 'Ismni saqlash', realnote: 'Bu yuzlarni sun’iy intellekt yaratgan. Ularning hech biri haqiqiy odam emas.',
-      back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'U faqat Telegram orqali kirganingizda ishlaydi.',
+      back: 'Kartaning orqasi', constellation: 'Raqamingiz yulduz turkumi ko‘rinishida', belongs: 'Bu karta egasi', worksonly: 'Kirish uchun Telegram yoki shaxsiy parolingiz kerak.',
       daily: 'kunlik sinov', games: 'o‘yin', best: 'eng yaxshi o‘yin', plants: 'o‘simlik', quizzes: 'test', copy: 'Raqamni nusxalash', copied: 'c-ID raqami nusxalandi',
       rk: ['Yulduz changi', 'Kometa', 'Oy', 'Sayyora', 'Yulduz', 'Nova', 'Galaktika'],
       del: 'c-ID’ni o‘chirish', delq: 'Bu c-ID’ingizni o‘chiradi: raqam butunlay bekor qilinadi, rasmingiz va barcha ilovalar (Vaqt, Reja, Sprachwerk, Vault Studio…) saqlagan natijalar o‘chiriladi, barcha qurilmalardan chiqasiz. Keyinroq qayta kirsangiz, yangi raqamli yangi c-ID ochiladi.', delclass: 'clivedu.me’dagi ingliz tili ballarimni ham o‘chirish', deltype: 'Tasdiqlash uchun raqamingizning oxirgi 4 ta raqamini kiriting', delyes: 'Butunlay o‘chirish', deldone: 'c-ID’ingiz o‘chirildi',
@@ -61,7 +71,17 @@
       p_ru: 'Rus tili', p_math: 'Matematika', p_web: 'Veb-dasturlash',
       apps: 'Kartangiz', appsp: 'Bitta c-ID bilan hamma joyga kirasiz. Natijalarni saqlaydigan ilovalar ularni c-ID’ingizda saqlaydi.',
       wants: 'sizni c-ID orqali kiritmoqchi', gets: 'U ismingiz, rasmingiz va c-ID raqamingizni ko‘radi hamda o‘z natijalarini c-ID’ingizga saqlaydi. Boshqa hech narsani ko‘rmaydi.',
-      allow: 'Ruxsat berish va davom etish', deny: 'Hozir emas', badapp: 'Bu ilova Clive orbitasiga kirmaydi.', first: 'Avval Telegram orqali kiring, keyin shu qadamga qaytasiz.'
+      allow: 'Ruxsat berish va davom etish', deny: 'Hozir emas', badapp: 'Bu ilova Clive orbitasiga kirmaydi.', first: 'Avval Telegram orqali kiring, keyin shu qadamga qaytasiz.',
+      have: 'c-ID’ingiz bormi?', haveb: 'c-ID raqamim bilan kirish', haveP: 'c-ID raqamingizni yozing yoki kartangiz orqa tomonining rasmini (QR kod) tanlang, so‘ng parolni kiriting.',
+      num: 'c-ID raqami', pw: 'Parol', pwin: 'Kirish', scan: 'Kartam rasmidan foydalanish', scanning: 'Rasm o‘qilmoqda…', scanok: 'Raqam topildi',
+      scanfail: 'c-ID QR kodi topilmadi. Kartaning orqa tomonini aniq suratga oling yoki raqamni yozing.', badno: 'Bu c-ID raqami emas. 12 ta raqamni tekshiring.',
+      nopwyet: 'Hali parol yo‘qmi? Bir marta Telegram orqali kiring va kartangizda parol qo‘ying.', back2: 'Orqaga',
+      pwset: 'Parol qo‘yish', pwchange: 'Parolni almashtirish', pwremove: 'Parolni olib tashlash',
+      pwsetP: 'Parol bilan istalgan qurilmada c-ID raqamingiz orqali Telegramsiz kira olasiz. Uni hech kimga bermang: Clive hech qachon parolingizni so‘ramaydi.',
+      pwnew: 'Yangi parol', pwrep: 'Yangi parolni takrorlang', pwcur: 'Hozirgi parol', pwrule: 'Kamida 8 ta belgi, harf va raqam. c-ID raqamingiz emas.',
+      pwdiff: 'Ikki parol bir xil emas.', pwdone: 'Parol saqlandi', pwgone: 'Parol olib tashlandi', pwsave: 'Parolni saqlash',
+      pwon: 'Parol bilan kirish: yoqilgan', pwoff: 'Parol bilan kirish: o‘chiq', viapw: 'Siz parol bilan kirdingiz. Bu c-ID’ni o‘chirish yoki raqamini almashtirish uchun Telegram orqali kiring.',
+      qr: 'Kirish uchun skanerlang', show: 'Ko‘rsatish'
     },
     ru: {
       specimen: 'Образец', name: 'Имя', no: 'Номер c-ID', issued: 'Выдан', since: 'С нами с', group: 'Группа', rank: 'Ранг',
@@ -79,7 +99,7 @@
       pick: 'Ваше фото', girls: 'Девушки', boys: 'Парни', mine: 'Моё фото', upload: 'Выбрать фото', uploadp: 'Обрежется до квадрата и сохранится в малом размере. Фото видите только вы, оно никогда не публикуется.',
       save: 'Сохранить', saving: 'Сохраняю…', remove: 'Удалить фото', toobig: 'Это фото не подошло. Попробуйте другое.', saved: 'Сохранено',
       newname: 'Имя на карте', namesave: 'Сохранить имя', realnote: 'Эти лица созданы ИИ. Ни одно из них не принадлежит реальному человеку.',
-      back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Она работает, только когда вы вошли через Telegram.',
+      back: 'Обратная сторона', constellation: 'Ваш номер в виде созвездия', belongs: 'Владелец карты', worksonly: 'Для входа нужен Telegram или ваш личный пароль.',
       daily: 'ежедневных заданий', games: 'игр', best: 'лучшая игра', plants: 'растений', quizzes: 'тестов', copy: 'Скопировать номер', copied: 'Номер c-ID скопирован',
       rk: ['Звёздная пыль', 'Комета', 'Луна', 'Планета', 'Звезда', 'Новая', 'Галактика'],
       del: 'Удалить мой c-ID', delq: 'Это удалит ваш c-ID: номер аннулируется навсегда, фото и прогресс всех приложений (Vaqt, Reja, Sprachwerk, Vault Studio…) удалятся, и вы выйдете на всех устройствах. Если войти снова, откроется новый c-ID с новым номером.', delclass: 'Также удалить мои баллы по английскому на clivedu.me', deltype: 'Введите последние 4 цифры номера для подтверждения', delyes: 'Удалить навсегда', deldone: 'Ваш c-ID удалён',
@@ -89,7 +109,17 @@
       p_ru: 'Русский язык', p_math: 'Математика', p_web: 'Веб-разработка',
       apps: 'Ваша карта', appsp: 'Один c-ID открывает всё. Приложения хранят ваш прогресс в c-ID.',
       wants: 'хочет войти через ваш c-ID', gets: 'Оно увидит ваше имя, фото и номер c-ID и будет сохранять свой прогресс в ваш c-ID. Больше ничего.',
-      allow: 'Разрешить и продолжить', deny: 'Не сейчас', badapp: 'Это приложение не входит в орбиту Clive.', first: 'Сначала войдите через Telegram, затем вернётесь к этому шагу.'
+      allow: 'Разрешить и продолжить', deny: 'Не сейчас', badapp: 'Это приложение не входит в орбиту Clive.', first: 'Сначала войдите через Telegram, затем вернётесь к этому шагу.',
+      have: 'Уже есть c-ID?', haveb: 'Войти по номеру c-ID', haveP: 'Введите номер c-ID или выберите фото обратной стороны карты (QR-код), затем пароль.',
+      num: 'Номер c-ID', pw: 'Пароль', pwin: 'Войти', scan: 'По фото моей карты', scanning: 'Читаю фото…', scanok: 'Номер найден',
+      scanfail: 'QR-код c-ID не найден. Сфотографируйте обратную сторону карты чётче или введите номер.', badno: 'Это не номер c-ID. Проверьте 12 цифр.',
+      nopwyet: 'Пароля ещё нет? Войдите один раз через Telegram и задайте его на карте.', back2: 'Назад',
+      pwset: 'Задать пароль', pwchange: 'Сменить пароль', pwremove: 'Удалить пароль',
+      pwsetP: 'С паролем можно входить на любом устройстве по номеру c-ID, без Telegram. Никому его не сообщайте: Clive никогда не попросит ваш пароль.',
+      pwnew: 'Новый пароль', pwrep: 'Повторите новый пароль', pwcur: 'Текущий пароль', pwrule: 'Минимум 8 символов, буквы и цифры. Не ваш номер c-ID.',
+      pwdiff: 'Пароли не совпадают.', pwdone: 'Пароль сохранён', pwgone: 'Пароль удалён', pwsave: 'Сохранить пароль',
+      pwon: 'Вход по паролю: включён', pwoff: 'Вход по паролю: выключен', viapw: 'Вы вошли по паролю. Чтобы удалить c-ID или сменить номер, войдите через Telegram.',
+      qr: 'Сканируйте, чтобы войти', show: 'Показать'
     }
   };
   var RANKS = [0, 100, 300, 700, 1500, 3000, 6000];
@@ -114,6 +144,7 @@
     function auth() { return S.auth ? S.auth() : null; }
     function setAuth(a) { try { if (a) localStorage.setItem(AUTH, JSON.stringify(a)); else localStorage.removeItem(AUTH); } catch (e) {} }
     var me = null, photoURL = null, loginState = null, pollT = null, err = '';
+    var pwForm = null;   /* the 'already have a c-ID' form: { no } */
 
     function api(path, o) {
       o = o || {}; var a = auth();
@@ -270,6 +301,14 @@
       var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
       return '<svg class="const" viewBox="0 0 200 72" aria-hidden="true"><path d="' + path + '" fill="none" stroke="rgba(190,180,255,.55)" stroke-width=".7" stroke-dasharray="2 2"/>' + pts.map(function (p, i) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (1.3 + d[i] * 0.18).toFixed(2) + '" fill="#fff"/><circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (3.5 + d[i] * 0.3).toFixed(2) + '" fill="rgba(155,123,255,.25)"/>'; }).join('') + '</svg>';
     }
+    /* the QR on the back holds only the c-ID number (as a sign-in link), never anything secret */
+    function qrSVG(text) {
+      if (!window.qrcode) return '';
+      var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+      var n = q.getModuleCount(), d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+      return '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#0b0a2c"/></svg>';
+    }
     function cardHTML(data) {
       var u = data && data.user, s = (data && data.summary) || {}, v = C.vaqt() || { total: 0, plants: 0 };
       var pts = s.points || 0, rk = rankOf(pts), rn = tr('rk')[rk], grp = u ? (u.group === 'a' ? tr('ga') : u.group === 'b' ? tr('gb') : tr('gnone')) : '—';
@@ -296,8 +335,10 @@
             var st = !u ? 'locked' : p.kind === 'native' || (data && data.apps && data.apps[p.id]) ? 'linked' : 'open';
             return '<span class="pt ' + st + '" style="--pc:' + p.c + '">' + C.icon(p.icon) + '<b>' + esc(p.name) + '</b><small>' + esc(tr('s_' + p.id)) + '</small><i>' + (st === 'linked' ? '✓ ' : '') + esc(tr(st)) + '</i></span>';
           }).join('') + SOON.map(function (x) { return '<span class="pt soon">' + C.icon(x.icon) + '<b>' + esc(tr(x.k)) + '</b><small>' + esc(tr('soon')) + '</small><i>· · ·</i></span>'; }).join('') +
-          '<span class="pt soon more"><b>+</b><small>' + esc(tr('more')) + '</small></span></div>' +
-          '<div class="cons">' + constellation(u && u.cid) + '</div>' +
+          '<span class="pt soon more"><b>+</b><small>' + esc(tr('more')) + '</small></span>' +
+          (u && u.cid ? '<span class="qr" title="' + esc(tr('qr')) + '">' + qrSVG(location.origin + location.pathname.replace(/[^/]*$/, '') + 'me.html#cid=' + u.cid) + '<small>' + esc(tr('qr')) + '<b>' + fmtNo(u.cid) + '</b></small></span>' : '') + '</div>' +
+          (u && u.cid ? '' : '<div class="cons">' + constellation(u && u.cid) + '</div>') +
+
           '<p class="own">' + esc(tr('belongs')) + ' <b>' + esc(nm) + '</b>' + (u && u.username ? ' · @' + esc(u.username) : '') + '. ' + esc(tr('worksonly')) + '</p>' +
         '</div></div>';
       return '<div class="cidin">' + front + back + '</div>';
@@ -352,6 +393,56 @@
         return '<a href="' + esc(ext ? p.url : (C.root || '') + p.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' style="--pc:' + p.c + '"><span class="pi">' + C.icon(p.icon) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(tr('s_' + p.id)) + '</small></span>' + C.icon(ext ? 'ext' : 'arrow') + '</a>';
       }).join('') + '<p class="small faint">' + esc(tr('soon')) + ': ' + SOON.map(function (x) { return esc(tr(x.k)); }).join(', ') + ', ' + esc(tr('more')) + '.</p></div>';
     }
+    function pwBox() {
+      var has = !!me.hasPw, viaPw = me.via === 'pw';
+      return '<div class="pwbox mt2"><p class="small" style="margin:0"><b>' + C.icon('lock') + ' ' + esc(tr(has ? 'pwon' : 'pwoff')) + '</b></p>' +
+        (viaPw ? '<p class="small faint" style="margin:6px 0 0">' + esc(tr('viapw')) + '</p>' : '') +
+        '<div class="row mt1"><button class="btn ghost sm" data-x="pw">' + C.icon('lock') + esc(tr(has ? 'pwchange' : 'pwset')) + '</button>' +
+        (has && !viaPw ? '<button class="btn ghost sm" data-x="pwrm">' + esc(tr('pwremove')) + '</button>' : '') + '</div>' +
+        '<form class="pwedit mt1" id="cid-pw" novalidate><p class="small" style="margin:0">' + esc(tr('pwsetP')) + '</p>' +
+          '<input type="text" name="username" autocomplete="username" value="' + esc(me.user.cid) + '" hidden>' +
+          (viaPw && has ? '<input class="input" id="pwc" type="password" autocomplete="current-password" placeholder="' + esc(tr('pwcur')) + '">' : '') +
+          '<input class="input" id="pwn" type="password" autocomplete="new-password" maxlength="72" placeholder="' + esc(tr('pwnew')) + '">' +
+          '<input class="input" id="pwr" type="password" autocomplete="new-password" maxlength="72" placeholder="' + esc(tr('pwrep')) + '">' +
+          '<p class="small faint" style="margin:0">' + esc(tr('pwrule')) + '</p>' +
+          '<div class="row"><button class="btn primary sm" type="submit" style="--c:var(--violet);--ci:#120a2b">' + C.icon('check') + esc(tr('pwsave')) + '</button><button class="btn ghost sm" type="button" data-x="pw0">' + esc(tr('deny')) + '</button></div></form></div>';
+    }
+    function luhnOk(n) {
+      if (!/^\d{12}$/.test(n)) return false;
+      var sm = 0; for (var i = 0; i < 11; i++) { var d = +n[10 - i]; if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; } sm += d; }
+      return String((10 - sm % 10) % 10) === n[11];
+    }
+    /* read the c-ID number from a picture of the card: the QR on the back. BarcodeDetector where the
+       browser has it, otherwise jsQR (loaded only now). Nothing leaves the device. */
+    function numFrom(text) {
+      var m = String(text || '').replace(/[\s-]/g, '').match(/(?:cid=)?(\d{12})/);
+      return m && luhnOk(m[1]) ? m[1] : '';
+    }
+    function loadScript(src) {
+      return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    }
+    function readCard(file) {
+      var url = URL.createObjectURL(file);
+      return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = url; }).then(function (im) {
+        var tryNative = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }).detect(im).then(function (r) {
+          for (var i = 0; i < r.length; i++) { var n = numFrom(r[i].rawValue); if (n) return n; } return '';
+        }).catch(function () { return ''; }) : Promise.resolve('');
+        return tryNative.then(function (n) {
+          if (n) return n;
+          return (window.jsQR ? Promise.resolve() : loadScript((C.root || '') + 'assets/js/vendor/jsqr.js')).then(function () {
+            var sizes = [1200, 800, 1800, 500];
+            for (var k = 0; k < sizes.length; k++) {
+              var sc = Math.min(1, sizes[k] / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+              var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              var g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+              var res = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+              var got = res && numFrom(res.data); if (got) return got;
+            }
+            return '';
+          });
+        });
+      }).then(function (n) { URL.revokeObjectURL(url); return n; }, function (e) { URL.revokeObjectURL(url); throw e; });
+    }
     function render() {
       paintCard();
       var h = '';
@@ -362,7 +453,7 @@
           '<p class="muted">' + esc(tr('gets')) + '</p>' +
           '<div class="row mt2"><button class="btn primary" style="--c:var(--violet);--ci:#120a2b" data-x="allow">' + C.icon('check') + esc(tr('allow')) + '</button><button class="btn ghost" data-x="deny">' + esc(tr('deny')) + '</button></div>';
       } else if (me && me.user) {
-        var u = me.user;
+        var u = me.user, viaPw = me.via === 'pw';
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('id') + 'c-ID ' + esc(fmtNo(u.cid)) + '</span>' +
           '<h2 class="mt1">' + esc(tr('hi')) + ', ' + esc(String(u.name || '').split(' ')[0]) + '</h2>' +
           '<p class="muted">' + esc(tr('synced')) + '</p>' +
@@ -371,7 +462,8 @@
           '<button class="btn ghost" data-x="flip">' + C.icon('refresh') + esc(tr('flip')) + '</button>' +
           '<button class="btn ghost" data-x="copy">' + C.icon('copy') + esc(tr('copy')) + '</button></div>' +
           '<p class="small faint mt2">' + C.icon('link') + ' <a href="https://clivedu.me/me/" target="_blank" rel="noopener">' + esc(tr('fromclass')) + '</a></p>' +
-          '<div class="row mt2"><button class="btn ghost sm" data-x="renum">' + C.icon('refresh') + esc(tr('newno')) + '</button><button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button><button class="btn ghost sm" data-x="del" style="--c:var(--rose);color:var(--rose)">' + C.icon('trash') + esc(tr('del')) + '</button></div>' +
+          pwBox() +
+          '<div class="row mt2">' + (viaPw ? '' : '<button class="btn ghost sm" data-x="renum">' + C.icon('refresh') + esc(tr('newno')) + '</button>') + '<button class="btn ghost sm" data-x="out">' + esc(tr('out')) + '</button><button class="btn ghost sm" data-x="outall" style="--c:var(--rose)">' + esc(tr('outall')) + '</button>' + (viaPw ? '' : '<button class="btn ghost sm" data-x="del" style="--c:var(--rose);color:var(--rose)">' + C.icon('trash') + esc(tr('del')) + '</button>') + '</div>' +
           '<div class="confirm mt1 cdel" id="cid-del" role="alert"><p class="small" style="margin:0">' + esc(tr('delq')) + '</p><label class="small"><input type="checkbox" id="cid-delclass"> ' + esc(tr('delclass')) + '</label><input class="input" id="cid-del4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + esc(tr('deltype')) + '"><div class="row"><button class="btn primary sm" data-x="del2" style="--c:var(--rose)">' + esc(tr('delyes')) + '</button><button class="btn ghost sm" data-x="del0">' + esc(tr('deny')) + '</button></div></div>' +
           passList() +
           '<div class="confirm mt1" id="cid-renum" role="alert"><span>' + esc(tr('newnoq')) + '</span><button class="btn primary sm" data-x="renum2" style="--c:var(--violet);--ci:#120a2b">' + esc(tr('newnoyes')) + '</button><button class="btn ghost sm" data-x="renum0">' + esc(tr('deny')) + '</button></div>' +
@@ -383,11 +475,22 @@
             '<div class="row mt2"><a class="btn primary" style="--c:#2aabee;--ci:#fff" href="' + esc(loginState.link) + '" target="_blank" rel="noopener">' + C.icon('send') + esc(tr('open')) + '</a><button class="btn ghost" data-x="cancel">' + esc(tr('cancel')) + '</button></div>' +
             '<p class="small muted mt2 waiting"><span class="spin"></span>' + esc(tr('waiting')) + '</p>';
         } else h += '<p class="muted mt2 waiting"><span class="spin"></span>' + esc(tr('opening')) + '</p>';
+      } else if (pwForm) {
+        h = '<span class="label" style="--acc:var(--violet)">' + C.icon('lock') + 'c-ID</span><h2 class="mt1">' + esc(tr('have')) + '</h2>' +
+          '<p class="muted">' + esc(tr('haveP')) + '</p>' +
+          '<form class="pwf mt2" id="cidpw" autocomplete="on" novalidate>' +
+            '<label class="pl">' + esc(tr('num')) + '<input class="input num" id="pw-no" name="username" inputmode="numeric" autocomplete="username" maxlength="16" placeholder="0000 0000 0000" value="' + esc(String(pwForm.no || '').replace(/(\d{4})(?=\d)/g, '$1 ')) + '"></label>' +
+            '<button class="btn ghost sm" type="button" data-x="scan">' + C.icon('image') + esc(pwForm.busy ? tr('scanning') : tr('scan')) + '</button><input type="file" id="pw-file" accept="image/*" hidden>' +
+            '<label class="pl">' + esc(tr('pw')) + '<span class="pwrow"><input class="input" id="pw-pw" name="password" type="password" autocomplete="current-password" maxlength="200"><button class="iconbtn" type="button" data-x="peek" aria-label="' + esc(tr('show')) + '">' + C.icon('eye') + '</button></span></label>' +
+            '<div class="row"><button class="btn primary" type="submit" style="--c:var(--violet);--ci:#120a2b">' + C.icon('arrow') + esc(tr('pwin')) + '</button><button class="btn ghost" type="button" data-x="have0">' + esc(tr('back2')) + '</button></div>' +
+          '</form><p class="small faint mt2">' + C.icon('info') + ' ' + esc(tr('nopwyet')) + '</p>';
       } else {
         h = '<span class="label" style="--acc:var(--violet)">' + C.icon('id') + 'c-ID</span><h2 class="mt1">' + esc(tr('get')) + '</h2>' +
           '<p class="muted">' + esc(connect ? connect.app.name + ' ' + tr('wants') + '. ' + tr('first') : tr('getp')) + '</p>' +
           '<p class="small mt1 cidnote">' + C.icon('cap') + esc(tr('students')) + '</p>' +
-          '<div class="row mt2"><button class="btn primary" style="--c:#2aabee;--ci:#fff" data-x="signin">' + C.icon('send') + esc(tr('signin')) + '</button></div>';
+          '<div class="row mt2"><button class="btn primary" style="--c:#2aabee;--ci:#fff" data-x="signin">' + C.icon('send') + esc(tr('signin')) + '</button></div>' +
+          '<div class="orline mt2"><span>' + esc(tr('have')) + '</span></div>' +
+          '<div class="row mt1"><button class="btn ghost" data-x="have">' + C.icon('lock') + esc(tr('haveb')) + '</button></div>';
       }
       if (err) h += '<p class="small mt1" style="color:var(--rose)" role="alert">' + esc(err) + '</p>';
       side.innerHTML = h;
@@ -397,6 +500,17 @@
       var b = e.target.closest('[data-x]'); if (!b) return;
       var x = b.getAttribute('data-x'); err = '';
       if (x === 'signin') return startLogin();
+      if (x === 'have') { pwForm = { no: '' }; render(); var f0 = $('#pw-no'); if (f0) f0.focus(); return; }
+      if (x === 'have0') { pwForm = null; return render(); }
+      if (x === 'scan') return $('#pw-file').click();
+      if (x === 'peek') { var pi = $('#pw-pw'); pi.type = pi.type === 'password' ? 'text' : 'password'; return; }
+      if (x === 'pw') { $('#cid-pw').classList.toggle('on'); var n0 = $('#pwc') || $('#pwn'); if (n0) n0.focus(); return; }
+      if (x === 'pw0') return $('#cid-pw').classList.remove('on');
+      if (x === 'pwrm') {
+        if (!confirm(tr('pwremove') + '?')) return;
+        return api('/cid/password/remove', { method: 'POST' }).then(function () { me.hasPw = false; C.toast(tr('pwgone')); render(); })
+          .catch(function (e) { err = (e && e.error) || tr('fail'); render(); });
+      }
       if (x === 'deny') { var bk = connect.redirect; endConnect(); location.href = bk; return; }
       if (x === 'allow') {
         b.disabled = true;
@@ -431,6 +545,53 @@
       if (x === 'outall0') return $('#cid-outall').classList.remove('on');
       if (x === 'outall2') { api('/logout-all', { method: 'POST' }).catch(function () {}).then(signOut); }
     });
+    side.addEventListener('input', function (e) {
+      if (e.target.id === 'pw-no' && pwForm) pwForm.no = e.target.value.replace(/\D/g, '').slice(0, 12);
+    });
+    side.addEventListener('change', function (e) {
+      if (e.target.id !== 'pw-file' || !e.target.files[0] || !pwForm) return;
+      var pwv = ($('#pw-pw') || {}).value || '';
+      pwForm.busy = true; err = ''; render();
+      readCard(e.target.files[0]).then(function (n) {
+        pwForm.busy = false;
+        if (n) { pwForm.no = n; C.toast(tr('scanok') + ': ' + fmtNo(n)); } else err = tr('scanfail');
+        render(); var pi = $('#pw-pw'); if (pi) { pi.value = pwv; pi.focus(); }
+      }).catch(function () { pwForm.busy = false; err = tr('scanfail'); render(); });
+    });
+    side.addEventListener('submit', function (e) {
+      e.preventDefault(); err = '';
+      var f = e.target, btn = f.querySelector('[type=submit]');
+      if (f.id === 'cidpw') {
+        var no = ($('#pw-no').value || '').replace(/\D/g, ''), pw = $('#pw-pw').value;
+        pwForm.no = no;
+        if (!luhnOk(no)) { err = tr('badno'); return render(); }
+        if (!pw) { $('#pw-pw').focus(); return; }
+        btn.disabled = true;
+        return api('/login/password', { method: 'POST', json: { cid: no, password: pw } }).then(function (j) {
+          pwForm = null; setAuth({ token: j.token, at: Date.now(), via: 'pw' });
+          try { sessionStorage.removeItem('clive.cid.pulled'); } catch (x) {}
+          refresh(true);
+        }).catch(function (x) { btn.disabled = false; err = (x && x.error) || (x && x.status === 429 ? tr('many') : tr('fail')); render(); var pi = $('#pw-pw'); if (pi) pi.focus(); });
+      }
+      if (f.id === 'cid-pw') {
+        var nw = $('#pwn').value, rp = $('#pwr').value, cur = $('#pwc') ? $('#pwc').value : undefined;
+        var msg = f.querySelector('.perr'); if (!msg) { msg = document.createElement('p'); msg.className = 'small perr'; msg.style.cssText = 'color:var(--rose);margin:0'; msg.setAttribute('role', 'alert'); f.appendChild(msg); }
+        msg.textContent = '';
+        if (nw.length < 8) { msg.textContent = tr('pwrule'); return; }
+        if (nw !== rp) { msg.textContent = tr('pwdiff'); return; }
+        btn.disabled = true;
+        return api('/cid/password', { method: 'POST', json: { password: nw, current: cur } }).then(function () {
+          me.hasPw = true; C.toast(tr('pwdone')); render();
+        }).catch(function (x) { btn.disabled = false; msg.textContent = (x && x.error) || tr('fail'); });
+      }
+    });
+    /* a scanned card QR opens me.html#cid=<number>: fill the number in */
+    (function () {
+      var m = /^#cid=(\d{12})$/.exec(location.hash);
+      if (!m) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!auth() && luhnOk(m[1])) pwForm = { no: m[1] };
+    })();
     function signOut() { setAuth(null); try { localStorage.removeItem('clive.cid.sync'); } catch (e) {} me = null; if (photoURL) URL.revokeObjectURL(photoURL); photoURL = null; render(); }
 
     /* ---------------- sign-in through @clivedubot ---------------- */

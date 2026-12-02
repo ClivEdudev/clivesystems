@@ -45,6 +45,16 @@
 @media(max-width:560px){.words div{grid-template-columns:1fr 1fr 40px}.words div span:nth-child(3),.words div span:nth-child(4){display:none}}
 .confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border-radius:14px;border:1px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,transparent)}
 .confirm.on{display:flex}
+.pwf{display:grid;gap:12px;justify-items:start}.pwf .pl{display:grid;gap:6px;width:100%;font-size:.8rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.pwf .pl .input{text-transform:none;letter-spacing:normal;font-weight:600;color:var(--ink)}.pwf .num{font:700 1.25rem/1 var(--head);letter-spacing:.08em}
+.pwrow{display:flex;gap:8px}.pwrow .input{flex:1}.pwrow .iconbtn{width:48px;height:48px;flex:none}.pwrow .iconbtn svg{width:20px;height:20px}
+.orline{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.88rem;font-weight:700}.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line2)}
+.pwbox{padding:14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--violet) 6%,transparent)}.pwbox b svg{width:15px;height:15px;vertical-align:-2px}
+.pwedit{display:none;gap:10px}.pwedit.on{display:grid}
+.cb .qr{grid-column:3/span 3;display:flex;align-items:center;justify-content:flex-end;gap:1.6cqw;text-shadow:0 1px 3px rgba(4,3,20,.9)}
+.cb .qr svg{display:block;width:14cqw;height:14cqw;flex:none;border-radius:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)}
+.cb .qr small{display:grid;gap:.5cqw;text-align:right;font-size:1.3cqw;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.cb .qr small b{font:700 1.9cqw/1 var(--head);letter-spacing:.06em}
 
 /* ---------- c-ID ---------- */
 .cidwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
@@ -231,6 +241,6 @@
 <ul role="listbox"></ul></div><div class="scrim" id="scrim"></div>
 <script src="assets/js/i18n.js?v=af173f21"></script>
 <script src="assets/js/core.js?v=6c2863a7"></script><script src="assets/js/cidsync.js?v=5f453c03"></script>
-<script src="assets/js/me.js?v=cca1d92b"></script><script src="assets/js/cid.js?v=e9749784"></script>
+<script src="assets/js/me.js?v=cca1d92b"></script><script src="assets/js/vendor/qrcode.js?v=0c3ad7ed"></script><script src="assets/js/cid.js?v=65b7a8fc"></script>
 </body>
 </html>

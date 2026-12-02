@@ -602,6 +602,16 @@ ME_CSS = '''
 @media(max-width:560px){.words div{grid-template-columns:1fr 1fr 40px}.words div span:nth-child(3),.words div span:nth-child(4){display:none}}
 .confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border-radius:14px;border:1px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,transparent)}
 .confirm.on{display:flex}
+.pwf{display:grid;gap:12px;justify-items:start}.pwf .pl{display:grid;gap:6px;width:100%;font-size:.8rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.pwf .pl .input{text-transform:none;letter-spacing:normal;font-weight:600;color:var(--ink)}.pwf .num{font:700 1.25rem/1 var(--head);letter-spacing:.08em}
+.pwrow{display:flex;gap:8px}.pwrow .input{flex:1}.pwrow .iconbtn{width:48px;height:48px;flex:none}.pwrow .iconbtn svg{width:20px;height:20px}
+.orline{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.88rem;font-weight:700}.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line2)}
+.pwbox{padding:14px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--violet) 6%,transparent)}.pwbox b svg{width:15px;height:15px;vertical-align:-2px}
+.pwedit{display:none;gap:10px}.pwedit.on{display:grid}
+.cb .qr{grid-column:3/span 3;display:flex;align-items:center;justify-content:flex-end;gap:1.6cqw;text-shadow:0 1px 3px rgba(4,3,20,.9)}
+.cb .qr svg{display:block;width:14cqw;height:14cqw;flex:none;border-radius:1cqw;box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)}
+.cb .qr small{display:grid;gap:.5cqw;text-align:right;font-size:1.3cqw;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.cb .qr small b{font:700 1.9cqw/1 var(--head);letter-spacing:.06em}
 
 /* ---------- c-ID ---------- */
 .cidwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
@@ -745,7 +755,7 @@ def me_body():
 </div></div></section>'''
 
 def build_me():
-    return page('me', '', 'pt.me', 'c-ID', 'c-ID', 'c-ID', 'c-ID: one sign-in for the whole Clive orbit, through Telegram. Your galaxy ID card with your number, picture and progress.', me_body(), ME_CSS, ['assets/js/me.js','assets/js/cid.js'])
+    return page('me', '', 'pt.me', 'c-ID', 'c-ID', 'c-ID', 'c-ID: one sign-in for the whole Clive orbit, through Telegram. Your galaxy ID card with your number, picture and progress.', me_body(), ME_CSS, ['assets/js/me.js','assets/js/vendor/qrcode.js','assets/js/cid.js'])
 
 # ================================================================== install
 INSTALL_CSS = '''
