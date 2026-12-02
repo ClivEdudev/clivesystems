@@ -99,18 +99,17 @@ source/            page generator (Python 3, no packages needed)
 
 Made by Clive · Telegram @clive077 · clivesystems94@gmail.com
 
-## Gap, Russian in chats (`public/gap/`)
+## Gap, Russian on the streets of Tashkent (`public/gap/`)
 
-A standalone app at `/gap/` (plain HTML, CSS and JS, no build step). People write to the learner in Russian
-(Dima, Aunt Galya, Rustam aka, Anna from HR) and the learner replies: pick, build from words, type
-(Latin is turned into Cyrillic), say it into the mic, or answer about a voice message. Padej-bot explains
-Russian cases through Uzbek suffixes (-da = в … -е, -dan = из … -а, menda bor = у меня есть).
+A standalone app at `/gap/` (plain HTML, CSS and JS, no build step). The learner walks a map of Tashkent;
+every place is an illustrated scene where someone speaks Russian to them (Dima at the university, Aunt Galya in
+the mahalla, Rustam aka in his taxi, Anna at a job interview). Replies: pick, build from word tiles, type
+(Latin turns into Cyrillic), say it into the mic, or answer about a voice message. Padej-bot explains Russian
+cases through Uzbek suffixes and hands out a stamp for each rule (-da = в … -е, -dan = из … -а, menda bor = у меня есть).
 
-- `gap/content.js` is the whole course: contacts, episodes (`order`), lines and rule cards. Add an episode
-  by adding it to `episodes` and its id to `order`; the next person writes when the previous chat ends.
+- `gap/content.js` is the whole course: people, scenes (`order`), lines and rule stamps.
+- `gap/art.js` draws the scenes and people as SVG; `gap/gap.js` is the app.
 - Progress lives in localStorage `gap.v1` and syncs to c-ID through `assets/js/cidsync.js` (`gapMerge`).
-- Voices use the browser's Russian speech voice; the mic uses the browser's speech recognition
-  (the site's Permissions-Policy allows the microphone for this origin).
 
 ## Reja, the study and life planner (`public/reja/`)
 

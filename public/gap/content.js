@@ -19,7 +19,7 @@ window.GAP = {
 
   episodes: {
     /* ---------------- Дима 1: tanishuv ---------------- */
-    d1: { who: 'dima', title: { u: 'Tanishuv', e: 'Meeting' }, lines: [
+    d1: { scene: 'uni', who: 'dima', title: { u: 'Tanishuv', e: 'Meeting' }, lines: [
       { w: 'them', r: 'Привет! 👋 Я Дима, из твоей группы.', u: 'Salom! 👋 Men Dima, guruhingdanman.', e: 'Hi! 👋 I’m Dima, from your group.' },
       { w: 'them', r: 'А тебя как зовут?', u: 'Sening isming nima?', e: 'And what’s your name?' },
       { w: 'me', k: 'pick', o: [
@@ -59,7 +59,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Тётя Галя 1: qo‘shni ---------------- */
-    g1: { who: 'galya', title: { u: 'Yangi qo‘shni', e: 'The new neighbour' }, lines: [
+    g1: { scene: 'home', who: 'galya', title: { u: 'Yangi qo‘shni', e: 'The new neighbour' }, lines: [
       { w: 'sys', u: 'Yangi suhbat: qo‘shningiz sizga yozdi', e: 'New chat: your neighbour wrote to you' },
       { w: 'them', r: 'Здравствуйте! Вы живёте в пятой квартире, да?', u: 'Assalomu alaykum! Siz beshinchi xonadonda yashaysizmi?', e: 'Hello! You live in flat five, right?' },
       { w: 'them', r: 'Я Галина Петровна, ваша соседка. Можно просто тётя Галя 🙂', u: 'Men Galina Petrovna, qo‘shningizman. Shunchaki Galya opa deyavering 🙂', e: 'I’m Galina Petrovna, your neighbour. Just call me Aunt Galya 🙂' },
@@ -90,7 +90,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Дима 2: qayerda uchrashamiz ---------------- */
-    d2: { who: 'dima', title: { u: 'Qayerdasan?', e: 'Where are you?' }, lines: [
+    d2: { scene: 'metro', who: 'dima', title: { u: 'Qayerdasan?', e: 'Where are you?' }, lines: [
       { w: 'them', r: 'Привет! Ты где? 📍', u: 'Salom! Qayerdasan? 📍', e: 'Hi! Where are you? 📍' },
       { w: 'tip', u: '«Где?» = «Qayerda?». Javobda «в» yoki «на» + so‘z oxiri -е: в библиотеке, на улице. Xuddi «-da»: kutubxonada, ko‘chada.', e: '«Где?» = “Where?”. Answer with «в» or «на» + the ending -е: в библиотеке, на улице, like Uzbek -da.' },
       { w: 'me', k: 'pick', o: [
@@ -116,7 +116,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Рустам-ака: taksi ---------------- */
-    t1: { who: 'rustam', title: { u: 'Taksida', e: 'In the taxi' }, lines: [
+    t1: { scene: 'taxi', who: 'rustam', title: { u: 'Taksida', e: 'In the taxi' }, lines: [
       { w: 'sys', u: '🚕 Taksi chaqirildi. Haydovchi: Rustam aka', e: '🚕 Taxi booked. Driver: Rustam aka' },
       { w: 'them', r: 'Ассалому алейкум! Я подъехал, белый «Кобальт».', u: 'Assalomu alaykum! Yetib keldim, oq «Kobalt».', e: 'Hello! I’m here, a white Cobalt.' },
       { w: 'them', r: 'Куда едем?', u: 'Qayerga boramiz?', e: 'Where are we going?' },
@@ -143,7 +143,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Тётя Галя 2: bozor ---------------- */
-    g2: { who: 'galya', title: { u: 'Bozorga', e: 'To the bazaar' }, lines: [
+    g2: { scene: 'bazaar', who: 'galya', title: { u: 'Bozorga', e: 'To the bazaar' }, lines: [
       { w: 'them', r: 'Добрый день! Вы идёте на базар?', u: 'Xayrli kun! Bozorga ketyapsizmi?', e: 'Good afternoon! Are you going to the bazaar?' },
       { w: 'me', k: 'pick', o: [
         { r: 'Да, иду. Вам что-нибудь купить?', u: 'Ha, ketyapman. Sizga biror narsa olib kelaymi?', e: 'Yes, I am. Can I buy you anything?', ok: 1 },
@@ -168,7 +168,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Дима 3: ovozli xabarlar ---------------- */
-    d3: { who: 'dima', title: { u: 'Shanba rejalari', e: 'Saturday plans' }, lines: [
+    d3: { scene: 'evening', who: 'dima', title: { u: 'Shanba rejalari', e: 'Saturday plans' }, lines: [
       { w: 'them', v: 1, r: 'Слушай, в субботу идём в кино. Пойдёшь с нами?', u: 'Qara, shanba kuni kinoga boramiz. Biz bilan borasanmi?', e: 'Listen, we’re going to the cinema on Saturday. Will you come with us?' },
       { w: 'me', k: 'quiz', q: { u: 'Dima nimani taklif qilyapti?', e: 'What is Dima suggesting?' }, o: [
         { u: 'Shanba kuni kinoga borish', e: 'The cinema on Saturday', ok: 1 }, { u: 'Yakshanba kuni parkka borish', e: 'The park on Sunday' }, { u: 'Shanba kuni dars qilish', e: 'Studying on Saturday' } ] },
@@ -191,7 +191,7 @@ window.GAP = {
     ] },
 
     /* ---------------- Анна: ish suhbati ---------------- */
-    a1: { who: 'anna', title: { u: 'Ish suhbati', e: 'Job interview' }, lines: [
+    a1: { scene: 'office', who: 'anna', title: { u: 'Ish suhbati', e: 'Job interview' }, lines: [
       { w: 'sys', u: '💼 Siz «Silk Road Tours» turistik kompaniyasiga rezyume yubordingiz', e: '💼 You sent your CV to the “Silk Road Tours” travel company' },
       { w: 'them', r: 'Добрый день! Меня зовут Анна, я HR-менеджер. Спасибо за ваше резюме.', u: 'Xayrli kun! Mening ismim Anna, HR-menejerman. Rezyumeingiz uchun rahmat.', e: 'Good afternoon! My name is Anna, I’m the HR manager. Thank you for your CV.' },
       { w: 'them', r: 'Расскажите, пожалуйста, немного о себе.', u: 'Iltimos, o‘zingiz haqingizda biroz gapirib bering.', e: 'Please tell me a little about yourself.' },

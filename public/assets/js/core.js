@@ -282,7 +282,7 @@
         P('nav.brand', 'Brand kit', r + 'brand.html', 'palette', null, 'pages'),
         P('nav.links', 'Links', r + 'links.html', 'link', null, 'pages'),
         { t: 'Vaqt', s: t('pd.vaqt.tag', 'Focus garden & time tracker'), href: r + 'vaqt/index.html', ic: 'leaf', c: 'var(--green)', g: 'products' },
-        { t: 'Gap', s: t('pd.gap.tag', 'Russian in chats'), href: r + 'gap/', ic: 'quote', c: 'var(--rose)', g: 'products' },
+        { t: 'Gap', s: t('pd.gap.tag', 'Russian on the streets of Tashkent'), href: r + 'gap/', ic: 'quote', c: 'var(--rose)', g: 'products' },
         { t: 'ClivEdu Class', s: t('pd.class.tag', 'The live classroom'), href: r + 'products/class.html', ic: 'cap', c: 'var(--turq)', g: 'products' },
         { t: 'Sprachwerk', s: t('pd.sprachwerk.tag', 'German, engineered'), href: r + 'products/sprachwerk.html', ic: 'globe', c: 'var(--gold)', g: 'products' },
         { t: 'Reja', s: t('pd.reja.tag', 'Study & life planner'), href: r + 'reja/', ic: 'calendar', c: 'var(--violet)', g: 'products' },

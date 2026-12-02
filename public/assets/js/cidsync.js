@@ -83,7 +83,7 @@
     return out;
   }
 
-  /* Gap (Russian in chats): finished episodes, saved phrases, study days and seen rule cards from both devices.
+  /* Gap (Russian in Tashkent): finished episodes, saved phrases, study days and seen rule cards from both devices.
      A finished episode keeps its best stars; an episode in progress keeps the copy that got further. */
   function gapMerge(a, b) {
     if (!a) return b; if (!b) return a;
