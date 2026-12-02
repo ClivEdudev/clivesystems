@@ -120,6 +120,133 @@
   }
 
 
+
+  /* ---------------- gestures (phones): swipe back, swipe chats, pull sheets down ---------------- */
+  /* a horizontal drag that locks its direction after a few pixels, so vertical scrolling still works */
+  function hdrag(el, o) {
+    var st = null;
+    el.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || (o.can && !o.can(e))) { st = null; return; }
+      var p = e.touches[0]; st = { x: p.clientX, y: p.clientY, t: Date.now(), lock: 0, dx: 0 };
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (!st) return; var p = e.touches[0], dx = p.clientX - st.x, dy = p.clientY - st.y;
+      if (!st.lock) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.2 && (!o.dir || o.dir * dx > 0)) { st.lock = 1; o.start && o.start(dx); } else { st = null; return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      st.dx = dx; st.v = dx / Math.max(1, Date.now() - st.t); o.move(dx);
+    }, { passive: false });
+    function end() { if (!st) return; var s0 = st; st = null; if (s0.lock) o.end(s0.dx, s0.dx / Math.max(1, Date.now() - s0.t)); }
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  }
+  function noSwipe(e) { return e.target.closest && e.target.closest('input,textarea,pre,.stg,.vw,.recb,.cmr,.ep,.flt,[contenteditable]'); }
+  /* like Telegram: drag a chat to the right to go back to the list */
+  function backSwipe() {
+    var main = $('#main'); if (!main) return;
+    var W = 0;
+    hdrag(main, {
+      dir: 1,
+      can: function (e) { return innerWidth < 860 && app.classList.contains('open') && !S.sel && !S.rec && !noSwipe(e) && !$('.sheet') && !$('.cm'); },
+      start: function () { W = innerWidth; app.classList.add('swiping'); app.style.setProperty('--sx', '0px'); },
+      move: function (dx) { dx = Math.max(0, dx); app.style.setProperty('--sx', dx + 'px'); app.style.setProperty('--sp', (dx / W).toFixed(3)); },
+      end: function (dx, v) {
+        var go = dx > W * 0.33 || (v > 0.45 && dx > 40);
+        app.classList.add('settle'); app.style.setProperty('--sx', (go ? W : 0) + 'px'); app.style.setProperty('--sp', go ? 1 : 0);
+        setTimeout(function () { app.classList.remove('swiping', 'settle'); app.style.removeProperty('--sx'); app.style.removeProperty('--sp'); if (go) { S.swiped = 1; location.hash = ''; } }, 230);
+        if (go) { tipDone('swipeBack'); if (navigator.vibrate) navigator.vibrate(6); }
+      }
+    });
+  }
+  /* swipe a chat row: left archives it, right marks it read / unread */
+  function rowSwipe(r, c) {
+    var act = null, kind = '';
+    hdrag(r, {
+      can: function () { return !S.q; },
+      start: function (dx) {
+        kind = dx < 0 ? (c.kind === 'saved' ? '' : 'arch') : 'read'; if (!kind) return;
+        act = document.createElement('div'); act.className = 'ract ' + (dx < 0 ? 'l' : 'r');
+        var rd = c.unread || c.mentions;
+        act.innerHTML = kind === 'arch' ? ic('archive') + '<b>' + esc(c.archived ? t('unarchive') : t('archive')) + '</b>' : ic(rd ? 'read' : 'unread') + '<b>' + esc(rd ? t('markRead') : t('markUnread')) + '</b>';
+        act.style.top = r.offsetTop + 'px'; act.style.height = r.offsetHeight + 'px';
+        r.parentNode.insertBefore(act, r); r.classList.add('sw');
+      },
+      move: function (dx) { if (!act) return; dx = kind === 'arch' ? Math.min(0, dx) : Math.max(0, dx); dx = Math.sign(dx) * Math.min(Math.abs(dx), 160); r.style.transform = 'translateX(' + dx + 'px)'; act.classList.toggle('go', Math.abs(dx) > 80); },
+      end: function (dx) {
+        if (!act) return; var go = Math.abs(dx) > 80, a = act; act = null;
+        r.style.transition = 'transform .25s var(--eo)'; r.style.transform = go && kind === 'arch' ? 'translateX(-100%)' : '';
+        r._swiped = Date.now();
+        setTimeout(function () {
+          a.remove(); r.style.transition = ''; r.classList.remove('sw');
+          if (!go) return;
+          tipDone('rowSwipe'); if (navigator.vibrate) navigator.vibrate(8);
+          if (kind === 'arch') { setM(c, { archived: !c.archived }); toast(c.archived ? t('archivedOk') : t('unarchivedOk'), function () { setM(c, { archived: !c.archived }); }); }
+          else if (c.unread || c.mentions) { c.unread = 0; c.mentions = 0; renderList(); badge(); DB.markRead(c.id).catch(function () {}); }
+          else if (c.last) { c.unread = 1; renderList(); badge(); DB.setMember(c.id, { last_read_at: new Date(new Date(c.last.at).getTime() - 1000).toISOString() }).catch(function () {}); }
+        }, 250);
+      }
+    });
+    r.addEventListener('click', function (e) { if (r._swiped && Date.now() - r._swiped < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+  /* settings: drag right to go back a page */
+  function setSwipe(p) {
+    hdrag(p, {
+      dir: 1, can: function (e) { return touch && !noSwipe(e); },
+      move: function (dx) { p.style.transition = 'none'; p.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; },
+      end: function (dx, v) {
+        p.style.transition = ''; p.style.transform = '';
+        if (dx > 90 || (v > 0.45 && dx > 40)) { var b = $('#spb', p); if (b) b.click(); }
+      }
+    });
+  }
+  /* sheets on phones: pull down from the top to close */
+  function sheetDrag(sh) {
+    var sin = $('.sin', sh), st = null;
+    sin.addEventListener('touchstart', function (e) { if (sin.scrollTop > 0 || noSwipe(e) || e.target.closest('canvas')) { st = null; return; } st = { y: e.touches[0].clientY, x: e.touches[0].clientX, t: Date.now(), lock: 0, dy: 0 }; }, { passive: true });
+    sin.addEventListener('touchmove', function (e) {
+      if (!st) return; var dy = e.touches[0].clientY - st.y, dx = e.touches[0].clientX - st.x;
+      if (!st.lock) { if (Math.abs(dy) < 8) return; if (dy > 0 && dy > Math.abs(dx)) st.lock = 1; else { st = null; return; } }
+      if (e.cancelable) e.preventDefault(); st.dy = Math.max(0, dy); sin.style.transition = 'none'; sin.style.transform = 'translateY(' + st.dy + 'px)';
+    }, { passive: false });
+    sin.addEventListener('touchend', function () {
+      if (!st || !st.lock) { st = null; return; } var dy = st.dy, v = dy / Math.max(1, Date.now() - st.t); st = null;
+      sin.style.transition = ''; if (dy > 110 || v > 0.5) { sin.style.transform = 'translateY(110%)'; close(sh); } else sin.style.transform = '';
+    });
+  }
+
+  /* ---------------- speed: messages of likely chats are fetched before you open them ---------------- */
+  var pf = {};
+  async function prefetch(id) {
+    var c = S.byId[id]; if (!c || S.msgs[id] || pf[id]) return; pf[id] = 1;
+    try { var rows = await DB.messages(id, null, c.cleared_at); if (S.msgs[id]) return; rows.reverse(); await enrich(rows); if (!S.msgs[id]) { S.msgs[id] = rows; S.more[id] = rows.length === 40; } } catch (e) {} finally { delete pf[id]; }
+  }
+  function prefetchTop() {
+    var list = S.chats.filter(function (c) { return !c.archived; }).slice(0, 8);
+    list.sort(function (a, b) { return (b.unread ? 1 : 0) - (a.unread ? 1 : 0); });
+    list.slice(0, 6).reduce(function (p, c) { return p.then(function () { return prefetch(c.id); }); }, new Promise(function (ok) { setTimeout(ok, 900); }));
+  }
+
+  /* ---------------- tips: one short hint at a time, each shown once ---------------- */
+  function tipsSeen() { try { return JSON.parse(localStorage.getItem('clivo.tips') || '{}'); } catch (e) { return {}; } }
+  function tipDone(k) { var o = tipsSeen(); if (o[k]) return; o[k] = 1; try { localStorage.setItem('clivo.tips', JSON.stringify(o)); } catch (e) {} var c = $('#tipc'); if (c && c.getAttribute('data-k') === k) c.remove(); }
+  var tipT = 0;
+  function tip(k, text, icn) {
+    if (tipsSeen()[k] || $('#tipc') || localStorage.getItem('clivo.notips')) return;
+    clearTimeout(tipT);
+    tipT = setTimeout(function () {
+      if (tipsSeen()[k] || $('#tipc') || $('.sheet')) return;
+      var d = document.createElement('div'); d.className = 'tipc'; d.id = 'tipc'; d.setAttribute('data-k', k); d.setAttribute('role', 'status');
+      d.innerHTML = '<span class="tpi">' + ic(icn || 'help') + '</span><p>' + text + '</p><button class="btn sm" id="tipok">' + esc(t('gotIt')) + '</button>';
+      document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add('on'); });
+      $('#tipok', d).onclick = function () { d.classList.remove('on'); tipDone(k); setTimeout(function () { d.remove(); }, 250); };
+    }, 1400);
+  }
+  function tipsFor(where) {
+    if (where === 'list') { if (touch) tip('rowSwipe', esc(t('tipRow')), 'archive'); else tip('ctrlk', esc(t('tipCtrlK')), 'search'); }
+    if (where === 'chat') { if (touch && innerWidth < 860) tip('swipeBack', esc(t('tipBack')), 'back'); else tip('holdMsg', esc(t('tipHold')), 'more'); if (tipsSeen().swipeBack || !touch) tip(touch ? 'holdMsg' : 'mention', esc(touch ? t('tipHold') : t('tipMention')), touch ? 'more' : 'msg'); }
+  }
+
   /* ---------------- coming from a project: "talk about this" and screenshots ----------------
      A project hands over { app, name, topic, url, chat, help, img } either through IndexedDB
      (same site) or the address (#share=..., from Sprachwerk and ClivEdu Class). */
@@ -227,6 +354,8 @@
     if (!localStorage.getItem('clivo.rules')) rulesSheet();
     route();
     takeShare();
+    prefetchTop();
+    tipsFor('list');
   }
   function shell() {
     var me = DB.me;
@@ -251,6 +380,7 @@
     $$('#flt button').forEach(function (b) { b.onclick = function () { S.filter = b.getAttribute('data-f'); $$('#flt button').forEach(function (x) { x.classList.toggle('on', x === b); }); S.listOk = 0; renderList(); }; });
     UI.hold($('#b-new'), function (e) { UI.menu([{ ic: 'msg', t: t('newChat'), act: newChatSheet }, { ic: 'users', t: t('newGroup'), act: groupSheet }, { ic: 'save', t: t('saved'), act: openSavedChat }], { x: e.clientX, y: e.clientY }); });
     emptyMain();
+    backSwipe(); setSwipe($('#setp'));
   }
   function emptyMain() {
     if (S.cur) return;
@@ -271,7 +401,9 @@
 
   /* ---------------- the chat list ---------------- */
   function who(uid) { return uid === DB.me.id ? t('you') : ((S.people[uid] || {}).name || '').split(' ')[0]; }
+  function draftOf(id) { var d = ''; try { d = localStorage.getItem('clivo.d.' + id) || ''; } catch (e) {} return d.trim(); }
   function preview(c) {
+    var dr = S.cur !== c.id && draftOf(c.id); if (dr) return '<b class="drf">' + esc(t('draft')) + ':</b> ' + esc(UI.plain(dr).slice(0, 80));
     var l = c.last; if (!l) return '<i>' + esc(c.kind === 'saved' ? t('savedP') : c.about || (c.kind === 'dm' ? t('sayHi') : '')) + '</i>';
     var tp = S.typing[c.id]; if (tp && Object.keys(tp).some(function (k) { return tp[k].until > Date.now(); })) return '<em class="ty">' + esc(t('typing')) + '</em>';
     var w = l.user_id === DB.me.id ? t('you') + ': ' : (c.kind !== 'dm' && c.kind !== 'saved' && l.user_id && S.people[l.user_id] ? who(l.user_id) + ': ' : '');
@@ -304,6 +436,8 @@
     var h = '';
     if (S.archive) h += '<button class="arch back" id="arch">' + ic('back') + '<span>' + esc(t('archived')) + '</span></button>';
     else if (arch.length && !S.q) { var au = arch.reduce(function (a, c) { return a + (c.unread || 0); }, 0); h += '<button class="arch" id="arch">' + ic('archive') + '<span>' + esc(t('archived')) + ' <small>' + arch.length + '</small></span>' + (au ? '<em>' + au + '</em>' : '') + '</button>'; }
+    var unc = rows.filter(function (c) { return c.unread || c.mentions; });
+    if (S.filter === 'unread' && unc.length > 1) h += '<button class="arch allrd" id="allrd">' + ic('read') + '<span>' + esc(t('markAllRead')) + ' <small>' + unc.length + '</small></span></button>';
     h += rows.map(rowHTML).join('');
     if (!rows.length) h += '<p class="muted c lempty">' + esc(S.q ? t('nothingFound') : S.filter === 'unread' ? t('allRead') : t('noChats')) + '</p>';
     var before = {}, unr = {}, moving = PR.get('motion') && box.offsetParent && S.listOk;
@@ -323,7 +457,12 @@
       });
     }
     var a = $('#arch'); if (a) a.onclick = function () { S.archive = !S.archive; S.listOk = 0; renderList(); };
-    $$('#list .row[data-c]').forEach(function (r) { var c = S.byId[r.getAttribute('data-c')]; UI.hold(r, function (e) { chatMenu(c, e, r); }); });
+    $$('#list .row[data-c]').forEach(function (r) {
+      var c = S.byId[r.getAttribute('data-c')]; UI.hold(r, function (e) { chatMenu(c, e, r); });
+      r.addEventListener(touch ? 'touchstart' : 'mouseenter', function () { prefetch(c.id); }, { passive: true });
+      if (touch) rowSwipe(r, c);
+    });
+    var ar = $('#allrd'); if (ar) ar.onclick = function () { unc.forEach(function (c) { c.unread = 0; c.mentions = 0; DB.markRead(c.id).catch(function () {}); }); renderList(); badge(); toast(t('allMarked')); };
   }
   var pplT = 0;
   function searchAll() {
@@ -409,7 +548,7 @@
     var h = (location.hash || '').slice(1).split('/');
     if (h[0] === 'to' && h[1]) { var sc = slugChat(decodeURIComponent(h[1])); history.replaceState(null, '', '#' + (sc ? 'c/' + sc.id : '')); if (sc) openChat(sc.id); else route(); return; }
     if (h[0] === 'c' && h[1]) openChat(h[1]);
-    else { var was = app.classList.contains('open') && innerWidth < 860; leaveChatView(); emptyMain(); renderList(); if (was) anim($('#side'), 'enter'); }
+    else { var was = app.classList.contains('open') && innerWidth < 860 && !S.swiped; S.swiped = 0; leaveChatView(); emptyMain(); renderList(); if (was) anim($('#side'), 'enter'); }
   }
   function leaveChatView() { if (S.rec) { S.rec.cancel(); S.rec = null; } S.cur = null; S.sel = null; S.search = null; DB.watch(null); }
   window.addEventListener('hashchange', route);
@@ -433,7 +572,7 @@
       '<button class="jump at" id="jat" hidden aria-label="@">@</button>' +
       (canPost(c) ? '<div class="cmp" id="cmp"><div class="bar" id="rbar" hidden></div><div class="mnt" id="mnt" hidden></div><div class="cin" id="cin"></div></div>'
         : '<div class="cmp ro">' + (c.kind === 'channel' ? '<button class="btn sm" id="chmute">' + ic(isMuted(c) ? 'bell' : 'mute') + esc(isMuted(c) ? t('unmute') : t('mute')) + '</button>' : esc(t('bannedNote'))) + '</div>');
-    if (fresh) anim($('#main'), 'enter');
+    if (fresh) { anim($('#main'), 'enter'); tipsFor('chat'); }
     header();
     pinnedBar();
     if (canPost(c)) composer(c);
@@ -696,8 +835,8 @@
     });
     if (touch && PR.get('swipeReply')) {
       bub.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sw = false; }, { passive: true });
-      bub.addEventListener('touchmove', function (e) { var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if (!sw && mx > 14 && Math.abs(my) < 18) sw = true; if (sw && !m.deleted_at && canPost(c)) { dx = Math.max(0, Math.min(mx, 90)); el.style.transform = 'translateX(' + dx + 'px)'; el.classList.toggle('swr', dx > 60); } }, { passive: true });
-      bub.addEventListener('touchend', function () { if (sw) { el.style.transform = ''; el.classList.remove('swr'); if (dx > 60) setReply(m); } sw = false; });
+      bub.addEventListener('touchmove', function (e) { var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if (!sw && mx < -14 && Math.abs(my) < 18) sw = true; if (sw && !m.deleted_at && canPost(c)) { dx = Math.max(-90, Math.min(mx, 0)); el.style.transform = 'translateX(' + dx + 'px)'; el.classList.toggle('swr', dx < -60); } }, { passive: true });
+      bub.addEventListener('touchend', function () { if (sw) { el.style.transform = ''; el.classList.remove('swr'); if (dx < -60) { setReply(m); if (navigator.vibrate) navigator.vibrate(8); } } sw = false; });
     }
     if (!touch && !m.deleted_at) {
       var hv = document.createElement('span'); hv.className = 'hov';
@@ -763,6 +902,7 @@
   /* the message menu: right-click, press and hold, or ⋯ */
   function msgMenu(m, el, e) {
     if (m.deleted_at) return;
+    tipDone('holdMsg');
     var c = S.byId[S.cur], mine = m.user_id === DB.me.id, owner = DB.me.role === 'owner', grp = c.kind !== 'dm' && c.kind !== 'saved';
     var sel = !touch && window.getSelection && String(window.getSelection()) && el.contains(window.getSelection().anchorNode) ? String(window.getSelection()) : '';
     var pinned = c.pinned_msg === m.id, poster = canPost(c);
@@ -855,11 +995,11 @@
       '<div class="tw"><textarea id="tx" rows="1" placeholder="' + esc(c.kind === 'channel' ? t('broadcast') : t('write')) + '" maxlength="4000"' + (PR.get('spell') ? '' : ' spellcheck="false"') + '></textarea>' +
       '<button class="ib emb" id="b-emo" aria-label="Emoji" title="Emoji">' + ic('smile') + '</button></div>' +
       '<button class="sendb" id="b-send" aria-label="' + esc(t('send')) + '">' + ic('send', 'snd') + ic('mic', 'mc') + '</button>';
-    var tx = $('#tx'), draft = sessionStorage.getItem('clivo.d.' + c.id);
+    var tx = $('#tx'), draft = localStorage.getItem('clivo.d.' + c.id);
     if (draft) tx.value = draft;
     grow(tx); sendState();
     tx.addEventListener('input', function () {
-      grow(tx); sendState(); sessionStorage.setItem('clivo.d.' + c.id, tx.value);
+      grow(tx); sendState(); localStorage.setItem('clivo.d.' + c.id, tx.value);
       if (Date.now() - lastTyping > 2500 && tx.value.trim()) { lastTyping = Date.now(); DB.typing(c.id, DB.me.name.split(' ')[0]); }
       mentionPop();
     });
@@ -931,7 +1071,7 @@
     var tx = $('#tx'), body = tx.value.trim(), c = S.byId[S.cur]; if (!body || !c) return;
     anim($('#b-send'), 'fly');
     if (S.editing) {
-      var em = S.editing; S.editing = null; replyBar(); tx.value = ''; grow(tx); sendState(); sessionStorage.removeItem('clivo.d.' + c.id);
+      var em = S.editing; S.editing = null; replyBar(); tx.value = ''; grow(tx); sendState(); localStorage.removeItem('clivo.d.' + c.id);
       if (body === em.body) return;
       var old = em.body; em.body = body; em.edited_at = new Date().toISOString(); redraw(em.id);
       try { await DB.edit(em.id, body); } catch (e) { em.body = old; redraw(em.id); toast(errText(e)); }
@@ -943,7 +1083,7 @@
     if (silent) data.silent = true;
     S.ment[c.id] = [];
     var reply = S.reply; S.reply = null; replyBar();
-    tx.value = ''; grow(tx); sendState(); sessionStorage.removeItem('clivo.d.' + c.id); $('#mnt').hidden = true;
+    tx.value = ''; grow(tx); sendState(); localStorage.removeItem('clivo.d.' + c.id); $('#mnt').hidden = true;
     post(c, 'text', body, data, reply ? reply.id : null);
   }
   async function post(c, kind, body, data, replyTo) {
@@ -1249,6 +1389,7 @@
     sh.addEventListener('click', function (e) { if (e.target === sh || e.target.closest('[data-x]')) close(sh); });
     document.body.appendChild(sh);
     requestAnimationFrame(function () { sh.classList.add('on'); });
+    if (touch) sheetDrag(sh);
     var f = $('input:not([type=checkbox]),textarea', sh); if (f && !touch) setTimeout(function () { f.focus(); }, 80);
     return sh;
   }
@@ -1410,8 +1551,8 @@
   }
 
   /* ---------------- settings ---------------- */
-  var SETPAGES = ['profile', 'appearance', 'chats', 'notifications', 'privacy', 'data', 'language', 'keys'];
-  var SETIC = { profile: 'user', appearance: 'palette', chats: 'msg', notifications: 'bell', privacy: 'lock', data: 'data', language: 'globe', keys: 'kbd' };
+  var SETPAGES = ['profile', 'appearance', 'chats', 'notifications', 'privacy', 'data', 'language', 'help', 'keys'];
+  var SETIC = { profile: 'user', appearance: 'palette', chats: 'msg', notifications: 'bell', privacy: 'lock', data: 'data', language: 'globe', help: 'help', keys: 'kbd' };
   function sw(k, label, desc) { return '<label class="srow"><span><b>' + esc(label) + '</b>' + (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span><input type="checkbox" class="tg" data-k="' + k + '"' + (PR.get(k) ? ' checked' : '') + '></label>'; }
   function seg(k, opts, cur, srv) { return '<div class="seg" data-' + (srv ? 'srv' : 'seg') + '="' + k + '">' + opts.map(function (o) { return '<button data-v="' + esc(o[0]) + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
   function slider(k, min, max, step, unit) { return '<div class="sld"><input type="range" data-r="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + PR.get(k) + '"><output>' + PR.get(k) + unit + '</output></div>'; }
@@ -1474,6 +1615,11 @@
         '<button class="sl" id="clre">' + ic('smile') + '<span>' + esc(t('clearRecentEmoji')) + '</span></button><button class="sl warn" id="rst">' + ic('palette') + '<span>' + esc(t('resetLook')) + '</span></button></div>';
     }
     if (page === 'language') h = '<div class="sgrp">' + [['uz', 'O‘zbekcha'], ['en', 'English'], ['ru', 'Русский']].map(function (l) { return '<button class="sl" data-lang="' + l[0] + '"><span>' + l[1] + '</span>' + (lang() === l[0] ? ic('check', 'nx') : '') + '</button>'; }).join('') + '</div>';
+    if (page === 'help') {
+      var G = [['back', 'g_back', 'g_backD'], ['send', 'g_reply', 'g_replyD'], ['archive', 'g_row', 'g_rowD'], ['more', 'g_hold', 'g_holdD'], ['heart', 'g_dbl', 'g_dblD'], ['down', 'g_sheet', 'g_sheetD'], ['msg', 'g_draft', 'g_draftD'], ['search', 'g_find', 'g_findD'], ['orbit', 'g_proj', 'g_projD']];
+      h = '<p class="lh">' + esc(t('gestures')) + '</p><div class="sgrp gst">' + G.map(function (g) { return '<div class="gi">' + ic(g[0]) + '<span><b>' + esc(t(g[1])) + '</b><small>' + esc(t(g[2])) + '</small></span></div>'; }).join('') + '</div>' +
+        '<div class="sgrp"><label class="srow"><span><b>' + esc(t('showTips')) + '</b></span><input type="checkbox" class="tg" id="tipon"' + (localStorage.getItem('clivo.notips') ? '' : ' checked') + '></label><button class="sl" id="tipre">' + ic('clean') + '<span>' + esc(t('tipsAgain')) + '</span></button></div>';
+    }
     if (page === 'keys') h = '<div class="sgrp keys">' + [['Ctrl K', t('k_search')], ['Ctrl F', t('k_find')], ['Alt ↑ / ↓', t('k_switch')], ['↑', t('k_edit')], ['Esc', t('k_esc')], ['Ctrl Enter', t('k_send')], ['Shift Enter', t('k_newline')], ['Ctrl B', t('k_bold')], ['Ctrl I', t('k_italic')], ['Ctrl Shift X', t('k_strike')], ['Ctrl Shift M', t('k_mono')], ['Ctrl Shift P', t('k_spoiler')], [t('rightClick'), t('k_menu')]].map(function (k) { return '<div class="srow"><span>' + esc(k[1]) + '</span><kbd>' + esc(k[0]) + '</kbd></div>'; }).join('') + '</div>';
     var dir = S.setPage && S.setPage !== page ? (page === 'main' ? 'pb' : 'pf') : '';
     S.setPage = page;
@@ -1482,6 +1628,8 @@
     p.scrollTop = 0;
     $('#spb', p).onclick = function () { if (page === 'main') { p.classList.remove('on'); S.setPage = null; setTimeout(function () { p.hidden = true; }, 200); } else openSettings('main'); };
     $$('[data-go]', p).forEach(function (b) { b.onclick = function () { openSettings(b.getAttribute('data-go')); }; });
+    var tpo = $('#tipon', p); if (tpo) tpo.onchange = function () { if (tpo.checked) localStorage.removeItem('clivo.notips'); else localStorage.setItem('clivo.notips', '1'); };
+    var tpr = $('#tipre', p); if (tpr) tpr.onclick = function () { localStorage.removeItem('clivo.tips'); localStorage.removeItem('clivo.notips'); if (tpo) tpo.checked = true; toast('✓'); };
     $$('input.tg[data-k]', p).forEach(function (i) { i.onchange = function () { PR.set(i.getAttribute('data-k'), i.checked); afterPref(i.getAttribute('data-k')); }; });
     $$('[data-seg]', p).forEach(function (g) { $$('button', g).forEach(function (b) { b.onclick = function () { $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); PR.set(g.getAttribute('data-seg'), b.getAttribute('data-v')); afterPref(g.getAttribute('data-seg')); }; }); });
     $$('[data-srv]', p).forEach(function (g) { $$('button', g).forEach(function (b) { b.onclick = async function () { var k = g.getAttribute('data-srv'), v = b.getAttribute('data-v'); if (k === 'show_seen') v = v === '1'; try { var f = {}; f[k] = v; await DB.updateMe(f); $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); toast('✓'); } catch (e) { toast(errText(e)); } }; }); });
@@ -1499,7 +1647,7 @@
     $$('[data-av]', p).forEach(function (b) { b.onclick = async function () { var a = b.getAttribute('data-av') || null; try { await DB.updateMe({ avatar: a }); $$('[data-av]', p).forEach(function (x) { x.classList.toggle('on', x === b); }); $('#b-me').innerHTML = avatar(DB.me, 36); $('.prof .av', p).outerHTML = avatar(DB.me, 96); } catch (e) { toast(errText(e)); } }; });
     var nt = $('#nton', p); if (nt) nt.onchange = function () { if (nt.checked && Notification.permission !== 'granted') Notification.requestPermission().then(function (r) { localStorage.setItem('clivo.notif', r === 'granted' ? 'on' : 'off'); nt.checked = r === 'granted'; }); else localStorage.setItem('clivo.notif', nt.checked ? 'on' : 'off'); };
     var ts = $('#tsnd', p); if (ts) ts.onclick = function () { UI.sound('in'); setTimeout(function () { UI.sound('mention'); }, 500); };
-    var clrd = $('#clrd', p); if (clrd) clrd.onclick = function () { Object.keys(sessionStorage).forEach(function (k) { if (/^clivo\.d\./.test(k)) sessionStorage.removeItem(k); }); toast('✓'); };
+    var clrd = $('#clrd', p); if (clrd) clrd.onclick = function () { Object.keys(localStorage).forEach(function (k) { if (/^clivo\.d\./.test(k)) localStorage.removeItem(k); }); renderList(); toast('✓'); };
     var clrh = $('#clrh', p); if (clrh) clrh.onclick = function () { localStorage.removeItem(HKEY + '.' + DB.me.id); toast('✓'); };
     var clre = $('#clre', p); if (clre) clre.onclick = function () { localStorage.removeItem('clivo.emoji'); toast('✓'); };
     var rst = $('#rst', p); if (rst) rst.onclick = async function () { if (await confirmBox(t('resetLook'), t('resetQ'), t('reset'), true)) { PR.reset(); openSettings('appearance'); } };

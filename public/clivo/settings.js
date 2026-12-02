@@ -25,7 +25,7 @@
     r.style.setProperty('--acc', a); r.style.setProperty('--mine1', a); r.style.setProperty('--mine2', a);
     r.style.setProperty('--br', P.radius + 'px'); r.style.setProperty('--fs', P.text + 'px');
     r.classList.toggle('dense', P.density === 'compact');
-    r.classList.toggle('still', !P.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+    r.classList.toggle('still', !P.motion);
     r.classList.toggle('nopv', !P.previews);
     r.classList.toggle('noav', !P.listAvatars);
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th === 'light' ? '#FFFFFF' : '#0A0A0A';

@@ -266,7 +266,6 @@ a{color:inherit;text-decoration:none}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:90;padding:10px 12px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);font-weight:700;transition:.22s;max-width:calc(100% - 32px)}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{border:0;background:none;color:var(--acc);font-weight:800;padding:4px 6px;border-radius:8px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ================================================================ Clivo 2 */
 :root{--br:20px;--fs:15.5px}
@@ -596,20 +595,22 @@ mark{background:var(--line2)}
 
 /* ---------------- motion: every action has a small, physical response ---------------- */
 :root{--eo:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.55,1)}
-@keyframes paneIn{from{transform:translateX(34%);opacity:.3}to{transform:none;opacity:1}}
-@keyframes paneUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
-@keyframes sideIn{from{transform:translateX(-22%);opacity:.4}to{transform:none;opacity:1}}
-@keyframes rowIn{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes paneIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes paneUp{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@keyframes headIn{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes footIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes sideIn{from{transform:translateX(-30%);opacity:.5}to{transform:none;opacity:1}}
+@keyframes rowIn{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes rowNew{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
-@keyframes msgUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-@keyframes inMine{0%{transform:translate(10px,18px) scale(.86);opacity:0}100%{transform:none;opacity:1}}
-@keyframes inTheirs{0%{transform:translate(-10px,10px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes msgUp{from{transform:translateY(34px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes inMine{0%{transform:translate(24px,40px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@keyframes inTheirs{0%{transform:translate(-24px,20px) scale(.75);opacity:0}100%{transform:none;opacity:1}}
 @keyframes msgOut{0%{opacity:1;transform:none}60%{opacity:0;transform:scale(.86)}100%{opacity:0;transform:scale(.86);height:0;margin:0;padding:0}}
 @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes fly{0%{transform:none}40%{transform:translate(14px,-14px) scale(.6);opacity:0}41%{transform:translate(-12px,12px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 @keyframes press{50%{transform:scale(.9)}}
-@keyframes pageF{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
-@keyframes pageB{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pageF{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes pageB{from{transform:translateX(-40%);opacity:0}to{transform:none;opacity:1}}
 @keyframes drop{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
 @keyframes rise{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -619,19 +620,19 @@ mark{background:var(--line2)}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 
 /* opening a chat: on phones it slides in like a page, on wide screens it settles in place */
-.main.enter{animation:paneIn .34s var(--eo)}
-@media(min-width:860px){.main.enter{animation:none}.main.enter>.chh,.main.enter>.msgs,.main.enter>.cmp{animation:paneUp .3s var(--eo) both}.main.enter>.msgs{animation-delay:.03s}.main.enter>.cmp{animation-delay:.06s}}
+.main.enter{animation:paneIn .36s var(--eo);box-shadow:-20px 0 40px rgba(0,0,0,.35)}
+@media(min-width:860px){.main.enter{animation:none;box-shadow:none}.main.enter>.chh{animation:headIn .32s var(--eo) both}.main.enter>.msgs{animation:paneUp .38s var(--eo) both}.main.enter>.cmp{animation:footIn .34s var(--eo) .05s both}}
 .side.enter{animation:sideIn .3s var(--eo)}
 /* the chat list: rows arrive in a quick cascade; a chat with news glides to its new place */
-.list.st .row[data-c]{animation:rowIn .34s var(--eo) both;animation-delay:calc(var(--k,0) * 22ms)}
+.list.st .row[data-c]{animation:rowIn .42s var(--eo) both;animation-delay:calc(var(--k,0) * 35ms)}
 .row.nw{animation:rowNew .3s var(--eo)}
 .row.lift{z-index:2;background:var(--card)}
 .r2>em.pop,.re.pop{animation:pop .36s var(--spring)}
 .row:active,.ib:active,.btn:active,.sl:active,.flt button:active{transform:scale(.96);transition:transform .08s}
 .flt button{transition:background .2s,color .2s,transform .12s}
 /* messages: the newest ones rise in on open; new ones pop from their side; deleted ones shrink away */
-.msg.st{animation:msgUp .4s var(--eo) both;animation-delay:calc(var(--k,0) * 18ms)}
-.msg.in .bub{animation:inTheirs .34s var(--spring) both;animation-delay:var(--ad,0s);transform-origin:0 100%}
+.msg.st{animation:msgUp .48s var(--eo) both;animation-delay:calc(.08s + var(--k,0) * 32ms)}
+.msg.in .bub{animation:inTheirs .45s var(--spring) both;animation-delay:var(--ad,0s);transform-origin:0 100%}
 .msg.in.mine .bub{animation-name:inMine;transform-origin:100% 100%}
 .msg.in .mav{animation:fade .3s both}
 .msg.out{animation:msgOut .3s var(--eo) forwards;overflow:hidden;pointer-events:none}
@@ -655,7 +656,7 @@ mark{background:var(--line2)}
 .cmr button{animation:zoom .26s var(--spring) both}.cmr button:nth-child(2){animation-delay:.02s}.cmr button:nth-child(3){animation-delay:.04s}.cmr button:nth-child(4){animation-delay:.06s}.cmr button:nth-child(5){animation-delay:.08s}.cmr button:nth-child(6){animation-delay:.1s}.cmr button:nth-child(n+7){animation-delay:.12s}
 .ep{animation:zoom .24s var(--spring);transform-origin:bottom left}
 /* settings pages slide forward and back */
-.spb.pf{animation:pageF .26s var(--eo)}.spb.pb{animation:pageB .26s var(--eo)}
+.spb.pf{animation:pageF .32s var(--eo)}.spb.pb{animation:pageB .32s var(--eo)}
 .setp{transition:transform .28s var(--eo),opacity .22s}
 /* photos open from small to full; toasts and banners spring */
 .lb{animation:fade .2s}.lb img{animation:zoom .3s var(--spring)}
@@ -691,3 +692,43 @@ a.srcl:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
 .stg button.on{border-color:var(--ink);background:var(--card)}
 .stg button.pop{animation:pop .3s var(--spring)}
 @media(max-width:600px){.shot,.shot img{max-height:30dvh}}
+
+/* scrollbars: thin, rounded and quiet; a little stronger when you point at them */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,currentColor 25%,transparent) transparent}}
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{border-radius:10px;border:3px solid transparent;background:color-mix(in srgb,currentColor 16%,transparent) padding-box}
+:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,currentColor 28%,transparent) padding-box}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,currentColor 45%,transparent) padding-box}
+::-webkit-scrollbar-thumb:active{background:color-mix(in srgb,currentColor 60%,transparent) padding-box}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+.flt,.ept,.stg,.cmr{scrollbar-width:none}.flt::-webkit-scrollbar,.ept::-webkit-scrollbar,.cmr::-webkit-scrollbar{display:none}
+
+/* ---------------- swipe back (phones): the list waits underneath the chat ---------------- */
+@media(max-width:859px){
+  .app.swiping .side{display:flex;position:fixed;inset:0;z-index:0;transform:translateX(calc((var(--sx,0px) - 100vw) * .28))}
+  .app.swiping .side::after{content:'';position:absolute;inset:0;background:#000;opacity:calc(.45 - var(--sp,0) * .45);pointer-events:none;z-index:30}
+  .app.swiping .main{position:fixed;inset:0;z-index:2;transform:translateX(var(--sx,0px));box-shadow:-14px 0 34px rgba(0,0,0,.45);animation:none}
+  .app.swiping.settle .main,.app.swiping.settle .side{transition:transform .23s var(--eo)}
+  .app.swiping.settle .side::after{transition:opacity .23s}
+}
+.main,.msgs{touch-action:pan-y pinch-zoom}
+.msg.swr .bub::before{left:auto;right:-34px}
+/* swipe actions on chat rows */
+.list{position:relative}
+.row.sw{z-index:1;background:var(--side)}
+.ract{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 22px;border-radius:16px;background:var(--card2);color:var(--sub);font-weight:800;font-size:.85rem;z-index:0;transition:background .15s,color .15s}
+.ract.l{justify-content:flex-end}.ract .i{width:22px;height:22px;transition:transform .2s var(--spring)}
+.ract.go{background:var(--ink);color:var(--bg)}.ract.go .i{transform:scale(1.2)}
+.drf{color:var(--bad);font-weight:700}
+.allrd{color:var(--ink)}
+/* sheets: a grab handle on phones */
+@media(hover:none){.sin{position:relative;padding-top:24px}.sin::before{content:'';position:absolute;top:8px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line2)}}
+/* tips */
+.tipc{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;width:min(440px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 22px 50px -18px rgba(0,0,0,.7);transform:translate(-50%,30px);opacity:0;transition:transform .45s var(--spring),opacity .25s}
+.tipc.on{transform:translate(-50%,0);opacity:1}
+.tipc p{margin:0;flex:1;font-size:.9rem;line-height:1.35}
+.tpi{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);animation:pop .5s var(--spring) .2s both}.tpi .i{width:19px;height:19px}
+/* the tips and gestures page */
+.gst{padding:4px}.gi{display:flex;align-items:center;gap:14px;padding:10px 12px}.gi>.i{width:22px;height:22px;flex:none;color:var(--sub)}
+.gi span{display:grid;gap:2px}.gi small{color:var(--sub);font-size:.8rem}
