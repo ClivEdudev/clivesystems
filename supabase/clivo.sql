@@ -360,7 +360,7 @@ insert into chats(kind, slug, title, about, emoji, color, official) values
   ('channel','clive','Clive Systems','News from Clive: new apps, updates and what is coming next.','🪐','#5B7CFF', true),
   ('group','lounge','Choyxona','The lounge of the orbit. Say hi, ask anything, share what you are working on.','🫖','#E2574C', true),
   ('group','english','English · ClivEdu Class','Lessons, homework questions and practice for Clive''s English groups.','🎓','#22CFC6', true),
-  ('group','russian','Русский · Gap','Practise Russian together. Gap scenes, Padej-bot stamps, questions about cases.','🗺️','#E2574C', true),
+  ('group','russian','Русский · Gap','Practise Russian together. Gap lessons, streaks, questions about endings and cases.','🗺️','#E2574C', true),
   ('group','german','Deutsch · Sprachwerk','German learners: Linie A1, Berlin missions and Sprachwerk questions.','🇩🇪','#F5C04A', true),
   ('group','vaqt','Vaqt · focus garden','Focus together, show your garden, keep each other going.','🌷','#3DDC97', true),
   ('group','reja','Reja · study planner','Deadlines, timetables and how you plan your week.','📅','#9B7BFF', true),

@@ -35,6 +35,7 @@
 
   var CSS = '.ck-ui{all:initial;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}' +
     '.ck-head{position:fixed;z-index:2147483000;width:50px;height:50px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:#0A0A0A;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -8px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .25s cubic-bezier(.34,1.45,.55,1),opacity .2s,left .38s cubic-bezier(.2,.8,.2,1),top .38s cubic-bezier(.2,.8,.2,1);animation:ck-in .5s cubic-bezier(.34,1.45,.55,1) both;opacity:.92}' +
+    'html[data-clivo=off] .ck-head{transform:scale(0)!important;opacity:0!important;pointer-events:none}' +
     '.ck-head.drag{transition:transform .2s;transform:scale(1.1);opacity:1;cursor:grabbing}' +
     '.ck-head:hover{opacity:1;transform:scale(1.06)}.ck-head:active{transform:scale(.94)}' +
     '.ck-head svg{width:28px;height:28px;display:block}' +

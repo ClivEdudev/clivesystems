@@ -87,6 +87,17 @@
      A finished episode keeps its best stars; an episode in progress keeps the copy that got further. */
   function gapMerge(a, b) {
     if (!a) return b; if (!b) return a;
+    if (a.v === 2 || b.v === 2) {   /* the sentence-building course */
+      if (a.v !== 2) return b; if (b.v !== 2) return a;
+      var o = clone(b); o.xp = Math.max(a.xp || 0, b.xp || 0);
+      o.done = Object.assign({}, a.done || {}, b.done || {});
+      Object.keys(a.done || {}).forEach(function (k) { var x = a.done[k], y = (b.done || {})[k]; if (y) o.done[k] = { n: Math.max(x.n || 0, y.n || 0), best: Math.max(x.best || 0, y.best || 0), t: Math.max(x.t || 0, y.t || 0) }; });
+      o.days = Object.assign({}, a.days || {}, b.days || {});
+      Object.keys(a.days || {}).forEach(function (d) { o.days[d] = Math.max(a.days[d] || 0, (b.days || {})[d] || 0); });
+      o.mist = Object.assign({}, a.mist || {}, b.mist || {});
+      ['name', 'lang', 'welcomed'].forEach(function (k) { if (!o[k] && a[k]) o[k] = a[k]; });
+      return o;
+    }
     var out = clone(b);
     ['ep', 'notes', 'days', 'seen', 'prog'].forEach(function (k) { out[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
     Object.keys(a.ep || {}).forEach(function (e) { var x = a.ep[e], y = (b.ep || {})[e]; if (y) out.ep[e] = { t: Math.min(x.t || 0, y.t || 0) || x.t || y.t, stars: Math.max(x.stars || 0, y.stars || 0), m: Math.min(x.m == null ? 99 : x.m, y.m == null ? 99 : y.m) }; });

@@ -1,253 +1,173 @@
-/* Gap: the course. Every chat is a person who writes to you in Russian.
-   Lines: w = who. 'them' (the contact), 'me' (your turn: k = pick | build | type | quiz), 'tip' (Padej-bot jumps in),
-   'card' (a grammar card), 'sys' (a note in the middle). r = Russian, u = Uzbek, e = English.
-   {name} is the learner's name (in Cyrillic inside Russian text). v:1 = a voice message.
-   In examples, [square brackets] mark the part to highlight. */
+/* Gap: the course. Russian built one sentence at a time, explained through the Uzbek you already speak.
+   Every unit is a bank of sentences: ru (Russian), u (Uzbek), e (English).
+   x = extra tiles that look right but are wrong (the app adds more from the unit).
+   alt = other correct word orders. [brackets] in ru mark an ending to choose; o = the wrong endings offered.
+   n = the note shown after the answer: the Uzbek twin of the Russian rule. {name} = the learner's name. */
 window.GAP = {
-  order: ['d1', 'g1', 'd2', 't1', 'g2', 'd3', 'a1'],
-
-  contacts: [
-    { id: 'dima', name: 'Дима', lat: 'Dima', c: '#2F7DE1', emoji: '🎧', voice: { pitch: 1, rate: 1 },
-      role: { u: 'Guruhdoshingiz, toshkentlik', e: 'Your groupmate from Tashkent' } },
-    { id: 'galya', name: 'Тётя Галя', lat: 'Tyotya Galya', c: '#C7364A', emoji: '🌷', voice: { pitch: 1.25, rate: 0.9 },
-      role: { u: 'Qo‘shningiz, rus opa', e: 'Your neighbour, a Russian auntie' } },
-    { id: 'rustam', name: 'Рустам-ака', lat: 'Rustam aka', c: '#E08A1E', emoji: '🚕', voice: { pitch: 0.8, rate: 1 },
-      role: { u: 'Taksi haydovchisi', e: 'Taxi driver' } },
-    { id: 'anna', name: 'Анна · HR', lat: 'Anna', c: '#6A4FD8', emoji: '💼', voice: { pitch: 1.1, rate: 0.95 },
-      role: { u: 'Ish suhbati, «Silk Road Tours»', e: 'Job interview, “Silk Road Tours”' } }
-  ],
-
-  episodes: {
-    /* ---------------- Дима 1: tanishuv ---------------- */
-    d1: { scene: 'uni', who: 'dima', title: { u: 'Tanishuv', e: 'Meeting' }, lines: [
-      { w: 'them', r: 'Привет! 👋 Я Дима, из твоей группы.', u: 'Salom! 👋 Men Dima, guruhingdanman.', e: 'Hi! 👋 I’m Dima, from your group.' },
-      { w: 'them', r: 'А тебя как зовут?', u: 'Sening isming nima?', e: 'And what’s your name?' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Привет! Меня зовут {name}.', u: 'Salom! Mening ismim {name}.', e: 'Hi! My name is {name}.', ok: 1 },
-        { r: 'Привет! Тебя зовут {name}.', u: 'Salom! Sening isming {name}.', e: 'Hi! Your name is {name}.',
-          why: { u: '«Тебя» — seni. O‘zingiz haqingizda «Меня зовут» deysiz: «meni … deb chaqirishadi».', e: '«Тебя» means “you”. About yourself say «Меня зовут»: literally “they call me…”.' } },
-        { r: 'Пока! Меня зовут {name}.', u: 'Xayr! Mening ismim {name}.', e: 'Bye! My name is {name}.',
-          why: { u: '«Пока» — xayr degani. Salomlashganda «Привет».', e: '«Пока» means bye. To say hi use «Привет».' } }
-      ] },
-      { w: 'tip', u: '«Меня зовут…» so‘zma-so‘z: «Meni … deb chaqirishadi». Ko‘ryapsizmi, «я» → «меня», xuddi «men» → «meni» kabi.', e: '«Меня зовут…» is literally “Me they call…”. «я» → «меня», just like Uzbek «men» → «meni».' },
-      { w: 'them', r: 'Приятно познакомиться, {name}! 😊', u: 'Tanishganimdan xursandman, {name}! 😊', e: 'Nice to meet you, {name}! 😊' },
-      { w: 'them', r: 'Ты откуда?', u: 'Qayerliksan?', e: 'Where are you from?' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Я из Андижана.', u: 'Men Andijondanman.', e: 'I’m from Andijan.', ok: 1 },
-        { r: 'Я из Самарканда.', u: 'Men Samarqanddanman.', e: 'I’m from Samarkand.', ok: 1 },
-        { r: 'Я из Ташкент.', u: 'Men Toshkentdanman.', e: 'I’m from Tashkent.',
-          why: { u: '«из» dan keyin so‘z o‘zgaradi: Ташкент → из Ташкент[а]. Xuddi o‘zbekchada Toshkent → Toshkent[dan].', e: 'After «из» the word changes: Ташкент → из Ташкент[а], like Uzbek Toshkent → Toshkent[dan].' } }
-      ] },
-      { w: 'card', id: 'iz' },
-      { w: 'them', r: 'Круто! А я местный, из Ташкента 🙂', u: 'Zo‘r! Men esa shu yerlikman, Toshkentdan 🙂', e: 'Cool! I’m local, from Tashkent 🙂' },
-      { w: 'them', r: 'Как дела? Как первая неделя?', u: 'Ishlar qalay? Birinchi hafta qanday?', e: 'How are you? How’s the first week?' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Нормально, спасибо! А у тебя?', u: 'Yaxshi, rahmat! O‘zingda-chi?', e: 'Fine, thanks! And you?', ok: 1 },
-        { r: 'Отлично! Всё хорошо.', u: 'A’lo! Hammasi yaxshi.', e: 'Great! All good.', ok: 1 },
-        { r: 'Спасибо, до свидания.', u: 'Rahmat, xayr.', e: 'Thanks, goodbye.',
-          why: { u: 'Bu xayrlashish. Suhbat endigina boshlandi-ku 🙂', e: 'That’s a goodbye, and the chat has only just started 🙂' } }
-      ] },
-      { w: 'them', r: 'Тоже норм 😄 Слушай, у тебя есть Telegram? Добавлю тебя в чат группы.', u: 'Menda ham yaxshi 😄 Qara, Telegraming bormi? Seni guruh chatiga qo‘shaman.', e: 'Fine too 😄 Listen, do you have Telegram? I’ll add you to the group chat.' },
-      { w: 'tip', u: '«У тебя есть…?» = «Senda … bormi?». Rus tilida ham xuddi o‘zbekchadek: kimda + bor. «У меня есть» = «Menda bor».', e: '«У тебя есть…?» = “Do you have…?”, built like Uzbek «Senda … bormi?»: at-you + there-is. «У меня есть» = «Menda bor».' },
-      { w: 'me', k: 'type', r: 'Да, есть!', u: 'Ha, bor!', e: 'Yes, I do!', acc: ['да есть'] },
-      { w: 'them', r: 'Супер! Добавил 👍 До завтра!', u: 'Zo‘r! Qo‘shdim 👍 Ertagacha!', e: 'Great! Added you 👍 See you tomorrow!' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Пока! До завтра!', u: 'Xayr! Ertagacha!', e: 'Bye! See you tomorrow!', ok: 1 },
-        { r: 'Привет!', u: 'Salom!', e: 'Hi!', why: { u: '«Привет» — salom. Xayrlashganda «Пока» yoki «До завтра».', e: '«Привет» is hello. To say bye: «Пока» or «До завтра».' } },
-        { r: 'Доброе утро!', u: 'Xayrli tong!', e: 'Good morning!', why: { u: 'Bu «Xayrli tong». Dima xayrlashyapti.', e: 'That’s “Good morning”. Dima is saying goodbye.' } }
-      ] }
-    ] },
-
-    /* ---------------- Тётя Галя 1: qo‘shni ---------------- */
-    g1: { scene: 'home', who: 'galya', title: { u: 'Yangi qo‘shni', e: 'The new neighbour' }, lines: [
-      { w: 'sys', u: 'Yangi suhbat: qo‘shningiz sizga yozdi', e: 'New chat: your neighbour wrote to you' },
-      { w: 'them', r: 'Здравствуйте! Вы живёте в пятой квартире, да?', u: 'Assalomu alaykum! Siz beshinchi xonadonda yashaysizmi?', e: 'Hello! You live in flat five, right?' },
-      { w: 'them', r: 'Я Галина Петровна, ваша соседка. Можно просто тётя Галя 🙂', u: 'Men Galina Petrovna, qo‘shningizman. Shunchaki Galya opa deyavering 🙂', e: 'I’m Galina Petrovna, your neighbour. Just call me Aunt Galya 🙂' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Здравствуйте! Очень приятно.', u: 'Assalomu alaykum! Juda xursandman.', e: 'Hello! Very nice to meet you.', ok: 1 },
-        { r: 'Привет, Галя!', u: 'Salom, Galya!', e: 'Hi, Galya!',
-          why: { u: 'Kattalarga «Привет» deyilmaydi. «Здравствуйте» — hurmat bilan, xuddi «Assalomu alaykum» kabi.', e: 'You don’t say «Привет» to an older person. «Здравствуйте» is the respectful hello.' } },
-        { r: 'Пока, тётя Галя!', u: 'Xayr, Galya opa!', e: 'Bye, Aunt Galya!', why: { u: '«Пока» — xayr. Hozir salomlashish vaqti.', e: '«Пока» is bye. It’s time to say hello.' } }
-      ] },
-      { w: 'card', id: 'vy' },
-      { w: 'them', r: 'Ой, сумки такие тяжёлые… 😅', u: 'Voy, sumkalar shunaqa og‘ir… 😅', e: 'Oh, these bags are so heavy… 😅' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Давайте я помогу!', u: 'Keling, yordam beray!', e: 'Let me help!', ok: 1 },
-        { r: 'Дай сумку!', u: 'Sumkani ber!', e: 'Give me the bag!',
-          why: { u: '«Дай» — «ber», sen bilan va buyruq ohangida. Kattalarga: «Давайте я помогу».', e: '«Дай» is a blunt “give”, said to a friend. To an elder: «Давайте я помогу».' } },
-        { r: 'Я не знаю.', u: 'Bilmayman.', e: 'I don’t know.', why: { u: 'Opa yordamga muhtoj, «bilmayman» mos emas 🙂', e: 'She needs a hand, “I don’t know” doesn’t fit 🙂' } }
-      ] },
-      { w: 'them', r: 'Спасибо большое! Какой вежливый человек! 🌷', u: 'Katta rahmat! Qanday odobli odam! 🌷', e: 'Thank you so much! What a polite person! 🌷' },
-      { w: 'me', k: 'type', r: 'Не за что!', u: 'Arzimaydi!', e: 'You’re welcome!', hint: 'ne za chto' },
-      { w: 'them', r: 'Заходите вечером на чай! Я испекла пирог 🥧', u: 'Kechqurun choyga kiring! Pirog pishirdim 🥧', e: 'Come over for tea tonight! I baked a pie 🥧' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Спасибо, с удовольствием!', u: 'Rahmat, jon deb!', e: 'Thank you, I’d love to!', ok: 1 },
-        { r: 'Нет.', u: 'Yo‘q.', e: 'No.', why: { u: 'Juda qisqa va qo‘pol eshitiladi. Rad etsangiz ham: «Спасибо, но сегодня не могу».', e: 'Too short and rude. Even to say no: «Спасибо, но сегодня не могу».' } },
-        { r: 'Чай — это вода.', u: 'Choy — bu suv.', e: 'Tea is water.', why: { u: 'Bu «Choy — bu suv» degani 😄', e: 'That says “Tea is water” 😄' } }
-      ] },
-      { w: 'tip', u: '«С удовольствием» — «mamnuniyat bilan». «с» = «bilan», va undan keyin so‘z o‘zgaradi: удовольствие → с удовольстви[ем].', e: '«С удовольствием» = “with pleasure”. «с» = “with”, and the word after it changes: удовольствие → с удовольстви[ем].' },
-      { w: 'them', r: 'Жду вас в семь! 😊', u: 'Soat yettida kutaman! 😊', e: 'I’ll expect you at seven! 😊' }
-    ] },
-
-    /* ---------------- Дима 2: qayerda uchrashamiz ---------------- */
-    d2: { scene: 'metro', who: 'dima', title: { u: 'Qayerdasan?', e: 'Where are you?' }, lines: [
-      { w: 'them', r: 'Привет! Ты где? 📍', u: 'Salom! Qayerdasan? 📍', e: 'Hi! Where are you? 📍' },
-      { w: 'tip', u: '«Где?» = «Qayerda?». Javobda «в» yoki «на» + so‘z oxiri -е: в библиотеке, на улице. Xuddi «-da»: kutubxonada, ko‘chada.', e: '«Где?» = “Where?”. Answer with «в» or «на» + the ending -е: в библиотеке, на улице, like Uzbek -da.' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Я в библиотеке.', u: 'Men kutubxonadaman.', e: 'I’m in the library.', ok: 1 },
-        { r: 'Я в университете.', u: 'Men universitetdaman.', e: 'I’m at the university.', ok: 1 },
-        { r: 'Я в библиотека.', u: 'Men kutubxonadaman.', e: 'I’m in the library.',
-          why: { u: '«Где?» savoliga so‘z -е bilan tugaydi: библиотек[е]. O‘zbekchadagi «-da» kabi.', e: 'For «Где?» the word ends in -е: библиотек[е], like Uzbek -da.' } }
-      ] },
-      { w: 'card', id: 'gde' },
-      { w: 'them', r: 'Понял. Давай встретимся у метро в два часа?', u: 'Tushundim. Soat ikkida metro yonida uchrashamizmi?', e: 'Got it. Shall we meet by the metro at two?' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Давай! А какое метро?', u: 'Mayli! Qaysi metro?', e: 'Sure! Which metro station?', ok: 1 },
-        { r: 'Давай! В два часов.', u: 'Mayli! Soat ikkida.', e: 'Sure! At two.',
-          why: { u: '2, 3, 4 dan keyin «часа»: два час[а]. 5 dan boshlab «часов»: пять час[ов].', e: 'After 2, 3, 4 it’s «часа»: два час[а]. From 5 on: пять час[ов].' } },
-        { r: 'Я не люблю метро.', u: 'Men metroni yoqtirmayman.', e: 'I don’t like the metro.', why: { u: 'Dima joy taklif qildi, rozilik bildiring yoki savol bering 🙂', e: 'Dima suggested a place: agree or ask something 🙂' } }
-      ] },
-      { w: 'them', v: 1, r: 'Метро «Пахтакор». Я буду у выхода номер два.', u: '«Paxtakor» metrosi. Ikkinchi chiqish yonida bo‘laman.', e: 'Pakhtakor station. I’ll be at exit number two.' },
-      { w: 'me', k: 'quiz', q: { u: 'Dima qayerda kutadi?', e: 'Where will Dima wait?' }, o: [
-        { u: '«Paxtakor», 2-chiqish', e: 'Pakhtakor, exit 2', ok: 1 }, { u: '«Paxtakor», 5-chiqish', e: 'Pakhtakor, exit 5' }, { u: '«Chorsu» metrosi', e: 'Chorsu station' } ] },
-      { w: 'me', k: 'build', r: 'Хорошо, я буду в два.', u: 'Yaxshi, ikkida bo‘laman.', e: 'OK, I’ll be there at two.', extra: ['часов', 'три'] },
-      { w: 'them', r: 'Отлично 👍 Если опоздаешь — напиши.', u: 'Zo‘r 👍 Kechiksang — yoz.', e: 'Great 👍 If you’re late, text me.' },
-      { w: 'me', k: 'type', r: 'Хорошо!', u: 'Xo‘p!', e: 'OK!', acc: ['xorosho', 'horosho', 'khorosho', 'харашо'] }
-    ] },
-
-    /* ---------------- Рустам-ака: taksi ---------------- */
-    t1: { scene: 'taxi', who: 'rustam', title: { u: 'Taksida', e: 'In the taxi' }, lines: [
-      { w: 'sys', u: '🚕 Taksi chaqirildi. Haydovchi: Rustam aka', e: '🚕 Taxi booked. Driver: Rustam aka' },
-      { w: 'them', r: 'Ассалому алейкум! Я подъехал, белый «Кобальт».', u: 'Assalomu alaykum! Yetib keldim, oq «Kobalt».', e: 'Hello! I’m here, a white Cobalt.' },
-      { w: 'them', r: 'Куда едем?', u: 'Qayerga boramiz?', e: 'Where are we going?' },
-      { w: 'tip', u: '«Куда?» = «Qayerga?». Javob: в/на + so‘z, oxiriga -е QO‘SHILMAYDI: на Чорсу, в аэропорт. Bu o‘zbekchadagi «-ga».', e: '«Куда?» = “Where to?”. Answer with в/на + the word, WITHOUT -е: на Чорсу, в аэропорт. That’s Uzbek -ga.' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'На Чорсу, пожалуйста.', u: 'Chorsuga, iltimos.', e: 'To Chorsu, please.', ok: 1 },
-        { r: 'В аэропорт, пожалуйста.', u: 'Aeroportga, iltimos.', e: 'To the airport, please.', ok: 1 },
-        { r: 'В аэропорте, пожалуйста.', u: 'Aeroportda, iltimos.', e: 'At the airport, please.',
-          why: { u: '«Куда?» (qayerga) savoliga -е qo‘shilmaydi: в аэропорт. «в аэропорт[е]» = aeroport[da].', e: 'For «Куда?» there’s no -е: в аэропорт. «в аэропорт[е]» means “at the airport”.' } }
-      ] },
-      { w: 'card', id: 'kuda' },
-      { w: 'them', r: 'Хорошо. Музыка не мешает? 🎶', u: 'Xo‘p. Musiqa xalaqit bermayaptimi? 🎶', e: 'OK. Is the music bothering you? 🎶' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Нет, всё нормально.', u: 'Yo‘q, hammasi joyida.', e: 'No, it’s fine.', ok: 1 },
-        { r: 'Можно потише, пожалуйста?', u: 'Pastroq qilsangiz bo‘ladimi?', e: 'Could you turn it down, please?', ok: 1 },
-        { r: 'Да, нормально мешает.', u: 'Ha, yaxshi xalaqit beryapti.', e: 'Yes, it bothers fine.', why: { u: 'Aralash gap chiqdi 🙂 «Нет, всё нормально» — yo‘q, hammasi joyida.', e: 'That’s a muddle 🙂 «Нет, всё нормально» = no, it’s fine.' } }
-      ] },
-      { w: 'them', v: 1, r: 'Приехали! С вас двадцать пять тысяч.', u: 'Yetib keldik! Sizdan yigirma besh ming.', e: 'We’re here! That’s twenty-five thousand.' },
-      { w: 'me', k: 'quiz', q: { u: 'Qancha to‘lash kerak?', e: 'How much do you pay?' }, o: [
-        { u: '25 000 so‘m', e: '25,000 som', ok: 1 }, { u: '20 000 so‘m', e: '20,000 som' }, { u: '35 000 so‘m', e: '35,000 som' } ] },
-      { w: 'card', id: 'son' },
-      { w: 'me', k: 'type', r: 'Спасибо! До свидания!', u: 'Rahmat! Xayr!', e: 'Thank you! Goodbye!', acc: ['спасибо до свидания'], hint: 'spasibo! do svidaniya!' },
-      { w: 'them', r: 'Хорошего дня! 🚕', u: 'Kuningiz yaxshi o‘tsin! 🚕', e: 'Have a good day! 🚕' }
-    ] },
-
-    /* ---------------- Тётя Галя 2: bozor ---------------- */
-    g2: { scene: 'bazaar', who: 'galya', title: { u: 'Bozorga', e: 'To the bazaar' }, lines: [
-      { w: 'them', r: 'Добрый день! Вы идёте на базар?', u: 'Xayrli kun! Bozorga ketyapsizmi?', e: 'Good afternoon! Are you going to the bazaar?' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Да, иду. Вам что-нибудь купить?', u: 'Ha, ketyapman. Sizga biror narsa olib kelaymi?', e: 'Yes, I am. Can I buy you anything?', ok: 1 },
-        { r: 'Да, иду на базаре.', u: 'Ha, bozorda ketyapman.', e: 'Yes, I’m going at the bazaar.',
-          why: { u: '«Куда?» — на базар (bozor[ga]). «на базар[е]» = bozor[da].', e: '«Куда?» → на базар. «на базар[е]» means “at the bazaar”.' } },
-        { r: 'Нет, я иду на базар.', u: 'Yo‘q, bozorga ketyapman.', e: 'No, I’m going to the bazaar.', why: { u: '«Нет» (yo‘q) dedingiz-u, keyin «bozorga ketyapman» 😄', e: 'You said «Нет» (no) and then “I’m going to the bazaar” 😄' } }
-      ] },
-      { w: 'them', v: 1, r: 'Ой, спасибо! Купите, пожалуйста, хлеб, молоко и два килограмма картошки.', u: 'Voy, rahmat! Iltimos, non, sut va ikki kilo kartoshka olib keling.', e: 'Oh, thank you! Please buy bread, milk and two kilos of potatoes.' },
-      { w: 'me', k: 'quiz', q: { u: 'Galya opa nimalarni so‘radi?', e: 'What did Aunt Galya ask for?' }, o: [
-        { u: 'Non, sut, 2 kg kartoshka', e: 'Bread, milk, 2 kg potatoes', ok: 1 }, { u: 'Non, choy, 2 kg piyoz', e: 'Bread, tea, 2 kg onions' }, { u: 'Sut, tuxum, 5 kg kartoshka', e: 'Milk, eggs, 5 kg potatoes' } ] },
-      { w: 'tip', u: '«Купите хлеб» = «Nonni oling». -а bilan tugaydigan so‘zlar tushum kelishigida -у bo‘ladi: вода → вод[у]. Xuddi «-ni»: suv[ni].', e: '«Купите хлеб» = “Buy bread”. Words ending in -а take -у when they’re the object: вода → вод[у], like Uzbek -ni.' },
-      { w: 'card', id: 'vin' },
-      { w: 'them', r: 'И ещё воду, если не тяжело 🙏', u: 'Og‘ir bo‘lmasa, suv ham 🙏', e: 'And water too, if it’s not too heavy 🙏' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Хорошо, куплю воду.', u: 'Xo‘p, suv olaman.', e: 'OK, I’ll buy water.', ok: 1 },
-        { r: 'Хорошо, куплю вода.', u: 'Xo‘p, suv olaman.', e: 'OK, I’ll buy water.', why: { u: 'Nimani? — вод[у]. -а → -у, xuddi suv → suv[ni].', e: 'What? → вод[у]. -а becomes -у when it’s the object.' } },
-        { r: 'Вода тяжёлый.', u: 'Suv og‘ir.', e: 'Water heavy.', why: { u: '«вода» — ayol jinsi: «тяжёлая». Va opa iltimos qildi-ku 🙂', e: '«вода» is feminine: «тяжёлая». And she asked nicely 🙂' } }
-      ] },
-      { w: 'me', k: 'build', r: 'Я куплю хлеб и молоко.', u: 'Non va sut olaman.', e: 'I’ll buy bread and milk.', extra: ['хлеба', 'вода'] },
-      { w: 'them', r: 'Вы золото! 💛 Деньги отдам вечером.', u: 'Siz oltinsiz! 💛 Pulni kechqurun beraman.', e: 'You’re a treasure! 💛 I’ll pay you back tonight.' },
-      { w: 'me', k: 'type', r: 'Не за что!', u: 'Arzimaydi!', e: 'Don’t mention it!' }
-    ] },
-
-    /* ---------------- Дима 3: ovozli xabarlar ---------------- */
-    d3: { scene: 'evening', who: 'dima', title: { u: 'Shanba rejalari', e: 'Saturday plans' }, lines: [
-      { w: 'them', v: 1, r: 'Слушай, в субботу идём в кино. Пойдёшь с нами?', u: 'Qara, shanba kuni kinoga boramiz. Biz bilan borasanmi?', e: 'Listen, we’re going to the cinema on Saturday. Will you come with us?' },
-      { w: 'me', k: 'quiz', q: { u: 'Dima nimani taklif qilyapti?', e: 'What is Dima suggesting?' }, o: [
-        { u: 'Shanba kuni kinoga borish', e: 'The cinema on Saturday', ok: 1 }, { u: 'Yakshanba kuni parkka borish', e: 'The park on Sunday' }, { u: 'Shanba kuni dars qilish', e: 'Studying on Saturday' } ] },
-      { w: 'tip', u: '«с нами» = «biz bilan». «с» = «bilan», va so‘z o‘zgaradi: мы → с нами, Дима → с Дим[ой].', e: '«с нами» = “with us”. «с» = “with”, and the word changes: мы → с нами, Дима → с Дим[ой].' },
-      { w: 'card', id: 's' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Конечно! А во сколько?', u: 'Albatta! Soat nechada?', e: 'Sure! What time?', ok: 1 },
-        { r: 'Конечно! А в каком кинотеатре?', u: 'Albatta! Qaysi kinoteatrda?', e: 'Sure! Which cinema?', ok: 1 },
-        { r: 'Я в кино сейчас.', u: 'Hozir kinodaman.', e: 'I’m at the cinema now.', why: { u: 'Dima shanba haqida so‘rayapti, hozir haqida emas.', e: 'Dima is asking about Saturday, not about now.' } }
-      ] },
-      { w: 'them', v: 1, r: 'В шесть вечера. Потом можем пойти в кафе.', u: 'Kechki soat oltida. Keyin kafega borishimiz mumkin.', e: 'At six in the evening. Then we can go to a café.' },
-      { w: 'me', k: 'quiz', q: { u: 'Kino soat nechada?', e: 'What time is the film?' }, o: [
-        { u: '18:00', e: '6 pm', ok: 1 }, { u: '16:00', e: '4 pm' }, { u: '06:00', e: '6 am' } ] },
-      { w: 'me', k: 'build', r: 'Отлично, я пойду с вами.', u: 'Zo‘r, men sizlar bilan boraman.', e: 'Great, I’ll go with you.', extra: ['вы', 'в'] },
-      { w: 'them', r: 'Ура! 🎉 Билеты куплю я.', u: 'Ura! 🎉 Chiptalarni men olaman.', e: 'Yay! 🎉 I’ll get the tickets.' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Спасибо, Дима! До субботы!', u: 'Rahmat, Dima! Shanbagacha!', e: 'Thanks, Dima! See you on Saturday!', ok: 1 },
-        { r: 'Спасибо, Дима! До пятницы!', u: 'Rahmat, Dima! Jumagacha!', e: 'Thanks, Dima! See you on Friday!', why: { u: 'Uchrashuv shanba (суббота) kuni. «Пятница» — juma.', e: 'You’re meeting on Saturday (суббота). «Пятница» is Friday.' } }
-      ] }
-    ] },
-
-    /* ---------------- Анна: ish suhbati ---------------- */
-    a1: { scene: 'office', who: 'anna', title: { u: 'Ish suhbati', e: 'Job interview' }, lines: [
-      { w: 'sys', u: '💼 Siz «Silk Road Tours» turistik kompaniyasiga rezyume yubordingiz', e: '💼 You sent your CV to the “Silk Road Tours” travel company' },
-      { w: 'them', r: 'Добрый день! Меня зовут Анна, я HR-менеджер. Спасибо за ваше резюме.', u: 'Xayrli kun! Mening ismim Anna, HR-menejerman. Rezyumeingiz uchun rahmat.', e: 'Good afternoon! My name is Anna, I’m the HR manager. Thank you for your CV.' },
-      { w: 'them', r: 'Расскажите, пожалуйста, немного о себе.', u: 'Iltimos, o‘zingiz haqingizda biroz gapirib bering.', e: 'Please tell me a little about yourself.' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Добрый день! Я учусь в университете, на факультете туризма.', u: 'Xayrli kun! Universitetda, turizm fakultetida o‘qiyman.', e: 'Good afternoon! I study at university, in the tourism faculty.', ok: 1 },
-        { r: 'Привет, Аня! Я норм.', u: 'Salom, Anya! Men yaxshi.', e: 'Hi, Anya! I’m good.', why: { u: 'Ish suhbatida «Привет», «Аня» va «норм» juda norasmiy. «Добрый день» va to‘liq ism.', e: 'In an interview «Привет», «Аня» and «норм» are far too casual. Use «Добрый день» and her full name.' } },
-        { r: 'Я туризм в университете.', u: 'Men universitetda turizm.', e: 'I tourism at university.', why: { u: 'Fe’l yo‘q: «учусь» (o‘qiyman) kerak.', e: 'There’s no verb: you need «учусь» (I study).' } }
-      ] },
-      { w: 'them', r: 'Какие языки вы знаете?', u: 'Qaysi tillarni bilasiz?', e: 'Which languages do you speak?' },
-      { w: 'me', k: 'build', r: 'Я знаю узбекский, русский и английский.', u: 'O‘zbek, rus va ingliz tillarini bilaman.', e: 'I speak Uzbek, Russian and English.', extra: ['знаешь', 'языки'] },
-      { w: 'them', r: 'Отлично. У вас есть опыт работы?', u: 'A’lo. Ish tajribangiz bormi?', e: 'Excellent. Do you have any work experience?' },
-      { w: 'tip', u: '«У вас есть…?» = «Sizda … bormi?». Javob: «Да, у меня есть…» = «Ha, menda … bor». Bu gap rus va o‘zbek tilida bir xil quriladi!', e: '«У вас есть…?» = “Do you have…?”. Answer: «Да, у меня есть…». It’s built exactly like Uzbek «menda … bor».' },
-      { w: 'card', id: 'est' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Да, у меня есть небольшой опыт работы гидом.', u: 'Ha, menda gidlik bo‘yicha biroz tajriba bor.', e: 'Yes, I have a little experience as a guide.', ok: 1 },
-        { r: 'Нет, у меня нет опыта, но я быстро учусь.', u: 'Yo‘q, tajribam yo‘q, lekin tez o‘rganaman.', e: 'No, I don’t have experience, but I learn fast.', ok: 1 },
-        { r: 'Да, я есть опыт.', u: 'Ha, men tajriba bor.', e: 'Yes, I is experience.', why: { u: '«Menda bor» = «у меня есть». «Я есть» deyilmaydi.', e: '“I have” is «у меня есть», never «я есть».' } }
-      ] },
-      { w: 'them', r: 'Хорошо. Когда вы можете начать?', u: 'Yaxshi. Qachon boshlay olasiz?', e: 'Good. When can you start?' },
-      { w: 'me', k: 'type', r: 'В понедельник.', u: 'Dushanba kuni.', e: 'On Monday.', hint: 'v ponedelnik' },
-      { w: 'them', r: 'Прекрасно! Мы вам позвоним. Хорошего дня!', u: 'Ajoyib! Sizga qo‘ng‘iroq qilamiz. Kuningiz xayrli o‘tsin!', e: 'Wonderful! We’ll call you. Have a good day!' },
-      { w: 'me', k: 'pick', o: [
-        { r: 'Спасибо, до свидания!', u: 'Rahmat, xayr!', e: 'Thank you, goodbye!', ok: 1 },
-        { r: 'Пока, Аня!', u: 'Xayr, Anya!', e: 'Bye, Anya!', why: { u: 'Rasmiy suhbatda «До свидания» deyiladi.', e: 'In a formal chat say «До свидания».' } }
-      ] }
-    ] }
-  },
-
-  /* Padej-bot: Russian cases through the Uzbek suffixes students already use every day */
-  cards: {
-    iz: { icon: '↩', uzs: '-dan', ru: 'из + -а / -ы', title: { u: 'Qayerdan? → из', e: 'From where? → из' },
-      p: { u: 'O‘zbekcha qo‘shimcha so‘zning oxirida turadi. Rus tilida esa kichik so‘z OLDINGA chiqadi (из), oxiri ham biroz o‘zgaradi: undosh + а, -а → -ы.', e: 'Uzbek puts the suffix at the end. Russian puts a little word IN FRONT (из) and nudges the ending too: consonant + а, -а → -ы.' },
-      ex: [['Toshkent[dan]', '[из] Ташкент[а]'], ['Andijon[dan]', '[из] Андижан[а]'], ['Samarqand[dan]', '[из] Самарканд[а]'], ['Moskva[dan]', '[из] Москв[ы]']] },
-    gde: { icon: '📍', uzs: '-da', ru: 'в / на + -е', title: { u: 'Qayerda? → в / на … -е', e: 'Where? → в / на … -е' },
-      p: { u: '«-da» rus tilida ikkiga bo‘linadi: oldida «в» yoki «на», oxirida «-е». Ko‘p joylar uchun «в», ochiq joy va tadbirlar uchun «на» (на улице, на работе).', e: 'Uzbek -da splits in two: «в» or «на» in front, «-е» at the end. Mostly «в»; «на» for open places and events (на улице, на работе).' },
-      ex: [['Toshkent[da]', '[в] Ташкент[е]'], ['kutubxona[da]', '[в] библиотек[е]'], ['ish[da]', '[на] работ[е]'], ['kafe[da]', '[в] кафе (o‘zgarmaydi)']] },
-    kuda: { icon: '➜', uzs: '-ga', ru: 'в / на + (-у)', title: { u: 'Qayerga? → в / на', e: 'Where to? → в / на' },
-      p: { u: '«-ga» uchun ham «в / на» oldinga chiqadi, lekin oxiriga -е QO‘SHILMAYDI. -а bilan tugasa -у bo‘ladi. Esda tuting: в Ташкенте = Toshkentda, в Ташкент = Toshkentga.', e: 'For -ga, «в / на» also go in front, but WITHOUT -е. Words in -а take -у. Remember: в Ташкенте = in Tashkent, в Ташкент = to Tashkent.' },
-      ex: [['Toshkent[ga]', '[в] Ташкент'], ['ish[ga]', '[на] работ[у]'], ['maktab[ga]', '[в] школ[у]'], ['uy[ga]', '[домой] (alohida so‘z)']] },
-    vin: { icon: '🎯', uzs: '-ni', ru: '-а → -у', title: { u: 'Nimani? Kimni? → -у', e: 'What? Whom? → -у' },
-      p: { u: 'Tushum kelishigi. Rus tilida old so‘z yo‘q, faqat oxiri o‘zgaradi. -а / -я bilan tugaydigan so‘zlar -у / -ю bo‘ladi. Ko‘p erkak jinsidagi narsalar o‘zgarmaydi: хлеб → хлеб.', e: 'The object case. No little word in front, only the ending changes: -а / -я → -у / -ю. Many masculine things stay as they are: хлеб → хлеб.' },
-      ex: [['suv[ni] olaman', 'куплю вод[у]'], ['kitob[ni] o‘qiyman', 'читаю книг[у]'], ['Dima[ni] ko‘rdim', 'видел Дим[у]'], ['non[ni] olaman', 'куплю хлеб']] },
-    s: { icon: '🤝', uzs: 'bilan', ru: 'с + -ой / -ом', title: { u: 'Kim bilan? → с', e: 'With whom? → с' },
-      p: { u: '«bilan» so‘zdan keyin keladi, «с» esa oldin. Oxiri: -а → -ой, undosh → -ом. Olmoshlar o‘zgacha: мы → с нами, вы → с вами.', e: 'Uzbek bilan comes after the word, Russian «с» comes before. Endings: -а → -ой, consonant → -ом. Pronouns are special: с нами, с вами.' },
-      ex: [['Dima [bilan]', '[с] Дим[ой]'], ['do‘stim [bilan]', '[с] друг[ом]'], ['biz [bilan]', '[с] нами'], ['shakar [bilan]', 'чай [с] сахар[ом]']] },
-    est: { icon: '🎒', uzs: '-da bor', ru: 'у … есть', title: { u: 'Menda bor → у меня есть', e: 'I have → у меня есть' },
-      p: { u: 'Eng yoqimli moslik: rus tilida ham «kimda + bor» deyiladi. «у» = «-da», «есть» = «bor», «нет» = «yo‘q».', e: 'The nicest match of all: Russian also says “at-me there-is”. «у» = -da, «есть» = bor, «нет» = yo‘q.' },
-      ex: [['men[da] bor', '[у] меня [есть]'], ['siz[da] bormi?', '[у] вас [есть]?'], ['Dima[da] bor', '[у] Дим[ы] [есть]'], ['men[da] yo‘q', '[у] меня [нет]']] },
-    vy: { icon: '🙏', uzs: 'sen / siz', ru: 'ты / Вы', title: { u: 'Sen va Siz → ты и Вы', e: 'Sen and Siz → ты and Вы' },
-      p: { u: 'Xuddi o‘zbekchadek: do‘stlarga «ты», kattalar, notanishlar va ishda «Вы». Salomlashish ham o‘zgaradi.', e: 'Exactly like Uzbek: «ты» for friends, «Вы» for elders, strangers and work. The greeting changes too.' },
-      ex: [['sen', '[ты]'], ['Siz', '[Вы]'], ['Salom!', '[Привет]!'], ['Assalomu alaykum!', '[Здравствуйте]!']] },
-    son: { icon: '🔢', uzs: '2 · 5', ru: 'тысяча · тысячи · тысяч', title: { u: 'Sonlardan keyingi so‘z', e: 'The word after a number' },
-      p: { u: 'O‘zbekchada sondan keyin so‘z o‘zgarmaydi. Rus tilida: 1 → тысяча, 2–4 → тысячи, 5 va undan ko‘p → тысяч. Xuddi shunday: час / часа / часов.', e: 'In Uzbek the word after a number never changes. In Russian: 1 → тысяча, 2–4 → тысячи, 5+ → тысяч. Same with час / часа / часов.' },
-      ex: [['bir ming', 'одна тысяч[а]'], ['uch ming', 'три тысяч[и]'], ['yigirma besh ming', 'двадцать пять тысяч'], ['soat ikkida', 'в два час[а]']] },
-    abc: { icon: 'Ж', uzs: 'A → А', ru: 'кириллица', title: { u: 'Kirill harflari', e: 'Cyrillic letters' }, always: 1,
-      p: { u: 'Lotin yozuvida o‘qisangiz, mana kalit. Ko‘p harflar o‘zbek kirill yozuvidagi bilan bir xil. Ilovada «Lotin» tugmasini yoqsangiz, har bir xabar ostida lotincha ham chiqadi.', e: 'Read Latin script? Here’s the key. Turn on “Latin” in the app and every message shows a Latin version underneath.' },
-      ex: [['a, b, v, g, d', 'а, б, в, г, д'], ['ye, yo, j, z, i, y', 'е, ё, ж, з, и, й'], ['k, l, m, n, o, p, r', 'к, л, м, н, о, п, р'], ['s, t, u, f, x, ts', 'с, т, у, ф, х, ц'], ['ch, sh, sh’, e, yu, ya', 'ч, ш, щ, э, ю, я'], ['i (qattiq), ’ (yumshoq)', 'ы, ь']] }
-  }
+  units: [
+    {
+      id: 'u1', icon: '👋', title: { u: 'Salomlashish', e: 'Saying hello' },
+      twin: { r: 'я → меня', z: 'men → meni' },
+      about: { u: 'Salom, xayr, ism va «ruscha gapirasizmi?»', e: 'Hello, goodbye, your name and “do you speak Russian?”' },
+      words: [['привет', 'salom', 'hi'], ['пока', 'xayr', 'bye'], ['спасибо', 'rahmat', 'thank you'], ['да', 'ha', 'yes'], ['нет', 'yo‘q', 'no'], ['хорошо', 'yaxshi', 'good'], ['извините', 'kechirasiz', 'excuse me'], ['немного', 'ozgina', 'a little']],
+      s: [
+        { ru: 'Привет! Меня зовут {name}.', u: 'Salom! Mening ismim {name}.', e: 'Hi! My name is {name}.', x: ['тебя', 'Пока'],
+          n: { u: '«я → меня» xuddi «men → meni». «Меня зовут» so‘zma-so‘z: «meni … deb chaqirishadi».', e: '«я → меня» works like Uzbek «men → meni». «Меня зовут» is literally “me they call…”.' } },
+        { ru: 'Как тебя зовут?', u: 'Ismingiz nima?', e: 'What is your name?', x: ['меня', 'Где'],
+          n: { u: '«тебя» — «seni». Savol so‘zma-so‘z: «Seni qanday chaqirishadi?»', e: '«тебя» means “you” (as an object): “How do they call you?”' } },
+        { ru: 'Приятно познакомиться!', u: 'Tanishganimdan xursandman!', e: 'Nice to meet you!', x: ['Спасибо'] },
+        { ru: 'Как дела?', u: 'Ishlaring qalay?', e: 'How are you?', x: ['Где', 'зовут'] },
+        { ru: 'Спасибо, хорошо.', u: 'Rahmat, yaxshi.', e: 'Thanks, I’m fine.', x: ['Привет', 'нет'] },
+        { ru: 'Доброе утро!', u: 'Xayrli tong!', e: 'Good morning!', x: ['Добрый', 'вечер'],
+          n: { u: '«утро» — o‘rta rod (-о), shuning uchun «доброе». «вечер» — erkak rod: «добрый вечер».', e: '«утро» is neuter (-о), so «доброе»; «вечер» is masculine: «добрый вечер».' } },
+        { ru: 'Добрый вечер!', u: 'Xayrli kech!', e: 'Good evening!', x: ['Доброе', 'утро'] },
+        { ru: 'Пока, до завтра!', u: 'Xayr, ertagacha!', e: 'Bye, see you tomorrow!', x: ['Привет'] },
+        { ru: 'Извините, вы говорите по-русски?', u: 'Kechirasiz, siz ruscha gapirasizmi?', e: 'Excuse me, do you speak Russian?', x: ['ты', 'говоришь'],
+          n: { u: '«вы» — «siz» (hurmat bilan), «ты» — «sen». Fe’l ham o‘zgaradi: «вы говорите», «ты говоришь».', e: '«вы» is polite “you”, «ты» is familiar. The verb changes too: «вы говорите», «ты говоришь».' } },
+        { ru: 'Я немного говорю по-русски.', u: 'Men ozgina ruscha gapiraman.', e: 'I speak a little Russian.', x: ['говоришь', 'ты'], alt: ['Я говорю по-русски немного.', 'Я немного говорю по-русски'] }
+      ]
+    },
+    {
+      id: 'u2', icon: '🏠', title: { u: 'Bu kim? Bu nima?', e: 'Who and what' },
+      twin: { r: 'мой / моя', z: 'mening' },
+      about: { u: '«Это…», oila, «мой» va «моя»', e: '«Это…», family, «мой» and «моя»' },
+      words: [['это', 'bu', 'this'], ['кто', 'kim', 'who'], ['что', 'nima', 'what'], ['друг', 'do‘st', 'friend'], ['мама', 'ona', 'mom'], ['брат', 'aka / uka', 'brother'], ['сестра', 'opa / singil', 'sister'], ['дом', 'uy', 'house']],
+      s: [
+        { ru: 'Это мой друг.', u: 'Bu mening do‘stim.', e: 'This is my friend.', x: ['моя', 'Кто'],
+          n: { u: '«мой» — erkak rodidagi so‘zlar uchun (друг, брат, дом), «моя» — ayol rodida (мама, сестра). Rod so‘z oxirida: -а/-я bo‘lsa odatda «моя».', e: '«мой» goes with masculine words (друг, брат, дом), «моя» with feminine ones (мама, сестра). Words ending in -а/-я are usually feminine.' } },
+        { ru: 'Это моя мама.', u: 'Bu mening onam.', e: 'This is my mom.', x: ['мой', 'Что'] },
+        { ru: 'Кто это?', u: 'Bu kim?', e: 'Who is this?', x: ['Что', 'Где'], alt: ['Это кто?'] },
+        { ru: 'Что это?', u: 'Bu nima?', e: 'What is this?', x: ['Кто'], alt: ['Это что?'] },
+        { ru: 'Это мой брат Али.', u: 'Bu mening akam Ali.', e: 'This is my brother Ali.', x: ['моя'] },
+        { ru: 'Он студент.', u: 'U (yigit) talaba.', e: 'He is a student.', x: ['Она', 'студентка'],
+          n: { u: 'Hozirgi zamonda «bo‘lmoq» aytilmaydi: «Он студент» = «U talaba». O‘zbekchada ham «-dir» ko‘pincha tushib qoladi.', e: 'In the present tense Russian drops “to be”: «Он студент» = “He (is a) student”.' } },
+        { ru: 'Она учительница.', u: 'U (qiz) o‘qituvchi.', e: 'She is a teacher.', x: ['Он', 'учитель'] },
+        { ru: 'Мой дом большой.', u: 'Mening uyim katta.', e: 'My house is big.', x: ['Моя', 'большая'] },
+        { ru: 'Моя сестра маленькая.', u: 'Singlim kichkina.', e: 'My sister is little.', x: ['Мой', 'маленький'],
+          n: { u: 'Sifat ham rodga moslashadi: «большой дом», «маленькая сестра».', e: 'Adjectives match the gender too: «большой дом», «маленькая сестра».' } },
+        { ru: 'Это мой телефон.', u: 'Bu mening telefonim.', e: 'This is my phone.', x: ['моя'] }
+      ]
+    },
+    {
+      id: 'u3', icon: '📍', title: { u: 'Qayerda?', e: 'Where is it?' },
+      twin: { r: 'в / на + -е', z: '-da' },
+      about: { u: '«Toshkentda», «ishda», «bozorda»', e: '“in Tashkent”, “at work”, “at the bazaar”' },
+      words: [['где', 'qayerda', 'where'], ['живу', 'yashayman', 'I live'], ['работа', 'ish', 'work'], ['дома', 'uyda', 'at home'], ['рынок', 'bozor', 'market'], ['стол', 'stol', 'table'], ['сейчас', 'hozir', 'now'], ['метро', 'metro', 'metro']],
+      s: [
+        { ru: 'Где ты живёшь?', u: 'Qayerda yashaysan?', e: 'Where do you live?', x: ['Куда', 'живу'], alt: ['Ты где живёшь?'] },
+        { ru: 'Я живу в Ташкент[е].', o: ['а', 'у'], u: 'Men Toshkentda yashayman.', e: 'I live in Tashkent.', x: ['на'],
+          n: { u: '«-da» = «в/на» + so‘z oxiri «-е»: Toshkent-da → в Ташкент-е.', e: 'Uzbek «-da» = «в/на» + the ending «-е»: Toshkent-da → в Ташкент-е.' } },
+        { ru: 'Мой брат в университет[е].', o: ['а', 'у'], u: 'Akam universitetda.', e: 'My brother is at the university.', x: ['на'] },
+        { ru: 'Мама на работ[е].', o: ['а', 'у'], u: 'Onam ishda.', e: 'Mom is at work.', x: ['в'],
+          n: { u: '«в» — ichida (shahar, bino), «на» — ustida yoki ish, bozor, maydon kabi joylarda: «на работе», «на рынке».', e: '«в» means inside (a city, a building); «на» means on, and is used for work, markets, squares: «на работе», «на рынке».' } },
+        { ru: 'Я сейчас дома.', u: 'Men hozir uydaman.', e: 'I’m at home now.', x: ['дом', 'в'], alt: ['Сейчас я дома.', 'Я дома сейчас.'] },
+        { ru: 'Мы на рынк[е].', o: ['а', 'у'], u: 'Biz bozordamiz.', e: 'We are at the market.', x: ['в'],
+          n: { u: '«рынок» → «на рынке»: «о» tushib qoladi, xuddi o‘zbekcha «og‘iz → og‘zi» kabi.', e: '«рынок» → «на рынке»: the «о» drops out, like Uzbek «og‘iz → og‘zi».' } },
+        { ru: 'Книга на стол[е].', o: ['а', 'у'], u: 'Kitob stol ustida.', e: 'The book is on the table.', x: ['в'] },
+        { ru: 'Где метро?', u: 'Metro qayerda?', e: 'Where is the metro?', x: ['Куда'], alt: ['Метро где?'] },
+        { ru: 'Метро на площад[и].', o: ['е', 'у'], u: 'Metro maydonda.', e: 'The metro is on the square.', x: ['в'],
+          n: { u: '«-ь» bilan tugaydigan ayol rod so‘zlari «-и» oladi: «площадь → на площади».', e: 'Feminine words in «-ь» take «-и»: «площадь → на площади».' } },
+        { ru: 'Ты в Самарканд[е]?', o: ['а', 'у'], u: 'Sen Samarqanddamisan?', e: 'Are you in Samarkand?', x: ['на'] }
+      ]
+    },
+    {
+      id: 'u4', icon: '❤️', title: { u: 'Kimni? Nimani?', e: 'Who and what you love' },
+      twin: { r: '-а → -у', z: '-ni' },
+      about: { u: '«musiqani yaxshi ko‘raman», «suv bering»', e: '“I love music”, “give me water”' },
+      words: [['люблю', 'yaxshi ko‘raman', 'I love'], ['хочу', 'xohlayman', 'I want'], ['читаю', 'o‘qiyman', 'I read'], ['вижу', 'ko‘ryapman', 'I see'], ['чай', 'choy', 'tea'], ['вода', 'suv', 'water'], ['музыка', 'musiqa', 'music'], ['плов', 'osh', 'plov']],
+      s: [
+        { ru: 'Я люблю плов.', u: 'Men oshni yaxshi ko‘raman.', e: 'I love plov.', x: ['любишь', 'плова'],
+          n: { u: 'Erkak rodidagi narsalar «-ni» bo‘lganda o‘zgarmaydi: плов, чай, фильм.', e: 'Masculine things don’t change as objects: плов, чай, фильм.' } },
+        { ru: 'Я люблю музык[у].', o: ['а', 'е'], u: 'Men musiqani yaxshi ko‘raman.', e: 'I love music.',
+          n: { u: '«-ni» — «-а» bilan tugaydigan so‘zlar «-у» oladi: музыка → музыку (musiqa → musiqani).', e: 'Uzbek «-ni»: words in «-а» switch to «-у»: музыка → музыку.' } },
+        { ru: 'Я хочу чай.', u: 'Men choy xohlayman.', e: 'I want tea.', x: ['хочешь'] },
+        { ru: 'Дайте, пожалуйста, вод[у].', o: ['а', 'е'], u: 'Iltimos, suv bering.', e: 'Give me water, please.', alt: ['Дайте воду, пожалуйста.'] },
+        { ru: 'Я читаю книг[у].', o: ['а', 'е'], u: 'Men kitob o‘qiyapman.', e: 'I’m reading a book.', x: ['читаешь'] },
+        { ru: 'Ты видишь машин[у]?', o: ['а', 'е'], u: 'Mashinani ko‘ryapsanmi?', e: 'Do you see the car?', x: ['вижу'] },
+        { ru: 'Я знаю Анн[у].', o: ['а', 'е'], u: 'Men Annani taniyman.', e: 'I know Anna.', x: ['знаешь'] },
+        { ru: 'Мы смотрим фильм.', u: 'Biz film ko‘ryapmiz.', e: 'We are watching a film.', x: ['смотрю', 'фильма'] },
+        { ru: 'Я жду мам[у].', o: ['а', 'е'], u: 'Men onamni kutyapman.', e: 'I’m waiting for mom.' },
+        { ru: 'Она любит Ташкент.', u: 'U (qiz) Toshkentni yaxshi ko‘radi.', e: 'She loves Tashkent.', x: ['люблю', 'Ташкенте'] }
+      ]
+    },
+    {
+      id: 'u5', icon: '🚕', title: { u: 'Qayerga?', e: 'Where to?' },
+      twin: { r: 'в / на + -у', z: '-ga' },
+      about: { u: '«maktabga», «uyga», «taksida»', e: '“to school”, “home”, “by taxi”' },
+      words: [['куда', 'qayerga', 'where to'], ['иду', 'boryapman (piyoda)', 'I’m going (on foot)'], ['еду', 'boryapman (transportda)', 'I’m going (by transport)'], ['школа', 'maktab', 'school'], ['домой', 'uyga', 'home'], ['завтра', 'ertaga', 'tomorrow'], ['сегодня', 'bugun', 'today'], ['вокзал', 'vokzal', 'station']],
+      s: [
+        { ru: 'Куда ты идёшь?', u: 'Qayerga ketyapsan?', e: 'Where are you going?', x: ['Где', 'иду'], alt: ['Ты куда идёшь?'] },
+        { ru: 'Я иду в университет.', u: 'Men universitetga ketyapman.', e: 'I’m going to the university.', x: ['университете'],
+          n: { u: '«Где?» (qayerda) → «в университете», «Куда?» (qayerga) → «в университет». «-da» va «-ga» kabi.', e: '«Где?» (where) → «в университете»; «Куда?» (where to) → «в университет». Just like Uzbek «-da» and «-ga».' } },
+        { ru: 'Я иду в школ[у].', o: ['е', 'а'], u: 'Men maktabga ketyapman.', e: 'I’m going to school.',
+          n: { u: '«в школе» — maktabda, «в школу» — maktabga.', e: '«в школе» = at school, «в школу» = to school.' } },
+        { ru: 'Мы едем на базар.', u: 'Biz bozorga ketyapmiz.', e: 'We are going to the bazaar.', x: ['базаре', 'идём'],
+          n: { u: '«иду» — piyoda, «еду» — mashina, avtobus yoki metroda.', e: '«иду» is on foot, «еду» is by car, bus or metro.' } },
+        { ru: 'Я иду домой.', u: 'Men uyga ketyapman.', e: 'I’m going home.', x: ['дома', 'дом'] },
+        { ru: 'Завтра я еду в Самарканд.', u: 'Ertaga men Samarqandga boraman.', e: 'Tomorrow I’m going to Samarkand.', x: ['Самарканде'], alt: ['Я завтра еду в Самарканд.', 'Я еду в Самарканд завтра.'] },
+        { ru: 'Мама едет на работ[у].', o: ['е', 'а'], u: 'Onam ishga ketyapti.', e: 'Mom is going to work.' },
+        { ru: 'Отвезите меня на вокзал, пожалуйста.', u: 'Meni vokzalga olib boring, iltimos.', e: 'Take me to the station, please.', x: ['вокзале', 'я'] },
+        { ru: 'Сегодня мы идём в кино.', u: 'Bugun biz kinoga boramiz.', e: 'Today we’re going to the cinema.', x: ['иду'], alt: ['Мы сегодня идём в кино.'] },
+        { ru: 'Остановите здесь, пожалуйста.', u: 'Shu yerda to‘xtating, iltimos.', e: 'Stop here, please.', x: ['где'] }
+      ]
+    },
+    {
+      id: 'u6', icon: '🎒', title: { u: 'Menda bor', e: 'I have' },
+      twin: { r: 'у меня есть', z: 'menda bor' },
+      about: { u: '«Mening akam bor», «vaqtim yo‘q»', e: '“I have a brother”, “I have no time”' },
+      words: [['у меня', 'menda', 'I have'], ['есть', 'bor', 'there is'], ['нет', 'yo‘q', 'there isn’t'], ['вопрос', 'savol', 'question'], ['время', 'vaqt', 'time'], ['машина', 'mashina', 'car'], ['телефон', 'telefon', 'phone'], ['деньги', 'pul', 'money']],
+      s: [
+        { ru: 'У меня есть брат.', u: 'Mening akam bor.', e: 'I have a brother.', x: ['Я', 'брата'],
+          n: { u: 'O‘zbekcha «menda bor» = ruscha «у меня есть», so‘zma-so‘z bir xil!', e: 'Uzbek «menda bor» and Russian «у меня есть» are built the same way: “at me there is”.' } },
+        { ru: 'У тебя есть сестра?', u: 'Opang bormi?', e: 'Do you have a sister?', x: ['ты', 'сестру'] },
+        { ru: 'У меня есть вопрос.', u: 'Mening savolim bor.', e: 'I have a question.', x: ['Я', 'вопроса'] },
+        { ru: 'У меня нет времени.', u: 'Vaqtim yo‘q.', e: 'I don’t have time.', x: ['время', 'есть'],
+          n: { u: '«yo‘q» bo‘lganda so‘z shakli o‘zgaradi: время → нет времени, машина → нет машины.', e: 'After «нет» the word changes form: время → нет времени, машина → нет машины.' } },
+        { ru: 'У меня нет машины.', u: 'Mashinam yo‘q.', e: 'I don’t have a car.', x: ['машина'] },
+        { ru: 'У мамы есть телефон.', u: 'Onamning telefoni bor.', e: 'Mom has a phone.', x: ['мама'],
+          n: { u: '«у мамы» — «onamda»: «мама → у мамы», xuddi «-ning/-da».', e: '«у мамы» = “at mom’s”: «мама → у мамы».' } },
+        { ru: 'У нас есть время.', u: 'Vaqtimiz bor.', e: 'We have time.', x: ['мы', 'времени'] },
+        { ru: 'У Димы есть машина.', u: 'Dimaning mashinasi bor.', e: 'Dima has a car.', x: ['Дима'] },
+        { ru: 'У тебя есть деньги?', u: 'Puling bormi?', e: 'Do you have money?', x: ['ты'] }
+      ]
+    },
+    {
+      id: 'u7', icon: '🛒', title: { u: 'Raqamlar va narx', e: 'Numbers and prices' },
+      twin: { r: 'два брата', z: 'ikkita aka' },
+      about: { u: 'Bozorda: «Qancha turadi?», «arzonroq»', e: 'At the bazaar: “How much?”, “cheaper”' },
+      words: [['один', 'bir', 'one'], ['два', 'ikki', 'two'], ['три', 'uch', 'three'], ['пять', 'besh', 'five'], ['десять', 'o‘n', 'ten'], ['сколько', 'qancha', 'how much'], ['дорого', 'qimmat', 'expensive'], ['хлеб', 'non', 'bread']],
+      s: [
+        { ru: 'Сколько стоит?', u: 'Qancha turadi?', e: 'How much is it?', x: ['Где', 'стоят'] },
+        { ru: 'Сколько стоит хлеб?', u: 'Non qancha turadi?', e: 'How much is the bread?', x: ['хлеба'], alt: ['Хлеб сколько стоит?'] },
+        { ru: 'Пять тысяч сумов.', u: 'Besh ming so‘m.', e: 'Five thousand sum.', x: ['тысячи'],
+          n: { u: '5 dan boshlab so‘z ko‘plik shaklida keladi: «пять тысяч сумов». O‘zbekchada esa «besh ming so‘m» — o‘zgarmaydi.', e: 'From 5 up the noun takes a plural form: «пять тысяч сумов».' } },
+        { ru: 'Дайте два яблока, пожалуйста.', u: 'Ikkita olma bering, iltimos.', e: 'Give me two apples, please.', x: ['яблоко', 'Дай'],
+          n: { u: '2, 3, 4 dan keyin so‘z «-а/-и» oladi: два яблока, три брата.', e: 'After 2, 3, 4 the noun ends in «-а/-и»: два яблока, три брата.' } },
+        { ru: 'Это дорого!', u: 'Bu qimmat!', e: 'That’s expensive!', x: ['дорогой'] },
+        { ru: 'Можно дешевле?', u: 'Arzonroq bo‘ladimi?', e: 'Can it be cheaper?', x: ['дешёвый'] },
+        { ru: 'Мне один кофе, пожалуйста.', u: 'Menga bitta kofe, iltimos.', e: 'One coffee for me, please.', x: ['Меня', 'одна'] },
+        { ru: 'У меня три брата.', u: 'Mening uchta akam bor.', e: 'I have three brothers.', x: ['брат', 'братьев'] },
+        { ru: 'Мне двадцать лет.', u: 'Men yigirma yoshdaman.', e: 'I’m twenty years old.', x: ['Меня', 'года'],
+          n: { u: 'Yosh «мне» (menga) bilan aytiladi: «Мне двадцать лет» — so‘zma-so‘z «menga yigirma yil».', e: 'Age uses «мне» (to me): literally “to me twenty years”.' } }
+      ]
+    },
+    {
+      id: 'u8', icon: '☀️', title: { u: 'Har kuni', e: 'Every day' },
+      twin: { r: 'работа-ю', z: 'ishlay-man' },
+      about: { u: 'Fe’llar: «ishlayman», «o‘qiyman», «ichaman»', e: 'Verbs: I work, I study, I drink' },
+      words: [['работаю', 'ishlayman', 'I work'], ['учусь', 'o‘qiyman', 'I study'], ['говорю', 'gapiraman', 'I speak'], ['делаешь', 'qilyapsan', 'you do'], ['утром', 'ertalab', 'in the morning'], ['вечером', 'kechqurun', 'in the evening'], ['часто', 'tez-tez', 'often'], ['каждый день', 'har kuni', 'every day']],
+      s: [
+        { ru: 'Что ты делаешь?', u: 'Nima qilyapsan?', e: 'What are you doing?', x: ['делаю', 'Кто'],
+          n: { u: 'Fe’l oxiri kimligini ko‘rsatadi, xuddi o‘zbekchada: я -ю (-man), ты -ешь (-san), он -ет (-di), мы -ем (-miz), вы -ете (-siz), они -ют (-di).', e: 'The verb ending shows who: я -ю, ты -ешь, он -ет, мы -ем, вы -ете, они -ют — like Uzbek -man, -san, -di.' } },
+        { ru: 'Я учусь в университете.', u: 'Men universitetda o‘qiyman.', e: 'I study at the university.', x: ['учишься', 'университет'] },
+        { ru: 'Мой папа работает в банке.', u: 'Dadam bankda ishlaydi.', e: 'My dad works at a bank.', x: ['работаю', 'банк'] },
+        { ru: 'Утром я пью чай.', u: 'Ertalab men choy ichaman.', e: 'In the morning I drink tea.', x: ['пьёшь', 'Вечером'], alt: ['Я утром пью чай.', 'Я пью чай утром.'] },
+        { ru: 'Вечером мы смотрим кино.', u: 'Kechqurun biz kino ko‘ramiz.', e: 'In the evening we watch a film.', x: ['смотрю', 'Утром'], alt: ['Мы вечером смотрим кино.', 'Мы смотрим кино вечером.'] },
+        { ru: 'Ты часто говоришь по-русски?', u: 'Sen tez-tez ruscha gapirasanmi?', e: 'Do you often speak Russian?', x: ['говорю'] },
+        { ru: 'Каждый день я учу новые слова.', u: 'Har kuni men yangi so‘zlarni o‘rganaman.', e: 'Every day I learn new words.', x: ['учишь', 'новое'], alt: ['Я каждый день учу новые слова.'] },
+        { ru: 'Они живут в Ташкенте.', u: 'Ular Toshkentda yashashadi.', e: 'They live in Tashkent.', x: ['живёт', 'Ташкент'] },
+        { ru: 'Я работаю дома.', u: 'Men uyda ishlayman.', e: 'I work from home.', x: ['работает', 'дом'], alt: ['Я дома работаю.'] }
+      ]
+    }
+  ]
 };

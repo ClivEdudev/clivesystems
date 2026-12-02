@@ -1269,9 +1269,8 @@
       out.push({ app: 'vaqt', icon: '🌷', title: 'Vaqt', color: '#3DDC97', stats: [[todayMin, 'focusToday'], [hrs, 'hours'], [done.length, 'plants']] });
     }
     var g = ls('gap.v1');
-    if (g && g.ep && Object.keys(g.ep).length) {
-      var st = Object.keys(g.ep).reduce(function (a, k) { return a + (g.ep[k].stars || 0); }, 0);
-      out.push({ app: 'gap', icon: '🗺️', title: 'Gap', color: '#E2574C', stats: [[Object.keys(g.ep).length + '/7', 'scenes'], [st, 'stars'], [Object.keys(g.notes || {}).length, 'phrases']] });
+    if (g && g.v === 2 && g.done && Object.keys(g.done).length) {
+      out.push({ app: 'gap', icon: '🧩', title: 'Gap', color: '#2F5BD8', stats: [[Object.keys(g.done).length + '/32', 'lessonsW'], [g.xp || 0, 'xpW'], [Object.keys(g.days || {}).length, 'daysW']] });
     }
     var r = ls('reja.v1');
     if (r && Array.isArray(r.tasks) && r.tasks.length) {

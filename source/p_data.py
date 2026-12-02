@@ -12,8 +12,8 @@ PD = {
   'sign': ('None needed · optional sync code', 'Kerak emas · ixtiyoriy sinxron kod', 'Не нужен · по желанию код синхронизации'),
  },
  'gap': {
-  'tag': ('Russian on the streets of Tashkent', 'Toshkent ko‘chalarida rus tili', 'Русский на улицах Ташкента'),
-  'short': ('Walk a map of Tashkent and talk your way through it: a groupmate at the university, a neighbour in the mahalla, a taxi driver, Chorsu bazaar, a job interview. Russian cases are explained through the Uzbek suffixes you already use.', 'Toshkent xaritasi bo‘ylab yuring va har joyda ruscha gaplashing: universitetda guruhdosh, mahallada qo‘shni, taksichi, Chorsu bozori, ish suhbati. Rus kelishiklari siz bilgan o‘zbekcha qo‘shimchalar orqali tushuntiriladi.', 'Пройдите по карте Ташкента и разговаривайте на каждой остановке: одногруппник в университете, соседка в махалле, таксист, Чорсу, собеседование. Падежи объясняются через узбекские суффиксы.'),
+  'tag': ('Russian, built sentence by sentence', 'Rus tili, gapma-gap', 'Русский, фраза за фразой'),
+  'short': ('Short daily lessons where you build Russian sentences from word tiles and pick the right endings. Every rule is shown next to its Uzbek twin: -da, -ni, -ga, menda bor.', 'Qisqa kunlik darslar: ruscha gaplarni so‘z plitkalaridan yig‘asiz va to‘g‘ri qo‘shimchani tanlaysiz. Har bir qoida o‘zbekcha egizagi bilan: -da, -ni, -ga, menda bor.', 'Короткие ежедневные уроки: собираете русские фразы из плиток и выбираете окончания. Каждое правило — рядом с узбекским близнецом: -da, -ni, -ga, menda bor.'),
   'for': ('Uzbek speakers who understand some Russian but freeze when they have to answer', 'Rus tilini biroz tushunadigan, lekin javob berishda qotib qoladigan o‘zbekzabonlar', 'Узбекоговорящим, которые немного понимают по-русски, но теряются, когда надо ответить'),
   'on': ('Any browser · installable · offline', 'Istalgan brauzer · o‘rnatiladi · oflayn', 'Любой браузер · устанавливается · офлайн'),
   'langs': ('Russian, explained in Uzbek or English', 'Rus tili, o‘zbekcha yoki inglizcha tushuntirish bilan', 'Русский с объяснениями на узбекском или английском'),
