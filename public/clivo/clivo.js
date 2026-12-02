@@ -347,16 +347,21 @@
   /* ---------------- start ---------------- */
   function screen(html) { app.className = 'app solo'; app.innerHTML = '<div class="solo-in">' + html + '</div>'; }
   async function start() {
-    screen(LOGO + '<p class="muted">' + esc(t('loading')) + '</p>');
+    /* show what we had last time straight away; the server catches up underneath */
+    var c0 = DB.cached();
+    if (c0) { DB.prime(c0.me); S.chats = c0.chats; S.byId = {}; S.chats.forEach(function (c) { S.byId[c.id] = c; }); shell(); renderList(); app.classList.add('warm'); }
+    else screen(LOGO + '<p class="muted">' + esc(t('loading')) + '</p>');
     try { await DB.start(); }
     catch (e) {
       if (e.code === 'nocid') return screen(LOGO + '<h1>' + esc(t('needCid')) + '</h1><p class="muted">' + esc(t('needCidP')) + '</p><a class="btn pri" href="../me.html">' + ic('user') + esc(t('openCid')) + '</a>');
       if (e.code === 'notready') return screen(LOGO + '<h1>' + esc(t('notReady')) + '</h1><p class="muted">' + esc(t('notReadyP')) + '</p><a class="btn" href="../">' + ic('orbit') + 'Clive orbit</a>');
       screen(LOGO + '<h1>' + esc(t('error')) + '</h1><p class="muted">' + esc(e.message || '') + '</p><button class="btn pri" id="rt">' + esc(t('retry')) + '</button>'); $('#rt').onclick = start; return;
     }
-    try { (await DB.blocks()).forEach(function (b) { S.blocked[b] = 1; }); } catch (e) {}
-    shell();
-    await loadChats();
+    var bl = DB.blocks().then(function (l) { l.forEach(function (b) { S.blocked[b] = 1; }); }).catch(function () {});
+    if (!c0) shell();
+    await Promise.all([loadChats(), bl]);
+    renderList(); app.classList.remove('warm'); S.ready = true;
+    DB.on('me', function () { var b = $('#b-me'); if (b) b.innerHTML = avatar(DB.me, 36); });
     wire();
     if (!localStorage.getItem('clivo.rules')) rulesSheet();
     route();
@@ -397,6 +402,7 @@
   async function loadChats() {
     try { S.chats = await DB.myChats(); } catch (e) { toast(errText(e)); return; }
     S.byId = {}; S.chats.forEach(function (c) { S.byId[c.id] = c; });
+    DB.keepChats(S.chats);
     var hh = hidden(); S.chats.forEach(function (c) { if (c.last && (c.last.deleted || hh[c.last.id])) refreshLast(c); });
     sortChats(); renderList(); badge();
     if (S.cur && S.byId[S.cur]) { headerSub(); pinnedBar(); }
@@ -554,6 +560,7 @@
 
   /* ---------------- routing ---------------- */
   function route() {
+    if (!S.ready) return;
     var h = (location.hash || '').slice(1).split('/');
     if (h[0] === 'to' && h[1]) { var sc = slugChat(decodeURIComponent(h[1])); history.replaceState(null, '', '#' + (sc ? 'c/' + sc.id : '')); if (sc) openChat(sc.id); else route(); return; }
     if (h[0] === 'c' && h[1]) openChat(h[1]);
@@ -587,8 +594,12 @@
     if (canPost(c)) composer(c);
     var cm = $('#chmute'); if (cm) cm.onclick = function () { setM(c, isMuted(c) ? { muted: false, mute_until: null } : { muted: true }); openChat(id); };
     var ml = $('#msgs');
+    S.stick = true;
+    /* stay pinned to the newest message while photos, games and reactions finish loading */
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (S.stick && S.cur === id) ml.scrollTop = ml.scrollHeight; }); ro.observe($('#ml')); ml._ro = ro; }
     ml.addEventListener('scroll', function () {
       var near = ml.scrollHeight - ml.scrollTop - ml.clientHeight < 140;
+      S.stick = ml.scrollHeight - ml.scrollTop - ml.clientHeight < 24;
       $('#jump').hidden = near; if (near) { $('#jn').textContent = ''; markRead(); }
       if (ml.scrollTop < 120 && S.more[id] && !ml._loading) older(id);
     });
@@ -596,11 +607,17 @@
     $('#jat').onclick = function () { var m = $$('#ml .msg.menme').pop(); if (m) { m.scrollIntoView({ block: 'center', behavior: 'smooth' }); flash(m); } $('#jat').hidden = true; };
     ml.addEventListener('click', function (e) { if (S.sel) { var el = e.target.closest('.msg[data-id]'); if (el && !e.target.closest('.chk')) toggleSel(el.getAttribute('data-id')); } });
     S.sep[id] = null;
+    var fromCache = false;
     if (!S.msgs[id]) {
-      $('#ml').innerHTML = '<p class="muted c">' + esc(t('loading')) + '</p>';
-      try { var rows = await DB.messages(id, null, c.cleared_at); S.msgs[id] = rows.reverse(); S.more[id] = rows.length === 40; await enrich(S.msgs[id]); }
-      catch (e) { $('#ml').innerHTML = '<p class="muted c">' + esc(errText(e)) + '</p>'; return; }
-      if (S.cur !== id) return;
+      var mc = msgCache(id);
+      if (mc) { S.msgs[id] = mc; S.more[id] = true; fromCache = true; refreshMsgs(id); }
+      else {
+        $('#ml').innerHTML = '<div class="skel">' + [62, 40, 70, 34, 55].map(function (w, i) { return '<i class="' + (i % 2 ? 'r' : '') + '" style="width:' + w + '%"></i>'; }).join('') + '</div>';
+        try { var rows = await DB.messages(id, null, c.cleared_at); S.msgs[id] = rows.reverse(); S.more[id] = rows.length === 40; }
+        catch (e) { $('#ml').innerHTML = '<p class="muted c">' + esc(errText(e)) + '</p>'; return; }
+        if (S.cur !== id) return;
+        enrich(S.msgs[id]).then(function () { if (S.cur === id) keepBottom(renderMsgs); });
+      }
     }
     var list = S.msgs[id];
     if (c.unread && list.length) {
@@ -732,7 +749,7 @@
   }
   function addReact(r) { var o = S.reacts[r.message_id] = S.reacts[r.message_id] || {}; var a = o[r.emoji] = o[r.emoji] || []; if (a.indexOf(r.user_id) < 0) a.push(r.user_id); }
   function dropReact(r) { var o = S.reacts[r.message_id]; if (!o || !o[r.emoji]) return; o[r.emoji] = o[r.emoji].filter(function (u) { return u !== r.user_id; }); if (!o[r.emoji].length) delete o[r.emoji]; }
-  function scrollEnd(smooth) { var ml = $('#msgs'); if (!ml) return; ml.scrollTo({ top: ml.scrollHeight, behavior: smooth && PR.get('motion') ? 'smooth' : 'auto' }); }
+  function scrollEnd(smooth) { var ml = $('#msgs'); if (!ml) return; S.stick = true; ml.scrollTo({ top: ml.scrollHeight, behavior: smooth && PR.get('motion') ? 'smooth' : 'auto' }); }
   var readT = 0;
   function markRead() {
     var c = S.byId[S.cur]; if (!c || document.hidden) return;
@@ -759,16 +776,46 @@
     });
     $('#ml').innerHTML = out.join('');
     $$('#ml .msg').forEach(bindMsg);
+    keepMsgs(id);
     var opening = S.opening === id && PR.get('motion'), n = list.length;
     if (S.opening === id) S.opening = null;
     list.forEach(function (m, i) {
       var el = null;
-      if (opening && i >= n - 14) { el = $('#ml .msg[data-id="' + m.id + '"]'); if (el) { el.classList.add('st'); el.style.setProperty('--k', i - Math.max(0, n - 14)); } }
+      if (opening && i >= n - 8) { el = $('#ml .msg[data-id="' + m.id + '"]'); if (el) { el.classList.add('st'); el.style.setProperty('--k', i - Math.max(0, n - 8)); } }
       else if (!m._seen && !opening && i >= n - 4 && PR.get('motion')) { el = $('#ml .msg[data-id="' + m.id + '"]'); if (el) { anim(el, 'in'); m._inAt = Date.now(); } }
       else if (m._inAt && Date.now() - m._inAt < 380) { el = $('#ml .msg[data-id="' + m.id + '"]'); if (el) { el.classList.add('in'); el.style.setProperty('--ad', (m._inAt - Date.now()) + 'ms'); } }
       m._seen = 1;
     });
     if (opening) setTimeout(function () { $$('#ml .msg.st').forEach(function (e) { e.classList.remove('st'); }); }, 900);
+  }
+  /* ---------- the last messages of each chat are kept on this device, so chats open at once ---------- */
+  function msgCache(id) { try { var l = JSON.parse(localStorage.getItem('clivo.mc.' + id) || 'null'); return Array.isArray(l) && l.length ? l : null; } catch (e) { return null; } }
+  var mcT = {};
+  function keepMsgs(id) {
+    clearTimeout(mcT[id]);
+    mcT[id] = setTimeout(function () {
+      var l = (S.msgs[id] || []).filter(function (m) { return !m._tmp && !m._fail && !/^tmp/.test(m.id); }).slice(-30).map(function (m) { var o = {}; Object.keys(m).forEach(function (k) { if (k[0] !== '_') o[k] = m[k]; }); return o; });
+      try {
+        localStorage.setItem('clivo.mc.' + id, JSON.stringify(l));
+        var idx = JSON.parse(localStorage.getItem('clivo.mcl') || '[]').filter(function (x) { return x !== id; }); idx.unshift(id);
+        idx.slice(24).forEach(function (x) { localStorage.removeItem('clivo.mc.' + x); }); localStorage.setItem('clivo.mcl', JSON.stringify(idx.slice(0, 24)));
+      } catch (e) {}
+    }, 700);
+  }
+  function keepBottom(fn) { var ml = $('#msgs'), near = ml && ml.scrollHeight - ml.scrollTop - ml.clientHeight < 60; fn(); if (near) scrollEnd(false); }
+  async function refreshMsgs(id) {
+    var c = S.byId[id]; if (!c) return;
+    try {
+      var rows = (await DB.messages(id, null, c.cleared_at)).reverse(), cur = S.msgs[id] || [], seen = {};
+      await enrich(rows);
+      rows.forEach(function (m) { seen[m.id] = 1; m._seen = 1; });
+      var last = rows.length ? rows[rows.length - 1].created_at : '';
+      cur.forEach(function (m) { if (!seen[m.id] && (m._tmp || m._fail || (last && m.created_at > last))) rows.push(m); });
+      var sig = function (l) { return l.map(function (m) { return m.id + (m.edited_at || '') + (m.deleted_at || '') + (S.reacts[m.id] ? JSON.stringify(S.reacts[m.id]) : ''); }).join(); };
+      var changed = sig(rows) !== sig(cur);
+      S.msgs[id] = rows; S.more[id] = rows.length >= 40;
+      if (changed && S.cur === id) keepBottom(renderMsgs); else keepMsgs(id);
+    } catch (e) {}
   }
   /* let messages leave with a small exit animation, then redraw */
   function outMsgs(ids) {
@@ -1180,11 +1227,14 @@
       post(c, 'image', cap || '', { path: path, w: w, h: h });
     } catch (e) { toast(errText(e)); }
   }
+  /* the storage only takes these types as they are; anything else travels as plain bytes and keeps its name */
+  var OKTYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/wav', 'application/pdf', 'text/plain', 'application/zip', 'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
   async function sendDoc(file, sure) {
     var c = S.byId[S.cur]; if (!c) return;
     if (file.size > 20 * 1048576) return toast(t('tooBig'));
     if (!sure) { if (await confirmBox(t('sendFileQ'), file.name + ' · ' + UI.size(file.size), t('send'))) sendDoc(file, true); return; }
-    try { toast(t('sending')); var ext = String(file.name).split('.').pop(); var path = await DB.upload(c.id, file, ext, file.type || 'application/octet-stream'); post(c, 'file', '', { path: path, name: String(file.name).slice(0, 120), size: file.size, mime: file.type || '' }); }
+    try { toast(t('sending')); var ext = String(file.name).split('.').pop(); var ft = String(file.type || '').split(';')[0], path = await DB.upload(c.id, file, ext, OKTYPES.indexOf(ft) >= 0 ? ft : 'application/octet-stream'); post(c, 'file', '', { path: path, name: String(file.name).slice(0, 120), size: file.size, mime: file.type || '' }); }
     catch (e) { toast(errText(e)); }
   }
   /* voice messages */
@@ -1194,7 +1244,7 @@
   }
   async function sendVoice(c, out) {
     if (out.dur < 0.6) return toast(t('tooShort'));
-    try { toast(t('sending')); var path = await DB.upload(c.id, out.blob, out.ext, out.type); post(c, 'voice', '', { path: path, dur: out.dur, wave: out.wave, mime: out.type }); } catch (e) { toast(errText(e)); }
+    try { toast(t('sending')); var mt = String(out.type || 'audio/webm').split(';')[0].trim(); var path = await DB.upload(c.id, out.blob, out.ext, mt); post(c, 'voice', '', { path: path, dur: out.dur, wave: out.wave, mime: mt }); } catch (e) { toast(errText(e)); }
   }
   /* recording with both hands free: trash or send */
   function lockedVoice(c) {

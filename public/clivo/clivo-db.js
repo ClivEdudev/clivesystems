@@ -15,15 +15,25 @@
     online: function (id) { return !!online[id]; },
     on: function (ev, f) { (listeners[ev] = listeners[ev] || []).push(f); },
 
+    /* what the last visit left on this device: shown at once while the server answers */
+    cached: function () {
+      try { var tk = cidToken(), m = JSON.parse(localStorage.getItem('clivo.me') || 'null'); if (!m || !tk || localStorage.getItem('clivo.cid') !== tk.slice(0, 12)) return null; var c = JSON.parse(localStorage.getItem('clivo.chats.' + m.id) || 'null'); return c ? { me: m, chats: c } : null; } catch (e) { return null; }
+    },
+    prime: function (m) { if (!me) me = m; },
+    keepChats: function (list) { try { if (me) localStorage.setItem('clivo.chats.' + me.id, JSON.stringify(list)); } catch (e) {} },
     start: async function () {
       var tok = cidToken();
       if (!tok) throw err('nocid');
-      cfg = await fetch('/api/clivo/config').then(function (r) { return r.json(); }).catch(function () { return null; });
+      /* the public config rarely changes: use the saved copy and refresh it quietly */
+      var saved = null; try { saved = JSON.parse(localStorage.getItem('clivo.cfg') || 'null'); } catch (e) {}
+      var fresh = fetch('/api/clivo/config').then(function (r) { return r.json(); }).then(function (c) { if (c && c.ready) localStorage.setItem('clivo.cfg', JSON.stringify(c)); return c; }).catch(function () { return null; });
+      cfg = saved && saved.ready ? saved : await fresh;
       if (!cfg || !cfg.ready) throw err('notready');
       sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'clivo.auth' }, realtime: { params: { eventsPerSecond: 20 } } });
       var s = (await sb.auth.getSession()).data.session, bound = localStorage.getItem('clivo.cid');
       if (!s || bound !== tok.slice(0, 12)) {
         if (s) await sb.auth.signOut();
+        Object.keys(localStorage).forEach(function (k) { if (/^clivo\.(me|chats\.|mc\.|mcl)/.test(k)) localStorage.removeItem(k); });
         var r = await fetch('/api/clivo/session', { method: 'POST', headers: { authorization: 'Bearer ' + tok } });
         var j = await r.json().catch(function () { return {}; });
         if (r.status === 401) throw err('nocid');
@@ -32,13 +42,18 @@
         localStorage.setItem('clivo.cid', tok.slice(0, 12));
         s = (await sb.auth.getSession()).data.session;
       }
-      me = chk(await sb.from('profiles').select('*').eq('id', s.user.id).single());
-      chk(await sb.rpc('join_officials'));
+      var cm = null; try { cm = JSON.parse(localStorage.getItem('clivo.me') || 'null'); } catch (e) {}
+      var prof = sb.from('profiles').select('*').eq('id', s.user.id).single().then(chk).then(function (p) { me = Object.assign(me || {}, p); localStorage.setItem('clivo.me', JSON.stringify(p)); emit('me', me); return p; });
+      /* the official chats only need joining once a day */
+      var day = new Date().toISOString().slice(0, 10), jk = 'clivo.jo.' + s.user.id;
+      var join = localStorage.getItem(jk) === day ? Promise.resolve() : sb.rpc('join_officials').then(chk).then(function () { localStorage.setItem(jk, day); });
+      if (cm && cm.id === s.user.id) { me = cm; prof.catch(function () {}); await join; }
+      else { me = await prof; await join; }
       sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id).then(function () {});
       this.live();
       return me;
     },
-    signOut: async function () { try { await sb.auth.signOut(); } catch (e) {} localStorage.removeItem('clivo.cid'); },
+    signOut: async function () { try { await sb.auth.signOut(); } catch (e) {} Object.keys(localStorage).forEach(function (k) { if (/^clivo\.(cid|me|chats\.|mc\.|mcl|jo\.)/.test(k)) localStorage.removeItem(k); }); },
 
     /* ---------- reading ---------- */
     myChats: async function () { return chk(await sb.rpc('my_chats')); },

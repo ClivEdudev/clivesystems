@@ -497,3 +497,11 @@ create policy avatars_delete on storage.objects for delete to authenticated
 -- reactions can hold Clive wolf emoji (:w-awkward:)
 alter table public.reactions drop constraint if exists reactions_emoji_check;
 alter table public.reactions add constraint reactions_emoji_check check (char_length(emoji) <= 24);
+-- voice notes arrive with codec parameters; allow them as they come
+update storage.buckets set allowed_mime_types = array_cat(allowed_mime_types, array['video/webm','audio/x-m4a','audio/mp4a-latm','audio/x-wav','audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4;codecs=mp4a.40.2'])
+  where id = 'clivo' and not ('video/webm' = any(allowed_mime_types));
+create index if not exists messages_user on public.messages(user_id);
+create index if not exists messages_reply on public.messages(reply_to);
+create index if not exists reactions_chat on public.reactions(chat_id);
+create index if not exists reactions_user on public.reactions(user_id);
+create index if not exists blocks_blocked on public.blocks(blocked);
