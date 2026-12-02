@@ -805,3 +805,50 @@ def install_body():
 
 def build_install():
     return page('install', '', 'pt.inst', 'Get the apps', 'Ilovalarni o‘rnatish', 'Установить приложения', 'Install Clive as one app, or just Reja or Vaqt, on your phone or computer.', install_body(), INSTALL_CSS)
+
+# ================================================================== ADMIN (owner control panel)
+ADMIN_CSS = '''
+.adm{padding:clamp(24px,4vw,48px) 0 140px}
+.adm .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.adm h1{font-size:clamp(2rem,4.4vw,3rem)}
+.adm .who{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--sub);font-weight:600}
+.adm .who>svg,.adm .chip svg{width:16px;height:16px;flex:none}
+.adm .gate{max-width:560px;margin:8vh auto;text-align:center;display:grid;gap:14px;justify-items:center}
+.adm .tabs{margin-bottom:18px;width:max-content;max-width:100%}
+.adm .pane{display:none}.adm .pane.on{display:block}
+.adm .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.adm .bar .input{flex:1 1 260px;min-height:44px}
+.adm .bar .select{width:auto;min-height:44px}
+.adm .trow{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.adm .trow.ed{border-color:color-mix(in srgb,var(--violet) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 14%,transparent)}
+.adm .rk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:.8rem;color:var(--mute)}
+.adm .rk code{font-weight:700;color:var(--sub)}
+.adm .langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.adm .langs{grid-template-columns:1fr}}
+.adm label.l{display:grid;gap:6px;font-size:.78rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.adm textarea.input{min-height:74px;font-size:.95rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)}
+.adm textarea.ch{border-color:var(--violet)}
+.adm .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.adm .grid2{grid-template-columns:1fr}}
+.adm .sw{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.adm .sw input{width:20px;height:20px;accent-color:var(--violet)}
+.adm .hist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.adm .muted{color:var(--sub)}
+.adm .savebar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:80;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px -20px #000;transition:transform .3s;max-width:calc(100% - 24px)}
+.adm .savebar.on{transform:translate(-50%,0)}
+.adm .savebar b{font-weight:800}
+.adm .savebar>span{white-space:nowrap}
+@media(max-width:560px){.adm .savebar{left:12px;right:12px;width:auto;transform:translateY(140%);border-radius:20px;justify-content:space-between;padding:10px 12px}.adm .savebar.on{transform:none}.adm .savebar>span{flex:1 0 100%;text-align:center}.adm .savebar .btn{flex:1}}
+.adm .bk{display:flex;gap:10px;flex-wrap:wrap}
+.adm .more{display:flex;justify-content:center;margin-top:14px}
+.adm .note{font-size:.86rem;color:var(--mute);margin-top:10px}
+'''
+
+def admin_body():
+    return '''<section class="adm"><div class="wrap">
+<div id="adm"><div class="gate"><p class="muted">Checking your c-ID…</p></div></div>
+</div></section>'''
+
+def build_admin():
+    return page('admin', '', 'pt.admin', 'Control panel', 'Boshqaruv paneli', 'Панель управления', 'Owner control panel.', admin_body(), ADMIN_CSS, ['assets/js/admin.js'],
+                extra_head='<meta name="robots" content="noindex,nofollow">\n')

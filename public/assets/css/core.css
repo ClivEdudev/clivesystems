@@ -391,3 +391,15 @@ a.card:hover{transform:translateY(-4px)}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 a,button,label,summary,[role=button],.card,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (hover:none){input,select,textarea{font-size:max(16px,1em)}}
+
+/* owner's announcement bar and the owner's shortcut to the control panel */
+.sitebar{position:relative;z-index:61;display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:8px 52px;font-weight:700;font-size:.92rem;text-align:center;background:color-mix(in srgb,var(--blue) 22%,var(--bg2));border-bottom:1px solid var(--line2)}
+.sitebar.good{background:color-mix(in srgb,var(--green) 22%,var(--bg2))}
+.sitebar.warn{background:color-mix(in srgb,var(--amber) 26%,var(--bg2))}
+.sitebar a{display:inline-flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:3px}
+.sitebar svg{width:16px;height:16px;flex:none}
+.sitebar button{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;cursor:pointer;color:inherit}
+.sitebar button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#ownerchip{position:fixed;left:14px;bottom:14px;z-index:70;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;font-size:.86rem;background:var(--violet);color:#fff;box-shadow:0 12px 30px -12px var(--violet)}
+#ownerchip svg{width:16px;height:16px}
+@media print{.sitebar,#ownerchip{display:none}}

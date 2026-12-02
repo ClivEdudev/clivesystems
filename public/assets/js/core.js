@@ -17,9 +17,14 @@
 
   /* ---------- i18n ---------- */
   var D = window.I18N || { en: {}, uz: {}, ru: {} };
+  /* the owner's changes from the control panel (admin.html), saved on the server and kept here for the next visit */
+  var SITE = load('clive.site', null) || {};
+  function ov(lang, k) { var x = SITE.text && SITE.text[lang]; return x && typeof x[k] === 'string' && x[k] !== '' ? x[k] : null; }
   function t(k, fb) {
+    var o = ov(S.lang, k); if (o != null) return o;
     var L = D[S.lang] || {};
     if (L[k] != null) return L[k];
+    if ((o = ov('en', k)) != null) return o;
     if (D.en && D.en[k] != null) return D.en[k];
     return fb != null ? fb : k;
   }
@@ -31,7 +36,7 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i], k = el.getAttribute('data-i18n'), html = el.hasAttribute('data-html');
       if (el._en == null) el._en = html ? el.innerHTML : el.textContent;
-      var v = lang === 'en' ? el._en : ((D[lang] && D[lang][k] != null) ? D[lang][k] : el._en);
+      var v = ov(lang, k); if (v == null) v = lang === 'en' ? null : ((D[lang] && D[lang][k] != null) ? D[lang][k] : null); if (v == null) v = ov('en', k) || el._en;
       if (html) el.innerHTML = v; else el.textContent = v;
     }
     var ats = document.querySelectorAll('[data-i18n-attr]');
@@ -41,12 +46,14 @@
         var p = pair.split(':'); if (p.length < 2) return;
         var at = p[0].trim(), key = p[1].trim();
         if (a._ena[at] == null) a._ena[at] = a.getAttribute(at) || '';
-        var val = lang === 'en' ? a._ena[at] : ((D[lang] && D[lang][key] != null) ? D[lang][key] : a._ena[at]);
+        var val = ov(lang, key); if (val == null) val = lang === 'en' ? null : ((D[lang] && D[lang][key] != null) ? D[lang][key] : null); if (val == null) val = ov('en', key) || a._ena[at];
         a.setAttribute(at, val);
       });
     }
     var tk = document.querySelector('meta[name=page-title-key]');
-    if (tk && lang !== 'en' && D[lang] && D[lang][tk.content]) document.title = D[lang][tk.content] + ' · Clive';
+    var tov = tk && ov(lang, tk.content);
+    if (tov) document.title = tov.replace(/<[^>]*>/g, '') + ' · Clive';
+    else if (tk && lang !== 'en' && D[lang] && D[lang][tk.content]) document.title = D[lang][tk.content] + ' · Clive';
     else if (tk && root._title) document.title = root._title;
     var lb = document.querySelectorAll('[data-setlang]');
     for (var m = 0; m < lb.length; m++) lb[m].setAttribute('aria-pressed', String(lb[m].getAttribute('data-setlang') === lang));
@@ -285,9 +292,9 @@
         { t: 'English', ic: 'globe', g: 'actions', act: function () { set('lang', 'en'); } },
         { t: 'O‘zbekcha', ic: 'globe', g: 'actions', act: function () { set('lang', 'uz'); } },
         { t: 'Русский', ic: 'globe', g: 'actions', act: function () { set('lang', 'ru'); } },
-        { t: t('cmd.email', 'Copy email address'), s: 'clivesystems94@gmail.com', ic: 'mail', g: 'actions', act: function () { copy('clivesystems94@gmail.com'); } },
-        { t: 'Telegram @clive077', href: 'https://t.me/clive077', ic: 'send', c: 'var(--turq)', g: 'actions', ext: 1 }
-      ];
+        { t: t('cmd.email', 'Copy email address'), s: email(), ic: 'mail', g: 'actions', act: function () { copy(email()); } },
+        { t: 'Telegram @' + tg(), href: 'https://t.me/' + tg(), ic: 'send', c: 'var(--turq)', g: 'actions', ext: 1 }
+      ].concat(isOwner() ? [{ t: 'Control panel', s: 'Owner only', href: r + 'admin.html', ic: 'sliders', c: 'var(--violet)', g: 'actions' }] : []);
     }
     var GN = function (g) { return t('cmd.g.' + g, { pages: 'Pages', products: 'Products', actions: 'Actions' }[g]); };
     function render() {
@@ -460,8 +467,77 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
 
+  /* ---------- the owner's site settings: banner, contact details, edited texts ---------- */
+  var MAIL0 = 'clivesystems94@gmail.com', TG0 = 'clive077';
+  function email() { return (SITE.contact && SITE.contact.email) || MAIL0; }
+  function tg() { return (SITE.contact && SITE.contact.telegram) || TG0; }
+  function cidAuth() { var a = load('clive.cid', null); return a && /^[a-f0-9]{48}$/.test(a.token || '') ? a : null; }
+  function isOwner() { return !!cidAuth() && load('clive.owner', null) === 1; }
+  function applyContact() {
+    var m = email(), g = tg();
+    $$('[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (a._h0 == null) { if (h.indexOf('mailto:' + MAIL0) !== 0 && h.indexOf('t.me/' + TG0) < 0) return; a._h0 = h; }
+      a.setAttribute('href', a._h0.replace(MAIL0, m).replace('t.me/' + TG0, 't.me/' + g));
+    });
+    $$('[data-copy]').forEach(function (el) {
+      if (el._c0 == null) { var v = el.getAttribute('data-copy'); if (v.indexOf(MAIL0) < 0 && v.indexOf(TG0) < 0) return; el._c0 = v; }
+      el.setAttribute('data-copy', el._c0.split(MAIL0).join(m).split('@' + TG0).join('@' + g).split('t.me/' + TG0).join('t.me/' + g));
+    });
+    if (m === MAIL0 && g === TG0 && !applyContact.did) return;
+    applyContact.did = true;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      if (n._t0 == null) { if (n.nodeValue.indexOf(MAIL0) < 0 && n.nodeValue.indexOf('@' + TG0) < 0) continue; n._t0 = n.nodeValue; }
+      n.nodeValue = n._t0.split(MAIL0).join(m).split('@' + TG0).join('@' + g);
+    }
+  }
+  function applyBanner() {
+    var old = $('#sitebar'), b = SITE.banner || {};
+    var txt = b.on && (b[S.lang] || b.en);
+    var shut = false; try { shut = sessionStorage.getItem('clive.bar') === (SITE.at || '') + ':' + S.lang; } catch (e) {}
+    if (!txt || shut) { if (old) old.remove(); root.classList.remove('has-bar'); return; }
+    var el = old || document.createElement('div');
+    el.id = 'sitebar'; el.className = 'sitebar ' + (b.tone || 'info'); el.setAttribute('role', 'status');
+    var inner = b.href ? '<a href="' + esc(b.href) + '">' + esc(txt) + icon('arrow') + '</a>' : '<span>' + esc(txt) + '</span>';
+    el.innerHTML = inner + '<button type="button" aria-label="Close">' + icon('x') + '</button>';
+    el.querySelector('button').onclick = function () { try { sessionStorage.setItem('clive.bar', (SITE.at || '') + ':' + S.lang); } catch (e) {} applyBanner(); };
+    if (!old) document.body.insertBefore(el, document.body.firstChild);
+    root.classList.add('has-bar');
+  }
+  function ownerChip() {
+    var c = $('#ownerchip');
+    if (!isOwner() || /admin\.html$/.test(location.pathname)) { if (c) c.remove(); return; }
+    if (c) return;
+    c = document.createElement('a'); c.id = 'ownerchip'; c.href = ROOT + 'admin.html'; c.title = 'Control panel';
+    c.innerHTML = icon('sliders') + '<span>Panel</span>'; document.body.appendChild(c);
+  }
+  function applySite() { applyContact(); applyBanner(); ownerChip(); }
+  function siteInit() {
+    applySite();
+    document.addEventListener('clive:lang', applyBanner);
+    if (location.protocol.indexOf('http') !== 0) return;
+    fetch('/api/site', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.empty && !SITE.at) return;
+      if (j.empty) j = {};
+      if ((j.at || '') === (SITE.at || '')) return;
+      SITE = j; save('clive.site', j); applyLang(); applySite();
+    }).catch(function () {});
+    /* the owner shortcut: checked once per session, and only for someone signed in with c-ID */
+    var a = cidAuth();
+    if (!a) { try { localStorage.removeItem('clive.owner'); } catch (e) {} ownerChip(); return; }
+    var chk = null; try { chk = sessionStorage.getItem('clive.ownerchk'); } catch (e) {}
+    if (chk === a.token.slice(0, 8)) return;
+    fetch('/api/admin/whoami', { headers: { authorization: 'Bearer ' + a.token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      save('clive.owner', j.owner ? 1 : 0);
+      try { sessionStorage.setItem('clive.ownerchk', a.token.slice(0, 8)); } catch (e) {}
+      ownerChip();
+    }).catch(function () {});
+  }
+
   /* ---------- boot ---------- */
-  window.Clive = { fit: fitText, t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, root: ROOT, $: $, $$: $$, starBurst: starBurst };
-  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); fitInit(); attrsLang(); document.addEventListener('clive:lang', function () { attrsLang(); }); document.dispatchEvent(new CustomEvent('clive:ready')); }
+  window.Clive = { fit: fitText, t: t, fmt: fmt, set: set, S: S, toast: toast, copy: copy, esc: esc, tash: tash, hm: hm, pad: pad, nextClass: nextClass, CLASSES: CLASSES, DAYS: DAYS, DSHORT: DSHORT, dur: dur, vaqt: vaqt, ping: ping, load: load, save: save, icon: icon, email: email, tg: tg, site: function () { return SITE; }, applyLang: applyLang, applySite: applySite, root: ROOT, $: $, $$: $$, starBurst: starBurst };
+  function boot() { window.Clive.booted = true; applySettings(); applyLang(); navInit(); revealInit(); pauseInit(); chromeInit(); installInit(); fitInit(); attrsLang(); siteInit(); document.addEventListener('clive:lang', function () { attrsLang(); }); document.dispatchEvent(new CustomEvent('clive:ready')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
