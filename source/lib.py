@@ -85,6 +85,7 @@ IC = {
  'upload': '<path d="M12 21V9M7 14l5-5 5 5M4 4h16"/>',
  'copy': '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
  'bolt': '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ 'calc': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M7 8.2h3.4M8.7 6.5v3.4M13.6 8.2H17M7.4 14.4l2.6 2.6M10 14.4l-2.6 2.6M13.6 14.6H17M13.6 16.8H17"/>',
  'pin': '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
  'cloud': '<path d="M7 18.5a4.2 4.2 0 0 1-.8-8.3A6 6 0 0 1 17.8 9 4.8 4.8 0 0 1 17.5 18.5z"/>',
  'lock': '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -185,6 +186,7 @@ def mark(uid='m', size=None, mono=False):
 PRODUCTS = [
  {'id':'vaqt','name':'Vaqt','c':'var(--green)','ci':'#03170d','url':'vaqt/index.html','page':'products/vaqt.html','icon':'leaf','img':None,'phone':None,'ext':False},
  {'id':'gap','name':'Gap','c':'var(--rose)','ci':'#2a0710','url':'gap/','page':'products/gap.html','icon':'quote','img':'work/gap.webp','phone':'phone/gap.webp','ext':False},
+ {'id':'hisob','name':'Hisob','c':'var(--amber)','ci':'#1b0d00','url':'hisob/','page':'products/hisob.html','icon':'calc','img':'work/hisob.webp','phone':'phone/hisob.webp','ext':False},
  {'id':'class','name':'ClivEdu Class','c':'var(--turq)','ci':'#02201e','url':'https://clivedu.me/','page':'products/class.html','icon':'cap','img':'work/class.webp','phone':'phone/class.webp','ext':True},
  {'id':'sprachwerk','name':'Sprachwerk','c':'var(--gold)','ci':'#1a1400','url':'https://sprachwerkclive.netlify.app/','page':'products/sprachwerk.html','icon':'globe','img':'work/sprachwerk.webp','phone':'phone/sprach.webp','ext':True},
  {'id':'clivo','name':'Clivo','c':'var(--blue)','ci':'#070b24','url':'clivo/','page':'products/clivo.html','icon':'chat','img':'work/clivo.webp','phone':'phone/clivo.webp','ext':False},

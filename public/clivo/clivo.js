@@ -258,7 +258,7 @@
      A project hands over { app, name, topic, url, chat, help, img } either through IndexedDB
      (same site) or the address (#share=..., from Sprachwerk and ClivEdu Class). */
   var SRC_HOSTS = ['clivesystems.netlify.app', 'sprachwerkclive.netlify.app', 'clivedu.me', 'www.clivedu.me', 'cliveduclass.netlify.app', location.host];
-  var APP_CHAT = { vaqt: 'vaqt', reja: 'reja', gap: 'russian', sprachwerk: 'german', class: 'english', clivedu: 'english', site: 'clive', games: 'games' };
+  var APP_CHAT = { vaqt: 'vaqt', reja: 'reja', gap: 'russian', hisob: 'math', sprachwerk: 'german', class: 'english', clivedu: 'english', site: 'clive', games: 'games' };
   function safeUrl(u) { try { var x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && SRC_HOSTS.indexOf(x.host) >= 0 ? x.href : ''; } catch (e) { return ''; } }
   function idb(mode, fn) {
     return new Promise(function (ok) {
@@ -305,7 +305,7 @@
       srcChip({ src: src }) +
       (img ? '<div class="shot" id="shot"><span class="shf"><img id="simg" alt="" draggable="false"><canvas id="scv"></canvas></span></div>' +
         '<div class="shtools"><button class="btn sm" id="spen">' + ic('edit2') + esc(t('markUp')) + '</button><span class="sws" id="sws">' + ['#FF453A', '#FFD60A', '#FFFFFF', '#000000'].map(function (k, i) { return '<button data-col="' + k + '" class="' + (i ? '' : 'on') + '" style="--sw:' + k + '" aria-label="' + k + '"></button>'; }).join('') + '</span><button class="ib" id="sund" title="' + esc(t('undo')) + '" aria-label="' + esc(t('undo')) + '">' + ic('back') + '</button></div>' : '') +
-      '<textarea id="stx" rows="2" maxlength="2000" placeholder="' + esc(t('shareP')) + '">' + esc(o.help ? t('helpText') : '') + '</textarea>' +
+      '<textarea id="stx" rows="2" maxlength="2000" placeholder="' + esc(t('shareP')) + '">' + esc(o.help ? t('helpText') : String(o.text || '').slice(0, 600)) + '</textarea>' +
       '<p class="lh">' + esc(t('sendTo')) + '</p><div class="stg" id="stg">' + targets.slice(0, 24).map(function (c) { return '<button data-t="' + c.id + '" class="' + (c.id === pick ? 'on' : '') + '">' + chatAvatar(c, 44) + '<span>' + esc(chatTitle(c)) + '</span></button>'; }).join('') + '</div>' +
       '<div class="row2"><button class="btn" data-x="1">' + esc(t('cancel')) + '</button><button class="btn pri" id="sgo">' + ic('send') + esc(t('send')) + '</button></div>', 'tall share', function () { if (url) URL.revokeObjectURL(url); });
     $$('#stg [data-t]', sh).forEach(function (b) { b.onclick = function () { pick = b.getAttribute('data-t'); $$('#stg [data-t]', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); anim(b, 'pop'); }; });
@@ -1329,6 +1329,10 @@
     var g = ls('gap.v1');
     if (g && g.v === 2 && g.done && Object.keys(g.done).length) {
       out.push({ app: 'gap', icon: '🧩', title: 'Gap', color: '#2F5BD8', stats: [[Object.keys(g.done).length + '/32', 'lessonsW'], [g.xp || 0, 'xpW'], [Object.keys(g.days || {}).length, 'daysW']] });
+    }
+    var hb = ls('hisob.v1');
+    if (hb && hb.v === 1 && ((hb.done && Object.keys(hb.done).length) || hb.xp)) {
+      out.push({ app: 'hisob', icon: '➗', title: 'Hisob', color: '#FF6B2C', stats: [[Object.keys(hb.done || {}).length + '/40', 'lessonsW'], [hb.xp || 0, 'xpW'], [Object.keys(hb.daily || {}).filter(function (d) { return hb.daily[d].ok; }).length, 'targetsW']] });
     }
     var r = ls('reja.v1');
     if (r && Array.isArray(r.tasks) && r.tasks.length) {

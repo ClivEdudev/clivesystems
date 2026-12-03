@@ -91,7 +91,7 @@ def orbit_body():
 </div></section>'''
 
     rows = []
-    order = ['vaqt','gap','reja','class','sprachwerk']
+    order = ['vaqt','gap','hisob','reja','class','sprachwerk']
     for i,pid in enumerate(order):
         p = P(pid)
         if pid == 'vaqt':

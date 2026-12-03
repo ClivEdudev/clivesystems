@@ -364,7 +364,8 @@ insert into chats(kind, slug, title, about, emoji, color, official) values
   ('group','german','Deutsch · Sprachwerk','German learners: Linie A1, Berlin missions and Sprachwerk questions.','🇩🇪','#F5C04A', true),
   ('group','vaqt','Vaqt · focus garden','Focus together, show your garden, keep each other going.','🌷','#3DDC97', true),
   ('group','reja','Reja · study planner','Deadlines, timetables and how you plan your week.','📅','#9B7BFF', true),
-  ('group','games','O‘yinxona · games','Word duels, quizzes, tic-tac-toe and role-play. Relax from learning here.','🎲','#FF9B3D', true)
+  ('group','games','O‘yinxona · games','Word duels, quizzes, tic-tac-toe and role-play. Relax from learning here.','🎲','#FF9B3D', true),
+  ('group','math','Hisob · matematika','Maths together: the daily target, sprint scores, and help with any problem. Stuck? Send a screenshot from Hisob.','➗','#FF6B2C', true)
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------- live updates and photos

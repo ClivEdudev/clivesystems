@@ -133,7 +133,8 @@ def learn_body():
 </div></section>
 <section class="band"><div class="wrap">
 {sh('l.tools.l','Between classes','Darslar orasida','Между уроками','l.tools.h','Practise on your own','Mustaqil mashq qiling','Практикуйтесь сами')}
-<div class="grid g3">
+<div class="grid g2">
+<a class="card glow" style="--c:var(--amber)" href="hisob/" data-reveal><span class="ico">{ic('calc')}</span><h3>Hisob</h3>{T('l.t1h','Maths you can touch: number lines, balance scales, fractions and a daily target puzzle.','Qo‘l bilan his qilinadigan matematika: sonlar o‘qi, tarozi, kasrlar va kunlik nishon.','Математика, которую можно потрогать: числовая прямая, весы, дроби и цель дня.','p')}</a>
 <a class="card glow" style="--c:var(--rose)" href="gap/" data-reveal><span class="ico">{ic('quote')}</span><h3>Gap</h3>{T('l.t1g','Russian, built sentence by sentence, with every ending explained through Uzbek.','Rus tili gapma-gap, har bir qo‘shimcha o‘zbekcha orqali.','Русский фраза за фразой, каждое окончание — через узбекский.','p')}</a>
 <a class="card glow" style="--c:var(--green)" href="vaqt/index.html" data-reveal="60"><span class="ico">{ic('leaf')}</span><h3>Vaqt</h3>{T('l.t2','Study in focused blocks. Every session grows a plant; tag it “English” and watch the hours add up.','Diqqat bilan bloklarda o‘qing. Har bir sessiya o‘simlik o‘stiradi; uni “Ingliz tili” deb belgilang va soatlar qo‘shilishini kuzating.','Учитесь блоками. Каждая сессия растит растение; отметьте её тегом «Английский» и смотрите, как копятся часы.','p')}</a>
 <a class="card glow" style="--c:var(--gold)" href="index.html#main" data-reveal="120"><span class="ico">{ic('sparkle')}</span>{T('l.t3h','Word of the day','Kun so‘zi','Слово дня','h3')}{T('l.t3','One word in English, Uzbek, Russian and German on the home page, with sound.','Bosh sahifada bitta so‘z ingliz, o‘zbek, rus va nemis tillarida, ovozi bilan.','На главной — одно слово на английском, узбекском, русском и немецком, с озвучкой.','p')}</a>
@@ -149,6 +150,8 @@ def build_learn():
 
 # ================================================================== JOURNAL
 JOURNAL = [
+ ('2026-12-03','launch',('Hisob: maths you can touch','Hisob: qo‘l bilan his qilinadigan matematika','Hisob: математика, которую можно потрогать'),
+  ('A maths app for my students and anyone who lost touch with numbers: drag pins on number lines, balance equations on scales, shade fractions, and hit a daily target that is the same for everyone. Every mistake comes with its worked solution, and the Hisob chat on Clivo is there when you are stuck.','O‘quvchilarim va sonlardan uzoqlashgan har bir kishi uchun matematika ilovasi: pinni sonlar o‘qida suring, tenglamani tarozida muvozanatlang, kasrni bo‘yang va hamma uchun bir xil kunlik nishonga yeting. Har bir xato yechimi bilan keladi, qotib qolsangiz Clivo’dagi Hisob chati bor.','Приложение по математике для моих учеников и всех, кто отвык от чисел: булавка на числовой прямой, уравнения на весах, закрашенные дроби и одна на всех цель дня. Каждая ошибка — с решением, а если застряли, есть чат Hisob в Clivo.'),'hisob/'),
  ('2026-12-03','build',('Gap, rebuilt: Russian sentence by sentence','Gap qaytadan: rus tili gapma-gap','Gap заново: русский фраза за фразой'),
   ('Gap now teaches with five-minute lessons: build Russian sentences from word tiles, pick the right ending, and see every rule next to its Uzbek twin. Eight units, streaks and a daily goal.','Gap endi besh daqiqalik darslar bilan o‘rgatadi: ruscha gaplarni so‘z plitkalaridan yig‘asiz, to‘g‘ri qo‘shimchani tanlaysiz va har bir qoidani o‘zbekcha egizagi bilan ko‘rasiz. Sakkiz bo‘lim, ketma-ketlik va kunlik maqsad.','Gap теперь учит пятиминутными уроками: собирайте русские фразы из плиток, выбирайте окончания и смотрите правило рядом с узбекским близнецом. Восемь разделов, серии и дневная цель.'),'gap/'),
  ('2026-12-02','launch',('Gap: Russian on the streets of Tashkent','Gap: Toshkent ko‘chalarida rus tili','Gap: русский на улицах Ташкента'),
@@ -272,7 +275,7 @@ def shop_body():
             ('s.q3','What language is it in?','Kitob qaysi tilda?','На каком языке книга?','English.','Ingliz tilida.','На английском.'),
             ('s.q4','Something isn’t clear. Who do I ask?','Nimadir tushunarsiz. Kimdan so‘rayman?','Что-то непонятно. К кому обратиться?','Me. Write on Telegram @clive077 or email clivesystems94@gmail.com.','Menga. Telegram @clive077 yoki clivesystems94@gmail.com ga yozing.','Ко мне. Пишите в Telegram @clive077 или на clivesystems94@gmail.com.')]
     fq = ''.join(f'<details class="faq">{T(k+".q",q,quz,qru,"summary")}{T(k+".a",a,auz,aru,"p")}</details>' for k,q,quz,qru,a,auz,aru in faqs)
-    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','gap','clivo','sprachwerk']))
+    free = ''.join(f'<a class="card glow" style="--c:{P(pid)["c"]}" href="{P(pid)["page"]}" data-reveal="{i*60}"><div class="row between"><span class="ico" style="margin:0">{ic(P(pid)["icon"])}</span><span class="chip c" style="--c:var(--green)">{pd(pid,"price")}</span></div><h3 class="mt2">{P(pid)["name"]}</h3>{pd(pid,"short","p")}</a>' for i,pid in enumerate(['vaqt','gap','hisob','clivo','sprachwerk']))
     return f'''<section class="phero"><div class="wrap">
 {crumbs('nav.shop','Shop','Do‘kon','Магазин')}
 {T('s.h','Shop','Do‘kon','Магазин','h1')}
@@ -533,7 +536,7 @@ LINKS_CSS = '''
 .lk a.l>svg{margin-left:auto;width:18px;height:18px;color:var(--mute);flex:none}
 '''
 def links_body():
-    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--rose)','quote','Gap','gap/','pd.gap.tag'),('var(--blue)','chat','Clivo','clivo/','pd.clivo.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
+    L = [('var(--green)','leaf','Vaqt','vaqt/index.html','pd.vaqt.tag'),('var(--turq)','cap','ClivEdu Class','https://clivedu.me/','pd.class.tag'),('var(--rose)','quote','Gap','gap/','pd.gap.tag'),('var(--amber)','calc','Hisob','hisob/','pd.hisob.tag'),('var(--blue)','chat','Clivo','clivo/','pd.clivo.tag'),('var(--gold)','globe','Sprachwerk',P('sprachwerk')['url'],'pd.sprachwerk.tag'),('var(--violet)','calendar','Reja','reja/','pd.reja.tag'),('var(--rose)','book','Technical Issues Q&amp;A',WHOP_EBOOK,None),('var(--amber)','youtube','WonderVault',YT,None),('var(--turq)','send','Telegram @clive077',TG,None),('var(--blue)','mail','Email','mailto:'+EMAIL,None),('var(--violet)','orbit','clive · orbit','index.html',None)]
     out = ''
     for i,(c,icn,n,u,sub) in enumerate(L):
         ext = u.startswith('http')

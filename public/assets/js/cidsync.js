@@ -1,5 +1,5 @@
 /* c-ID sync: when you are signed in with your c-ID, your Clive data on this site
-   (profile, settings, saved words, the Vaqt garden and the Reja planner) is saved to your c-ID
+   (profile, settings, saved words, the Vaqt garden, the Reja planner, Gap and Hisob) is saved to your c-ID
    and comes back on every other device you sign in on. Loaded on every page, in Reja and in Vaqt.
 
    How devices stay in step:
@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/api' : 'https://clivedu.me/api';
-  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1'];
+  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1', 'hisob.v1'];
   var AUTH = 'clive.cid', META = 'clive.cid.sync';
   function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -106,6 +106,24 @@
     ['name', 'lang'].forEach(function (k) { if (!out[k] && a[k]) out[k] = a[k]; });
     return out;
   }
+  /* Hisob (maths): lessons keep their best accuracy, days and XP keep the larger count, a solved daily target beats a given-up one,
+     sprint records keep the higher score. */
+  function hisobMerge(a, b) {
+    if (!a) return b; if (!b) return a;
+    var o = clone(b); o.xp = Math.max(a.xp || 0, b.xp || 0);
+    o.done = Object.assign({}, a.done || {}, b.done || {});
+    Object.keys(a.done || {}).forEach(function (k) { var x = a.done[k], y = (b.done || {})[k]; if (y) o.done[k] = { n: Math.max(x.n || 0, y.n || 0), best: Math.max(x.best || 0, y.best || 0), t: Math.max(x.t || 0, y.t || 0) }; });
+    o.days = Object.assign({}, a.days || {}, b.days || {});
+    Object.keys(a.days || {}).forEach(function (d) { o.days[d] = Math.max(a.days[d] || 0, (b.days || {})[d] || 0); });
+    o.daily = Object.assign({}, a.daily || {}, b.daily || {});
+    Object.keys(a.daily || {}).forEach(function (d) { var x = a.daily[d], y = (b.daily || {})[d]; if (y && x.ok && (!y.ok || (x.mv || 99) < (y.mv || 99))) o.daily[d] = x; });
+    o.spr = Object.assign({}, a.spr || {}, b.spr || {});
+    Object.keys(a.spr || {}).forEach(function (l) { o.spr[l] = Math.max(a.spr[l] || 0, (b.spr || {})[l] || 0); });
+    o.mist = Object.assign({}, a.mist || {}, b.mist || {});
+    o.start = Math.max(a.start || 0, b.start || 0);
+    ['name', 'lang', 'welcomed'].forEach(function (k) { if (!o[k] && a[k]) o[k] = a[k]; });
+    return o;
+  }
   /* both sides changed: keep everything from both where we can */
   function merge(mine, theirs) {
     var out = clone(theirs);
@@ -120,6 +138,7 @@
     } else if (a && !b) out['clive.vaqt.v1'] = a;
     out['reja.v1'] = stampedMerge(mine['reja.v1'], theirs['reja.v1']);
     out['gap.v1'] = gapMerge(mine['gap.v1'], theirs['gap.v1']);
+    out['hisob.v1'] = hisobMerge(mine['hisob.v1'], theirs['hisob.v1']);
     ['clive.settings', 'clive.profile'].forEach(function (k) { if (theirs[k] == null && mine[k] != null) out[k] = mine[k]; });
     return out;
   }

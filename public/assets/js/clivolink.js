@@ -1,5 +1,6 @@
 /* Clivo link: a small Clivo chat head on every Clive project.
    Tap it to talk about what you are doing in Clivo, share a screenshot, or ask for help.
+   A project may also call ClivoLink.share({ text: 'ready-made message' }) to open Clivo with that message filled in.
    Usage: <script src=".../clivolink.js" data-app="vaqt" data-name="Vaqt" [data-clivo="https://clivesystems.netlify.app/clivo/"]></script>
    A project may set window.clivoTopic = function () { return 'what the learner is doing now'; } */
 (function () {
@@ -11,7 +12,7 @@
   var CLIVO = new URL(me.getAttribute('data-clivo') || '../../clivo/', me.src).href;
   var LIB = new URL('vendor/modern-screenshot.js', me.src).href;
   var SAME = new URL(CLIVO).origin === location.origin;
-  var CHAT = { vaqt: 'Vaqt', reja: 'Reja', gap: 'Русский', sprachwerk: 'Deutsch', class: 'English', site: 'Clive' }[APP] || 'Clive';
+  var CHAT = { vaqt: 'Vaqt', reja: 'Reja', gap: 'Русский', hisob: 'Hisob', sprachwerk: 'Deutsch', class: 'English', site: 'Clive' }[APP] || 'Clive';
   var TX = {
     en: { talk: 'Talk about this', talkS: 'in the {c} chat on Clivo', shot: 'Share a screenshot', shotS: 'show others what you are doing', help: 'Ask for help', helpS: 'send a screenshot with a question', open: 'Open Clivo', hide: 'Hide this button', taking: 'Taking a screenshot…', ready: 'Screenshot ready', go: 'Continue in Clivo', retake: 'Retake', fail: 'Couldn’t take a screenshot. You can still talk about it.', drag: 'Clivo: drag to move' },
     uz: { talk: 'Bu haqida gaplashish', talkS: 'Clivodagi {c} chatida', shot: 'Skrinshot ulashish', shotS: 'nima qilayotganingizni ko‘rsating', help: 'Yordam so‘rash', helpS: 'savol bilan skrinshot yuboring', open: 'Clivoni ochish', hide: 'Tugmani yashirish', taking: 'Skrinshot olinmoqda…', ready: 'Skrinshot tayyor', go: 'Clivoda davom etish', retake: 'Qayta olish', fail: 'Skrinshot olinmadi. Baribir bu haqida yozishingiz mumkin.', drag: 'Clivo: surib joyini o‘zgartiring' },
@@ -127,7 +128,7 @@
       if (a === 'hide') { close(); try { sessionStorage.setItem('clivolink.off', '1'); } catch (er) {} head.style.transform = 'scale(0)'; head.style.opacity = '0'; setTimeout(function () { head.remove(); }, 300); }
     });
   }
-  function slug() { return { vaqt: 'vaqt', reja: 'reja', gap: 'russian', sprachwerk: 'german', class: 'english' }[APP] || 'clive'; }
+  function slug() { return { vaqt: 'vaqt', reja: 'reja', gap: 'russian', hisob: 'math', sprachwerk: 'german', class: 'english' }[APP] || 'clive'; }
   function shown(el) { if (!el || !el.getClientRects().length) return false; var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== 'hidden'; }
   function txt(el) { return (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function firstShown(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (shown(l[i]) && !l[i].closest('.ck-ui') && txt(l[i])) return l[i]; return null; }
@@ -215,6 +216,7 @@
   async function go(x) {
     close();
     var o = { v: 1, app: APP, name: NAME, topic: topic(), url: location.href.split('#')[0] + (location.hash.length < 120 ? location.hash : ''), chat: slug(), help: !!x.help, at: Date.now() };
+    if (x.text) o.text = String(x.text).slice(0, 600);
     if (SAME) {
       if (x.img) o.img = x.img;
       var w = window.open('about:blank', '_blank');

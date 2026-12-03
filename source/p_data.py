@@ -20,6 +20,15 @@ PD = {
   'price': ('Free', 'Bepul', 'Бесплатно'),
   'sign': ('None needed · c-ID to sync', 'Kerak emas · sinxron uchun c-ID', 'Не нужен · c-ID для синхронизации'),
  },
+ 'hisob': {
+  'tag': ('Maths you can touch', 'Qo‘l bilan his qilinadigan matematika', 'Математика, которую можно потрогать'),
+  'short': ('Drag a pin along the number line, balance an equation on real scales, shade fractions, build the daily target from six tiles. Every wrong answer comes with its worked solution.', 'Pinni sonlar o‘qida suring, tenglamani tarozida muvozanatlang, kasrni bo‘yang, kunlik nishonni oltita plitkadan yasang. Har bir xato javob yechimi bilan keladi.', 'Двигайте булавку по числовой прямой, уравновешивайте уравнение на весах, закрашивайте дроби, собирайте цель дня из шести плиток. Каждый неверный ответ — с решением.'),
+  'for': ('School students and anyone who wants their maths back: from adding to equations', 'Maktab o‘quvchilari va matematikani qayta tiklamoqchi bo‘lgan har kim: qo‘shishdan tenglamalargacha', 'Школьникам и всем, кто хочет вернуть математику: от сложения до уравнений'),
+  'on': ('Any browser · installable · offline', 'Istalgan brauzer · o‘rnatiladi · oflayn', 'Любой браузер · устанавливается · офлайн'),
+  'langs': ('Uzbek, English, Russian', 'O‘zbek, ingliz, rus', 'Узбекский, английский, русский'),
+  'price': ('Free', 'Bepul', 'Бесплатно'),
+  'sign': ('None needed · c-ID to sync', 'Kerak emas · sinxron uchun c-ID', 'Не нужен · c-ID для синхронизации'),
+ },
  'clivo': {
   'tag': ('The messenger of the orbit', 'Orbitaning messenjeri', 'Мессенджер орбиты'),
   'short': ('Chats for every project, private messages and groups, progress cards from Vaqt, Gap and the English course, and games you play together: word duels, group quizzes, focus sessions, role-play.', 'Har bir loyiha uchun chat, shaxsiy xabarlar va guruhlar, Vaqt, Gap va ingliz tili kursidan yutuq kartalari hamda birga o‘ynaladigan o‘yinlar: so‘z duellari, guruh viktorinalari, birgalikda fokus, rolli o‘yinlar.', 'Чаты для каждого проекта, личные сообщения и группы, карточки прогресса из Vaqt, Gap и курса английского и игры вместе: дуэли слов, викторины, совместный фокус, ролевые игры.'),

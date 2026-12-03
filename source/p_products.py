@@ -56,7 +56,7 @@ def feat_grid(pid, feats, c):
 def how_grid(pid, steps, c):
     return '<div class="grid how">' + ''.join(f'<article class="card" style="--c:{c}" data-reveal="{i*80}"><span class="n">{i+1}</span>{T(f"pp.{pid}.h{i}.h",*h,tag="h3")}{T(f"pp.{pid}.h{i}.p",*p,tag="p")}</article>' for i,(h,p) in enumerate(steps)) + '</div>'
 
-ORDER = ['vaqt','gap','clivo','reja','class','sprachwerk']
+ORDER = ['vaqt','gap','hisob','clivo','reja','class','sprachwerk']
 
 def product_page(pid, hero_pic, feats, steps, built, extra='', logo=None, open_label=None, sec_btn=''):
     p = P(pid); c = p['c']
@@ -120,6 +120,23 @@ def build_all():
              (('Keep the fire lit','Olovni o‘chirmang','Не дайте огню погаснуть'),('Come back tomorrow: the path opens one lesson at a time, and your mistakes wait in Review.','Ertaga qayting: yo‘l darsma-dars ochiladi, xatolaringiz esa Takror bo‘limida kutadi.','Возвращайтесь завтра: путь открывается урок за уроком, а ошибки ждут в Повторении.'))]
     out['gap'] = product_page('gap', comp('gap','clivesystems.netlify.app/gap'), feats, steps, 'HTML, CSS, JavaScript · Web Speech · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}gap/icon.svg" alt="Gap logo" width="72" height="72"></div>', open_label=T('pp.gap.open','Open Gap','Gap’ni ochish','Открыть Gap'))
+
+    # ---------------- Hisob
+    feats = [
+     ('pin',('A number line you drag','Suriladigan sonlar o‘qi','Числовая прямая, которую тянешь'),('Where is 3/4? Where is √50? Drag the pin, then see the true spot. Estimating is half of maths.','3/4 qayerda? √50 qayerda? Pinni suring, keyin haqiqiy joyini ko‘ring. Taxmin qilish — matematikaning yarmi.','Где 3/4? Где √50? Тяните булавку и смотрите, где правильно. Оценка — половина математики.')),
+     ('calc',('Equations on real scales','Tarozidagi tenglamalar','Уравнения на весах'),('3x + 2 = x + 10 is a balance with blocks. Take the same from both sides until x stands alone, and see how many moves you needed.','3x + 2 = x + 10 — bu bloklar bilan tarozi. Ikkala tomondan bir xil olib tashlang, x yolg‘iz qolguncha, va necha qadam ketganini ko‘ring.','3x + 2 = x + 10 — это весы с блоками. Снимайте одинаковое с обеих сторон, пока x не останется один, и считайте ходы.')),
+     ('sparkle',('Fractions you shade','Bo‘yaladigan kasrlar','Дроби, которые закрашиваешь'),('Show 2/3 on a pizza cut into twelve, compare 3/5 and 0.58, add 1/3 + 1/4 with the common bottom drawn out.','2/3 ni o‘n ikkiga bo‘lingan pitsada ko‘rsating, 3/5 va 0,58 ni solishtiring, 1/3 + 1/4 ni umumiy maxraj bilan qo‘shing.','Покажите 2/3 на пицце из двенадцати кусков, сравните 3/5 и 0,58, сложите 1/3 + 1/4 через общий знаменатель.')),
+     ('flame',('A daily target','Kunlik nishon','Цель дня'),('Six numbers, four operations, one three-digit target — the same for everyone each day. Share your moves and time in the maths chat on Clivo.','Oltita son, to‘rt amal, bitta uch xonali nishon — har kuni hamma uchun bir xil. Qadamlaringiz va vaqtingizni Clivo’dagi matematika chatida ulashing.','Шесть чисел, четыре действия, одна трёхзначная цель — каждый день одна для всех. Делитесь ходами и временем в чате математики в Clivo.')),
+     ('bolt',('A one-minute sprint','Bir daqiqalik sprint','Спринт на минуту'),('Quick sums against the clock in three levels. A right answer moves on by itself, so it is all about speed.','Uch darajada vaqtga qarshi tezkor misollar. To‘g‘ri javob o‘zi o‘tadi, hamma gap tezlikda.','Быстрые примеры на время, три уровня. Верный ответ переходит дальше сам — всё решает скорость.')),
+     ('book',('Every mistake explained','Har bir xato tushuntiriladi','Каждая ошибка объяснена'),('Get one wrong and the worked solution appears in the teacher’s handwriting; the topic comes back in “Weak spots” until it sticks.','Xato qilsangiz, yechim o‘qituvchi qo‘lyozmasida chiqadi; mavzu esa «Zaif joylar»da mustahkamlanguncha qaytadi.','Ошиблись — решение появляется почерком учителя, а тема возвращается в «Слабых местах», пока не закрепится.')),
+     ('layers',('Ten units, endless tasks','O‘nta bo‘lim, cheksiz misollar','Десять разделов, бесконечные задачи'),('From adding to order of operations through fractions, percentages, negatives, equations and roots. Every task is generated, so a lesson never repeats.','Qo‘shishdan amallar tartibigacha: kasrlar, foizlar, manfiy sonlar, tenglamalar va ildizlar. Har bir misol yangidan yaratiladi, dars hech qachon takrorlanmaydi.','От сложения до порядка действий: дроби, проценты, отрицательные числа, уравнения и корни. Каждая задача создаётся заново, урок не повторяется.')),
+     ('chat',('Stuck? Ask in Clivo','Qotib qoldingizmi? Clivo’da so‘rang','Застряли? Спросите в Clivo'),('The chat head sends a screenshot of the problem to the Hisob chat on Clivo, so someone can help.','Chat tugmasi misolning skrinshotini Clivo’dagi Hisob chatiga yuboradi — kimdir yordam beradi.','Кнопка чата отправляет скриншот задачи в чат Hisob в Clivo, чтобы вам помогли.')),
+    ]
+    steps = [(('Pick where to start','Qayerdan boshlashni tanlang','Выберите, откуда начать'),('From the very start, from fractions or from equations. Everything before stays open.','Boshidan, kasrlardan yoki tenglamalardan. Oldingi hammasi ochiq qoladi.','С самого начала, с дробей или с уравнений. Всё, что раньше, остаётся открытым.')),
+             (('Do a five-minute lesson','Besh daqiqalik dars qiling','Пройдите урок на пять минут'),('Ten tasks of different kinds: type, drag, balance, shade, pick.','Har xil o‘nta topshiriq: yozing, suring, muvozanatlang, bo‘yang, tanlang.','Десять разных заданий: напишите, потяните, уравновесьте, закрасьте, выберите.')),
+             (('Hit the daily target','Kunlik nishonga yeting','Возьмите цель дня'),('One new puzzle every morning, then a sprint to see how fast you have got.','Har tongda yangi jumboq, keyin qanchalik tezlashganingizni ko‘rish uchun sprint.','Каждое утро новая головоломка, потом спринт — проверить, насколько вы ускорились.'))]
+    out['hisob'] = product_page('hisob', comp('hisob','clivesystems.netlify.app/hisob'), feats, steps, 'HTML, CSS, JavaScript · generated tasks · service worker · c-ID sync',
+        logo=f'<div class="logo"><img src="{R}hisob/icon.svg" alt="Hisob logo" width="72" height="72"></div>', open_label=T('pp.hisob.open','Open Hisob','Hisob’ni ochish','Открыть Hisob'))
 
     # ---------------- Clivo
     feats = [
@@ -237,7 +254,8 @@ def build_all():
 
 def build():
     pages = build_all()
-    titles = {'gap':('Gap · Russian in Tashkent','Gap · Toshkentda rus tili','Gap · русский в Ташкенте','Gap: learn Russian by building sentences from word tiles, with every ending explained through its Uzbek twin. Free, offline, synced with c-ID.'),
+    titles = {'hisob':('Hisob · maths you can touch','Hisob · qo‘l bilan his qilinadigan matematika','Hisob · математика, которую можно потрогать','Hisob: maths you can touch. Number lines you drag, equations on balance scales, fractions you shade and a daily target puzzle. Every wrong answer explained. Free, in Uzbek, English and Russian.'),
+              'gap':('Gap · Russian in Tashkent','Gap · Toshkentda rus tili','Gap · русский в Ташкенте','Gap: learn Russian by building sentences from word tiles, with every ending explained through its Uzbek twin. Free, offline, synced with c-ID.'),
               'clivo':('Clivo · the orbit messenger','Clivo · orbita messenjeri','Clivo · мессенджер орбиты','Clivo: the messenger of the Clive orbit. A chat for every project, progress cards and games you play together. Sign in with c-ID.'),
               'class':('ClivEdu Class','ClivEdu Class','ClivEdu Class','ClivEdu Class at clivedu.me: the live classroom for Clive’s English groups.'),
               'sprachwerk':('Sprachwerk','Sprachwerk','Sprachwerk','Sprachwerk: learn German with Linie A1, slide lessons, Berlin Missions and Shadow Studio.'),
