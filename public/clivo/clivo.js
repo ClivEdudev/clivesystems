@@ -1403,7 +1403,7 @@
     if (!g) { el.innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>'; DB.game(gid).then(function (row) { S.games[gid] = row; drawGame(gid); }).catch(function () {}); return; }
     if (PW && PW.blocks[g.type]) return PW.drawBlock(g, el);
     var st = GM.state(g), me = DB.me.id, html = '';
-    var head = g.type === 'poll' ? '<div class="gh"><span>📊</span><b>' + esc(st.anon ? t('anonPoll') : t('poll')) + (st.closed ? ' · ' + esc(t('closed')) : '') + '</b></div>' : '<div class="gh"><span>' + (GAMES.filter(function (x) { return x[0] === g.type; })[0] || ['', '🎲'])[1] + '</span><b>' + esc(t('g_' + g.type)) + '</b></div>';
+    var head = g.type === 'poll' ? '<div class="gh"><span>📊</span><b>' + esc(st.anon ? t('anonPoll') : t('poll')) + (st.closed ? ' · ' + esc(t('closed')) : '') + '</b></div>' : '<div class="gh"><span>' + (GAMES.filter(function (x) { return x[0] === g.type; })[0] || ['', '🎲'])[1] + '</span><b>' + esc(t('g_' + g.type)) + '</b>' + (st.players && st.players.length ? '<em class="gpl">' + st.players.slice(0, 4).map(function (p) { return avatar(S.people[p] || { id: p }, 20); }).join('') + '</em>' : '') + '</div>';
     var inGame = st.players && st.players.indexOf(me) >= 0;
     var joinBtn = '<button class="btn pri sm" data-mv=\'{"a":"join"}\'>' + esc(t('joinGame')) + '</button>';
     if (g.type === 'poll') {
@@ -1417,76 +1417,90 @@
         (st.multi && !st.closed ? '<button class="btn sm pri" data-vote="1" hidden>' + esc(t('vote')) + '</button>' : '');
     }
     else if (g.type === 'ttt') {
-      var mark = ['❌', '⭕'];
-      html = '<div class="ttt">' + st.board.map(function (v, i) { var win = st.line && st.line.indexOf(i) >= 0; return '<button class="' + (win ? 'w' : '') + '" data-mv=\'{"a":"mv","i":' + i + '}\'' + (v != null || st.over || st.next !== me ? ' disabled' : '') + '>' + (v != null ? mark[v] : '') + '</button>'; }).join('') + '</div>' +
-        '<p class="gs">' + (st.players.length < 2 ? esc(t('waitingPlayer')) + (inGame ? '' : ' ' + joinBtn) : st.win ? esc(st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) : st.draw ? esc(t('draw')) : st.next === me ? '<b>' + esc(t('yourTurn')) + '</b>' : esc(pname(st.next) + t('theirTurn'))) + '</p>' +
-        '<p class="gp">' + st.players.map(function (p, i) { return mark[i] + ' ' + esc(pname(p)); }).join(' · ') + '</p>' + (st.over ? again() : '');
+      var lastI = -1; g.moves.forEach(function (mv) { if (mv.a === 'mv') lastI = mv.i; });
+      var X = function (fresh) { return '<svg viewBox="0 0 40 40" class="mk mx' + (fresh ? ' fresh' : '') + '"><path d="M10 10L30 30"/><path d="M30 10L10 30"/></svg>'; };
+      var O = function (fresh) { return '<svg viewBox="0 0 40 40" class="mk mo' + (fresh ? ' fresh' : '') + '"><circle cx="20" cy="20" r="11"/></svg>'; };
+      html = vsBar(st.players, function (p, i) { return (i ? O(false) : X(false)); }, st.over ? null : st.next) +
+        '<div class="ttt">' + st.board.map(function (v, i) { var win = st.line && st.line.indexOf(i) >= 0; return '<button class="' + (win ? 'w' : '') + (v == null && !st.over && st.next === me ? ' can' : '') + '" data-mv=\'{"a":"mv","i":' + i + '}\'' + (v != null || st.over || st.next !== me ? ' disabled' : '') + '>' + (v === 0 ? X(i === lastI) : v === 1 ? O(i === lastI) : '') + '</button>'; }).join('') + '</div>' +
+        '<p class="gs">' + (st.players.length < 2 ? esc(t('waitingPlayer')) + (inGame ? '' : ' ' + joinBtn) : st.win ? '🏆 <b>' + esc(st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) + '</b>' : st.draw ? '🤝 ' + esc(t('draw')) : st.next === me ? '<b class="yt">' + esc(t('yourTurn')) + '</b>' : esc(pname(st.next) + t('theirTurn'))) + '</p>' + (st.over ? again() : '');
     }
     else if (g.type === 'rps') {
-      var E = { r: '✊', p: '✋', s: '✌️' };
-      if (st.players.length < 2) html = '<p class="gs">' + esc(t('waitingPlayer')) + '</p>' + (inGame ? '' : joinBtn);
-      else if (st.over) html = '<div class="rps-res">' + st.players.map(function (p) { return '<span><b>' + E[st.pick[p]] + '</b><small>' + esc(pname(p)) + '</small></span>'; }).join('<i>vs</i>') + '</div><p class="gs"><b>' + esc(st.draw ? t('draw') : st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) + '</b></p>' + again();
-      else if (inGame && !st.pick[me]) html = '<p class="gs">' + esc(t('pick')) + '</p><div class="rps">' + ['r', 'p', 's'].map(function (k) { return '<button data-mv=\'{"a":"pick","c":"' + k + '"}\'>' + E[k] + '</button>'; }).join('') + '</div>';
-      else html = '<p class="gs">' + esc(inGame ? t('waitPick') : st.players.map(pname).join(' vs ')) + '</p><div class="rps-res">' + st.players.map(function (p) { return '<span><b>' + (st.pick[p] ? '✅' : '🤔') + '</b><small>' + esc(pname(p)) + '</small></span>'; }).join('<i>vs</i>') + '</div>';
+      var E = { r: '✊', p: '✋', s: '✌️' }, lastT = g.moves.length ? g.moves[g.moves.length - 1].t || 0 : 0, fresh = st.over && now() - lastT < 2500;
+      if (st.players.length < 2) html = vsBar(st.players, function () { return '<span class="hand">🤔</span>'; }) + '<p class="gs">' + esc(t('waitingPlayer')) + '</p>' + (inGame ? '' : joinBtn);
+      else if (st.over) {
+        html = '<div class="rps-arena' + (fresh ? ' fresh' : '') + '">' + st.players.map(function (p, i) { var w = st.win === p; return '<div class="rsd s' + i + (w ? ' win' : st.win ? ' lose' : '') + '">' + avatar(S.people[p] || { id: p }, 34) + '<span class="hand">' + E[st.pick[p]] + '</span><small>' + esc(pname(p)) + '</small></div>'; }).join('<i class="gvs">VS</i>') + '</div>' +
+          '<p class="gs gbig">' + (st.draw ? '🤝 ' + esc(t('draw')) : '🏆 <b>' + esc(st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) + '</b>') + '</p>' + again();
+        if (fresh) tickG(gid);
+      }
+      else if (inGame && !st.pick[me]) html = vsBar(st.players, function (p) { return '<span class="hand gsm">' + (st.pick[p] ? '✅' : '🤔') + '</span>'; }) + '<p class="gs">' + esc(t('pick')) + '</p><div class="rps">' + ['r', 'p', 's'].map(function (k) { return '<button data-mv=\'{"a":"pick","c":"' + k + '"}\'><span>' + E[k] + '</span></button>'; }).join('') + '</div>';
+      else html = '<div class="rps-arena wait">' + st.players.map(function (p, i) { return '<div class="rsd s' + i + '">' + avatar(S.people[p] || { id: p }, 34) + '<span class="hand shake">' + (st.pick[p] ? '✊' : '🤔') + '</span><small>' + esc(pname(p)) + (st.pick[p] ? ' ✓' : '') + '</small></div>'; }).join('<i class="gvs">VS</i>') + '</div><p class="gs">' + esc(inGame ? t('waitPick') : '…') + '</p>';
     }
-    else if (g.type === 'dice') html = '<div class="dice">' + st.rolls.slice(-6).map(function (r) { return '<span><b>' + ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][r.v - 1] + '</b><small>' + esc(pname(r.u)) + ' · ' + r.v + '</small></span>'; }).join('') + '</div><button class="btn pri sm" data-mv=\'{"a":"roll"}\'>🎲 ' + esc(t('roll')) + '</button>';
-    else if (g.type === 'icebreak') html = '<p class="ice">' + esc(tx(st.card)) + '</p><button class="btn sm" data-mv=\'{"a":"next"}\'>' + esc(t('nextCard')) + ' →</button>';
+    else if (g.type === 'dice') {
+      var rolls = st.rolls.slice(-6), last = rolls[rolls.length - 1], best = rolls.reduce(function (m, r) { return Math.max(m, r.v); }, 0);
+      html = (last ? '<div class="dstage">' + die(last.v, now() - (last.t || 0) < 1500 ? 'gbig roll' : 'gbig') + '<p>' + avatar(S.people[last.u] || { id: last.u }, 22) + ' <b>' + esc(pname(last.u)) + '</b> · ' + last.v + '</p></div>' : '<div class="dstage">' + die(6, 'gbig ghost') + '</div>') +
+        (rolls.length > 1 ? '<div class="dhist">' + rolls.slice(0, -1).reverse().map(function (r) { return '<span class="' + (r.v === best ? 'best' : '') + '">' + die(r.v, '') + '<small>' + esc(pname(r.u)) + '</small></span>'; }).join('') + '</div>' : '') +
+        '<button class="btn pri sm gbtn" data-mv=\'{"a":"roll"}\'>🎲 ' + esc(t('roll')) + '</button>';
+      if (last && now() - (last.t || 0) < 1500) tickG(gid);
+    }
+    else if (g.type === 'icebreak') html = '<div class="icecard" style="--k:' + (st.i % 5) + '"><span class="iq">“</span><p>' + esc(tx(st.card)) + '</p><small>#' + (st.i + 1) + '</small></div><button class="btn sm gbtn" data-mv=\'{"a":"next"}\'>' + esc(t('nextCard')) + ' →</button>';
     else if (g.type === 'duel') {
-      if (st.players.length < 2) html = '<p class="gs">' + esc(GM.LANG_NAME[g.opts.lang || 'en']) + ' · ' + esc(t('waitingPlayer')) + '</p>' + (inGame ? '' : joinBtn);
+      if (st.players.length < 2) html = vsBar(st.players, function () { return ''; }) + '<p class="gs">' + esc(GM.LANG_NAME[g.opts.lang || 'en']) + ' · ' + esc(t('waitingPlayer')) + '</p>' + (inGame ? '' : joinBtn);
       else {
-        var sc = '<p class="gp">' + st.players.map(function (p) { return esc(pname(p)) + ' <b>' + st.score[p] + '</b>'; }).join(' : ') + '</p>';
-        if (st.over) html = sc + '<p class="gs"><b>' + esc(st.draw ? t('draw') : st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) + '</b></p>' + again();
+        var dots = '<div class="rdots">' + st.rounds.map(function (R2, k) { var w = R2.winner ? st.players.indexOf(R2.winner) : -1; return '<i class="' + (k === st.round && !st.over ? 'now' : '') + (w >= 0 ? ' p' + w : k < st.round ? ' miss' : '') + '"></i>'; }).join('') + '</div>';
+        var face = vsBar(st.players, function (p) { return '<b class="sc">' + st.score[p] + '</b>'; });
+        if (st.over) html = face + dots + '<p class="gs gbig">' + (st.draw ? '🤝 ' + esc(t('draw')) : '🏆 <b>' + esc(st.win === me ? t('youWon') : pname(st.win) + ' ' + t('won')) + '</b>') + '</p>' + again();
         else { var q = st.qs[st.round], R = st.rounds[st.round], tried = R.tried[me];
-          html = '<p class="gr">' + esc(t('round')) + ' ' + (st.round + 1) + '/' + GM.DUEL_ROUNDS + '</p><p class="gq">«' + esc(q.q) + '» ' + esc(t('translateQ')) + '</p><div class="gopts">' +
-            q.o.map(function (o, i) { return '<button data-mv=\'{"a":"ans","k":' + st.round + ',"c":' + i + '}\'' + (!inGame || tried != null ? ' disabled' : '') + ' class="' + (tried === i ? (i === q.a ? 'ok' : 'no') : '') + '">' + esc(o) + '</button>'; }).join('') + '</div>' + sc; }
+          html = face + dots + '<div class="qcard"><small>' + esc(t('round')) + ' ' + (st.round + 1) + '/' + GM.DUEL_ROUNDS + ' · ' + esc(t('translateQ')) + '</small><b>' + esc(q.q) + '</b></div><div class="gopts kh">' +
+            q.o.map(function (o, i) { return '<button data-mv=\'{"a":"ans","k":' + st.round + ',"c":' + i + '}\'' + (!inGame || tried != null ? ' disabled' : '') + ' class="k' + i + (tried === i ? (i === q.a ? ' ok' : ' no') : '') + '"><i>' + SHAPES[i] + '</i><span>' + esc(o) + '</span></button>'; }).join('') + '</div>'; }
       }
     }
     else if (g.type === 'quiz') {
-      if (!st.started) html = '<p class="gs">' + esc(GM.LANG_NAME[g.opts.lang || 'en']) + ' · ' + GM.QUIZ_N + ' ?</p>' + (g.created_by === me ? '<button class="btn pri sm" data-mv=\'{"a":"start"}\'>' + esc(t('start')) + '</button>' : '<p class="muted small">' + esc(t('host')) + ': ' + esc(pname(g.created_by)) + '</p>');
+      if (!st.started) html = '<div class="qcard"><small>' + esc(GM.LANG_NAME[g.opts.lang || 'en']) + '</small><b>' + GM.QUIZ_N + ' × ⚡</b></div><div class="plist">' + st.players.map(function (p) { return avatar(S.people[p] || { id: p }, 28); }).join('') + '</div>' + (g.created_by === me ? '<button class="btn pri sm gbtn" data-mv=\'{"a":"start"}\'>▶ ' + esc(t('start')) + '</button>' : '<p class="muted small">' + esc(t('host')) + ': ' + esc(pname(g.created_by)) + '</p>');
       else {
         var n = now(), slot = GM.QUIZ_Q + GM.QUIZ_GAP, qi = Math.floor((n - st.t0) / slot), into = (n - st.t0) - qi * slot;
-        if (n < st.t0) { html = '<p class="gq big">' + esc(t('getReady')) + '</p>'; tickG(gid); }
-        else if (qi >= GM.QUIZ_N) html = leaderboard(st.score);
-        else { var Q = st.qs[qi], open = into < GM.QUIZ_Q, mine2 = st.ans[qi] && st.ans[qi][me];
-          html = '<p class="gr">' + (qi + 1) + '/' + GM.QUIZ_N + '<span class="tm"><i style="width:' + (open ? Math.max(0, 100 - into / GM.QUIZ_Q * 100) : 0) + '%"></i></span></p><p class="gq">«' + esc(Q.q) + '» ' + esc(t('translateQ')) + '</p><div class="gopts">' +
-            Q.o.map(function (o, i) { var cls = !open ? (i === Q.a ? 'ok' : mine2 === i ? 'no' : '') : (mine2 === i ? 'sel' : ''); return '<button data-mv=\'{"a":"ans","q":' + qi + ',"c":' + i + '}\'' + (!open || mine2 != null ? ' disabled' : '') + ' class="' + cls + '">' + esc(o) + '</button>'; }).join('') + '</div>' +
-            '<p class="gp">' + Object.keys(st.ans[qi] || {}).length + ' ✋</p>'; tickG(gid); }
+        if (n < st.t0) { html = '<div class="qcard qgo"><b>' + esc(t('getReady')) + '</b><span class="gcnt">' + Math.ceil((st.t0 - n) / 1000) + '</span></div>'; tickG(gid); }
+        else if (qi >= GM.QUIZ_N) html = podium(st.score);
+        else { var Q = st.qs[qi], open = into < GM.QUIZ_Q, mine2 = st.ans[qi] && st.ans[qi][me], left2 = Math.max(0, GM.QUIZ_Q - into);
+          html = '<div class="qhead"><span class="qn">' + (qi + 1) + '/' + GM.QUIZ_N + '</span><span class="tring" style="--p:' + (open ? left2 / GM.QUIZ_Q * 100 : 0).toFixed(1) + '"><b>' + (open ? Math.ceil(left2 / 1000) : '✓') + '</b></span><span class="qn">' + Object.keys(st.ans[qi] || {}).length + ' ✋</span></div>' +
+            '<div class="qcard"><small>' + esc(t('translateQ')) + '</small><b>' + esc(Q.q) + '</b></div><div class="gopts kh">' +
+            Q.o.map(function (o, i) { var cls = !open ? (i === Q.a ? ' ok' : mine2 === i ? ' no' : ' dim') : (mine2 === i ? ' sel' : ''); return '<button data-mv=\'{"a":"ans","q":' + qi + ',"c":' + i + '}\'' + (!open || mine2 != null ? ' disabled' : '') + ' class="k' + i + cls + '"><i>' + SHAPES[i] + '</i><span>' + esc(o) + '</span></button>'; }).join('') + '</div>'; tickG(gid); }
       }
     }
     else if (g.type === 'focus') {
-      var n2 = now();
-      if (!st.started) html = '<p class="gs">' + st.min + ' ' + esc(t('minutes')) + ' · ' + st.players.length + ' ' + esc(t('players')) + '</p><p class="gp">' + st.players.map(pname).map(esc).join(', ') + '</p>' + (inGame ? '' : joinBtn) + (g.created_by === me ? ' <button class="btn pri sm" data-mv=\'{"a":"start"}\'>' + esc(t('start')) + '</button>' : '') + '<p class="muted small">' + esc(t('focusStay')) + '</p>';
+      var n2 = now(), garden = function (pct2) { return st.players.map(function (p) { var gone = st.left[p], stage = gone ? '🥀' : pct2 >= 1 ? '🌷' : pct2 > .66 ? '🪴' : pct2 > .33 ? '🌿' : '🌱'; return '<span class="fp' + (gone ? ' gone' : '') + '"><em style="--g:' + (gone ? .8 : (0.7 + Math.min(1, pct2) * 0.6)).toFixed(2) + '">' + stage + '</em>' + avatar(S.people[p] || { id: p }, 24) + '<small>' + esc(pname(p)) + '</small></span>'; }).join(''); };
+      if (!st.started) html = '<div class="fhero"><span class="fbig">🌱</span><b>' + st.min + ' ' + esc(t('minutes')) + '</b><small>' + st.players.length + ' ' + esc(t('players')) + '</small></div><div class="fgarden">' + garden(0) + '</div>' + (inGame ? '' : joinBtn) + (g.created_by === me ? ' <button class="btn pri sm gbtn" data-mv=\'{"a":"start"}\'>▶ ' + esc(t('start')) + '</button>' : '') + '<p class="muted small">' + esc(t('focusStay')) + '</p>';
       else if (n2 < st.end) {
         var left = Math.max(0, st.end - n2), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60, pct = 1 - left / (st.min * 60000);
-        html = '<div class="ring" style="--p:' + (pct * 100).toFixed(1) + '"><b>' + mm + ':' + ('0' + ss).slice(-2) + '</b></div><div class="fpl">' + st.players.map(function (p) { return '<span class="' + (st.left[p] ? 'gone' : '') + '">' + (st.left[p] ? '🥀' : '🌱') + ' ' + esc(pname(p)) + '</span>'; }).join('') + '</div>';
+        html = '<div class="ring" style="--p:' + (pct * 100).toFixed(1) + '"><b>' + mm + ':' + ('0' + ss).slice(-2) + '</b></div><div class="fgarden">' + garden(pct) + '</div>';
         if (inGame) watchFocus(g, st); tickG(gid);
       } else {
-        html = '<p class="gs"><b>' + esc(t('focusDone')) + '</b></p><div class="fpl">' + st.players.map(function (p) { return '<span class="' + (st.left[p] ? 'gone' : '') + '">' + (st.left[p] ? '🥀 ' + esc(pname(p)) + ' ' + esc(t('leftEarly')) : '🌷 ' + esc(pname(p)) + ' ' + esc(t('stayed'))) + '</span>'; }).join('') + '</div>';
+        html = '<p class="gs gbig">🌷 <b>' + esc(t('focusDone')) + '</b></p><div class="fgarden">' + garden(1) + '</div>';
         if (inGame && !st.left[me]) toVaqt(g, st);
       }
     }
     else if (g.type === 'chain') {
-      var n3 = now(), expired = st.lastT && n3 - st.lastT > st.turn;
-      html = '<div class="chain">' + st.words.slice(-8).map(function (w) { return '<span>' + esc(w.w) + '<small>' + esc(pname(w.u)) + '</small></span>'; }).join('<i>→</i>') + '</div>';
-      if (st.over || expired) html += '<p class="gs"><b>' + esc(t('chainOver')) + '</b>' + (st.winner ? ' · 🏆 ' + esc(pname(st.winner)) : '') + '</p>' + leaderboard(st.score, true) + again();
+      var n3 = now(), expired = st.lastT && n3 - st.lastT > st.turn, secLeft = st.lastT ? Math.max(0, Math.ceil((st.turn - (n3 - st.lastT)) / 1000)) : 0;
+      html = '<div class="train">' + (st.words.length ? st.words.slice(-6).map(function (w, k, arr) { var L = GM.lastLetter(w.w), body = esc(w.w), i2 = w.w.toLowerCase().lastIndexOf(L); if (i2 >= 0 && k === arr.length - 1) body = esc(w.w.slice(0, i2)) + '<u>' + esc(w.w.slice(i2, i2 + 1)) + '</u>' + esc(w.w.slice(i2 + 1)); return '<span class="car" style="--h:' + hue(w.u) + '"><b>' + body + '</b><small>' + esc(pname(w.u)) + '</small></span>'; }).join('') : '<span class="car ghost"><b>🚂</b></span>') + '</div>';
+      if (st.over || expired) html += '<p class="gs gbig">🏁 <b>' + esc(t('chainOver')) + '</b>' + (st.winner ? ' · 🏆 ' + esc(pname(st.winner)) : '') + '</p>' + podium(st.score, true) + again();
       else {
-        html += (st.need ? '<p class="gs">' + (function () { var L = '<b class="lt">' + esc(st.need.toUpperCase()) + '</b>', s0 = esc(t('chainNeed')); return s0.indexOf('{L}') >= 0 ? s0.replace('{L}', L) : s0 + ' ' + L; })() + (st.lastT ? ' · ' + Math.ceil((st.turn - (n3 - st.lastT)) / 1000) + 's' : '') + '</p>' : '') +
+        html += (st.need ? '<div class="need"><span class="nlt">' + esc(st.need.toUpperCase()) + '</span>' + (st.lastT ? '<span class="tring gsm" style="--p:' + (secLeft / (st.turn / 1000) * 100).toFixed(1) + '"><b>' + secLeft + '</b></span>' : '') + '</div>' : '') +
           '<form class="cf" data-chain="1"><input maxlength="24" placeholder="' + esc(st.need ? st.need.toUpperCase() + '…' : t('chainSend')) + '" autocomplete="off"><button class="btn pri sm">' + ic('send') + '</button></form>';
         if (st.lastT) tickG(gid);
       }
     }
     else if (g.type === 'roleplay') {
       var scn = st.scene, myRole = st.roles[me];
-      html = '<p class="gq">' + scn.icon + ' ' + esc(tx(scn.t)) + '</p><div class="roles">' + scn.roles.map(function (r, i) {
+      html = '<div class="scene"><span>' + scn.icon + '</span><b>' + esc(tx(scn.t)) + '</b></div><div class="roles">' + scn.roles.map(function (r, i) {
         var wh = Object.keys(st.roles).filter(function (p) { return st.roles[p] === i; })[0];
-        return '<span class="' + (wh === me ? 'me' : '') + '"><b>' + esc(tx(r.n)) + '</b><small>' + (wh ? esc(pname(wh)) : '<i>' + esc(t('freeRole')) + '</i>') + '</small>' + (st.ended && st.star === wh && wh ? '<em>⭐ ' + esc(t('star')) + '</em>' : '') + (st.started && !st.ended && wh && wh !== me && myRole != null && !st.votes[me] ? '<button class="btn sm" data-mv=\'{"a":"vote","p":"' + wh + '"}\'>👍</button>' : '') + '</span>';
+        return '<span class="role' + (wh === me ? ' me' : '') + (wh ? '' : ' free') + (st.ended && st.star === wh && wh ? ' star' : '') + '">' + (wh ? avatar(S.people[wh] || { id: wh }, 32) : '<i class="gph">?</i>') + '<b>' + esc(tx(r.n)) + '</b><small>' + (wh ? esc(pname(wh)) : esc(t('freeRole'))) + '</small>' + (st.ended && st.star === wh && wh ? '<em>⭐ ' + esc(t('star')) + '</em>' : '') + (st.started && !st.ended && wh && wh !== me && myRole != null && !st.votes[me] ? '<button class="btn sm" data-mv=\'{"a":"vote","p":"' + wh + '"}\'>👍</button>' : '') + '</span>';
       }).join('') + '</div>';
-      if (myRole != null) html += '<div class="secret"><small>' + esc(t('yourRole')) + ': <b>' + esc(tx(scn.roles[myRole].n)) + '</b></small><p>🤫 ' + esc(tx(scn.roles[myRole].g)) + '</p></div>';
+      if (myRole != null) html += '<div class="secret"><small>🤫 ' + esc(t('yourRole')) + ': <b>' + esc(tx(scn.roles[myRole].n)) + '</b></small><p>' + esc(tx(scn.roles[myRole].g)) + '</p></div>';
       else if (Object.keys(st.roles).length < scn.roles.length && !st.ended) html += joinBtn;
-      if (!st.started && g.created_by === me) html += ' <button class="btn pri sm" data-mv=\'{"a":"start"}\'>' + esc(t('start')) + '</button>';
+      if (!st.started && g.created_by === me) html += ' <button class="btn pri sm gbtn" data-mv=\'{"a":"start"}\'>▶ ' + esc(t('start')) + '</button>';
       if (st.started && !st.ended) html += '<p class="muted small">' + esc(t('roleplayHint')) + '</p>' + (g.created_by === me ? '<button class="btn sm" data-mv=\'{"a":"end"}\'>' + esc(t('end')) + '</button>' : '');
     }
     var ae = document.activeElement, keep = ae && ae.tagName === 'INPUT' && el.contains(ae) ? { v: ae.value, s: ae.selectionStart } : null;
+    el.setAttribute('data-gt', g.type);
     el.innerHTML = head + '<div class="gb">' + html + '</div>';
     if (keep) { var ni = $('.cf input', el); if (ni) { ni.value = keep.v; ni.focus(); try { ni.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
     $$('[data-mv]', el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); b.disabled = true; move(gid, JSON.parse(b.getAttribute('data-mv'))); }; });
@@ -1510,6 +1524,18 @@
     };
   }
   function again() { return '<button class="btn sm" data-again="1">↻ ' + esc(t('rematch')) + '</button>'; }
+  var SHAPES = ['▲', '◆', '●', '■'], PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  function die(v, cls) { var h = ''; for (var k = 1; k <= 9; k++) h += '<i' + (PIPS[v].indexOf(k) >= 0 ? ' class="on"' : '') + '></i>'; return '<span class="die ' + (cls || '') + '">' + h + '</span>'; }
+  function vsBar(players, extra, turn) {
+    var p = players.slice(0, 2); while (p.length < 2) p.push(null);
+    return '<div class="vsb">' + p.map(function (u, i) { return '<span class="vsp' + (u && turn === u ? ' turn' : '') + (u ? '' : ' gempty') + '">' + (u ? avatar(S.people[u] || { id: u }, 32) : '<i class="gph">?</i>') + '<small>' + (u ? esc(pname(u)) : '…') + '</small>' + (u && extra ? extra(u, i) : '') + '</span>'; }).join('<i class="gvs">VS</i>') + '</div>';
+  }
+  function podium(score, small) {
+    var ks = Object.keys(score || {}).sort(function (a, b) { return score[b] - score[a]; }); if (!ks.length) return '';
+    var top = ks.slice(0, 3), order = top.length === 3 ? [top[1], top[0], top[2]] : top.length === 2 ? [top[1], top[0]] : [top[0]];
+    return '<div class="podium' + (small ? ' gsm' : '') + '">' + order.map(function (k) { var r = top.indexOf(k); return '<div class="pod r' + r + '">' + avatar(S.people[k] || { id: k }, r ? 30 : 38) + '<small>' + esc(pname(k)) + '</small><span><b>' + ['🥇', '🥈', '🥉'][r] + '</b><em>' + score[k] + '</em></span></div>'; }).join('') + '</div>' +
+      (ks.length > 3 ? '<ol class="lb2" start="4">' + ks.slice(3, 8).map(function (k) { return '<li><span>' + esc(pname(k)) + '</span><b>' + score[k] + '</b></li>'; }).join('') + '</ol>' : '');
+  }
   function leaderboard(score, small) {
     var ks = Object.keys(score || {}).sort(function (a, b) { return score[b] - score[a]; }); if (!ks.length) return '';
     return (small ? '' : '<p class="gs"><b>' + esc(t('leaderboard')) + '</b></p>') + '<ol class="lb2">' + ks.slice(0, 8).map(function (k, i) { return '<li><span>' + (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + esc(pname(k)) + '</span><b>' + score[k] + '</b></li>'; }).join('') + '</ol>';

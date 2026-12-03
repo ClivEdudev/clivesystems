@@ -1,0 +1,15 @@
+/* Shared by the Clive apps (Clivo, Hisob, Gap, Reja, Vaqt): the small things that make a web app feel native on a phone.
+   - no grey tap flash and no 300 ms double-tap wait; long-press on a button doesn't select its text
+   - a press shows at once (touch.js adds .is-press on touch-down, before the browser decides it's a tap)
+   - fields are at least 16 px on phones, so iOS never zooms the page when you start typing
+   - scroll areas keep their own momentum and don't drag the whole page */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,[role=button],label,summary,input,select,textarea{touch-action:manipulation}
+.touchy :is(button,[role=button],summary,.tile,.pk,.opb,.opt,.node,.row){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touchy :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){font-size:max(16px,1em)}
+.touchy .is-press{scale:.965;filter:brightness(.92);transition:scale .07s ease-out,filter .07s ease-out}
+.touchy .is-press.is-wide{scale:.985}
+.touchy .is-rel{transition:scale .22s cubic-bezier(.34,1.5,.55,1),filter .22s ease-out}
+.touchy :is(.msgs,.list,.stage,.sheet,.qlist,.verdict,[data-scroll]){-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (display-mode:standalone){html,body{overscroll-behavior-y:none}}
+@media (prefers-reduced-motion:reduce){.touchy .is-press,.touchy .is-rel{transition:none}}

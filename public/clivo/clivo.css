@@ -973,3 +973,130 @@ button.qa{cursor:pointer}
 .msg.mine .tdl{color:var(--mine-ink)}
 .msg.mine .rsvp button.on{border-color:var(--mine-ink);box-shadow:inset 0 0 0 1px var(--mine-ink)}
 .msg.mine .evd{background:var(--mine-ink);color:var(--mo)}
+#stmin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:none;padding:0}
+#stmin button{display:grid;gap:2px;justify-items:center;padding:9px 4px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);min-height:54px}
+#stmin button b{font-size:.92rem}#stmin button small{font-size:.72rem;color:var(--sub);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#stmin button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card2))}
+.stpick{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--acc)}
+.stpick span{font-weight:700;color:var(--sub)}.stpick input{flex:none;width:auto;min-width:110px;font:700 1.2rem inherit;font-variant-numeric:tabular-nums;padding:6px 10px;border-radius:10px}.stpick em{margin-left:auto;font-style:normal;font-size:.8rem;color:var(--sub);font-weight:600;text-align:right}
+
+/* ---------------- games you can see, not just read ---------------- */
+.game{--gc:#5B7CFF}
+.game[data-gt=ttt]{--gc:#FF5C7A}.game[data-gt=duel]{--gc:#FF9B3D}.game[data-gt=quiz]{--gc:#9B7BFF}.game[data-gt=focus]{--gc:#3DDC97}.game[data-gt=chain]{--gc:#22CFC6}
+.game[data-gt=roleplay]{--gc:#F5C04A}.game[data-gt=rps]{--gc:#5B7CFF}.game[data-gt=dice]{--gc:#E2574C}.game[data-gt=icebreak]{--gc:#FF7AB6}.game[data-gt=poll]{--gc:#5B7CFF}
+.game[data-gt=todo]{--gc:#3DDC97}.game[data-gt=event]{--gc:#FF9B3D}.game[data-gt=math]{--gc:#FF6B2C}
+.game{min-width:min(300px,68vw)}
+.game>.gh{margin:-2px -4px 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--gc) 85%,#000),color-mix(in srgb,var(--gc) 55%,#000));color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.game>.gh span{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.18);font-size:1.15rem}
+.game>.gh b{font:700 .98rem var(--head,inherit);letter-spacing:.01em}
+.gpl{margin-left:auto;display:flex}.gpl>*{margin-left:-6px;border:2px solid color-mix(in srgb,var(--gc) 70%,#000);border-radius:50%}
+.game .gb{display:grid;gap:10px;justify-items:center;text-align:center}
+.game .gs{margin:0;font-weight:600}.game .gs.gbig{font-size:1.1rem}.game .yt{color:var(--gc)}
+.game .gbtn{min-width:150px}
+.game .gph{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line2);font-style:normal;color:var(--sub);font-weight:800}
+/* two players face to face */
+.vsb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.vsb .vsp{display:grid;justify-items:center;gap:3px;min-width:84px;padding:8px 6px;border-radius:14px;border:2px solid transparent;transition:border-color .3s,transform .3s var(--spring)}
+.vsb .vsp.turn{border-color:var(--gc);transform:scale(1.05);background:color-mix(in srgb,var(--gc) 12%,transparent)}
+.vsb .vsp small{font-weight:700;font-size:.78rem}.vsb .vsp.gempty{opacity:.55}
+.vsb .sc{font:800 1.5rem/1 var(--head,inherit);color:var(--gc)}
+.gvs{font-style:normal;font:900 .9rem var(--head,inherit);color:var(--gc);letter-spacing:.05em;padding:4px 7px;border-radius:8px;background:color-mix(in srgb,var(--gc) 16%,transparent)}
+.mk{width:26px;height:26px;fill:none;stroke-width:5;stroke-linecap:round}.mx{stroke:#FF5C7A}.mo{stroke:#5B9BFF}
+.vsb .mk{width:20px;height:20px}
+/* tic-tac-toe */
+.game .ttt{grid-template-columns:repeat(3,64px);gap:7px;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--gc) 10%,transparent)}
+.game .ttt button{width:64px;height:64px;border-radius:14px;background:var(--card2);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .12s,background .2s}
+.game .ttt button.can:hover,.game .ttt button.can:active{background:color-mix(in srgb,var(--gc) 22%,var(--card2));transform:scale(.96)}
+.game .ttt .mk{width:40px;height:40px}
+.mk.fresh path,.mk.fresh circle{stroke-dasharray:80;stroke-dashoffset:80;animation:gdraw .45s var(--eo,ease-out) forwards}.mk.fresh path:nth-child(2){animation-delay:.15s}
+@keyframes gdraw{to{stroke-dashoffset:0}}
+.game .ttt button.w{background:color-mix(in srgb,var(--gold) 45%,var(--card2));animation:gwinp .9s ease-in-out infinite alternate}
+@keyframes gwinp{to{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 0 3px var(--gold)}}
+/* rock paper scissors */
+.game .rps{gap:10px}.game .rps button{width:76px;height:76px;border-radius:22px;background:var(--card2);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);font-size:2.4rem;transition:transform .15s var(--spring)}
+.game .rps button:hover{transform:translateY(-4px) rotate(-6deg)}.game .rps button:active{transform:scale(.9)}
+.rps-arena{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.rps-arena .rsd{display:grid;justify-items:center;gap:4px;padding:10px;border-radius:16px;transition:transform .4s var(--spring),opacity .4s}
+.rps-arena .rsd small{font-weight:700;font-size:.8rem}
+.hand{font-size:3rem;line-height:1;display:inline-block}.hand.gsm{font-size:1.4rem}
+.rps-arena .s1 .hand{transform:scaleX(-1)}
+.rps-arena.fresh .hand{animation:gpump .3s ease-in-out 3}
+@keyframes gpump{50%{transform:translateY(-14px) rotate(-12deg)}}
+.rps-arena.fresh .s1 .hand{animation-name:gpump2}@keyframes gpump2{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-14px) rotate(-12deg)}}
+.rps-arena .win{background:color-mix(in srgb,var(--gold) 22%,transparent);transform:scale(1.08)}.rps-arena .lose{opacity:.5;transform:scale(.92)}
+.hand.shake{animation:gwob 1.2s ease-in-out infinite}@keyframes gwob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+/* dice with pips */
+.die{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:2px;width:34px;height:34px;padding:5px;border-radius:9px;background:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.25)}
+.die i{border-radius:50%}.die i.on{background:#1b1b2b}
+.die.gbig{width:78px;height:78px;padding:12px;gap:5px;border-radius:18px}
+.die.ghost{opacity:.25}
+.die.roll{animation:groll .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes groll{0%{transform:translateY(-40px) rotate(-300deg) scale(.6)}60%{transform:translateY(4px) rotate(20deg) scale(1.08)}100%{transform:none}}
+.dstage{display:grid;justify-items:center;gap:8px}.dstage p{margin:0;display:flex;align-items:center;gap:6px}
+.game .dhist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.game .dhist>span{display:grid;justify-items:center;gap:3px;background:none;padding:0}.game .dhist>span small{font-size:.72rem;font-weight:700}.game .dhist>span.best .die{box-shadow:0 0 0 3px var(--gold),inset 0 -3px 0 rgba(0,0,0,.18)}
+/* duel and quiz: Kahoot-style tiles */
+.rdots{display:flex;gap:5px;justify-content:center}.rdots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}.rdots i.now{background:none;box-shadow:0 0 0 2px var(--gc)}.rdots i.p0{background:#FF5C7A}.rdots i.p1{background:#5B9BFF}.rdots i.miss{background:var(--sub);opacity:.4}
+.qcard{width:100%;display:grid;gap:4px;padding:14px 12px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 25%,var(--card2)),var(--card2))}
+.qcard small{font-weight:700;color:var(--sub);font-size:.75rem}.qcard b{font:800 1.5rem/1.2 var(--head,inherit)}
+.qcard.qgo{animation:gpulse 1s ease-in-out infinite}.qcard .gcnt{font:900 2.4rem var(--head,inherit);color:var(--gc)}
+@keyframes gpulse{50%{transform:scale(1.03)}}
+.game .gopts.kh{grid-template-columns:1fr 1fr;gap:7px}
+.game .gopts.kh button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border:0;border-radius:14px;color:#fff;font-weight:800;text-align:left;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);transition:transform .12s,opacity .3s,filter .3s}
+.game .gopts.kh button i{font-style:normal;font-size:1rem;opacity:.9}
+.game .gopts.kh .k0{background:#E2574C}.game .gopts.kh .k1{background:#3E7BEA}.game .gopts.kh .k2{background:#D9A21B}.game .gopts.kh .k3{background:#2FA36B}
+.game .gopts.kh button:active{transform:scale(.96)}
+.game .gopts.kh button:disabled{opacity:.9}
+.game .gopts.kh button.sel{box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),0 0 0 3px var(--ink)}
+.game .gopts.kh button.ok{background:#2FA36B;box-shadow:0 0 0 3px #9BF0C4;animation:gpop .4s var(--spring)}
+.game .gopts.kh button.no{filter:grayscale(.6);opacity:.55}.game .gopts.kh button.dim{opacity:.35}
+@keyframes gpop{50%{transform:scale(1.06)}}
+.qhead{display:flex;align-items:center;justify-content:space-between;width:100%}.qhead .qn{font-weight:800;color:var(--sub);font-size:.85rem}
+.tring{--p:100;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gc) calc(var(--p)*1%),var(--line2) 0);transition:background .25s linear}
+.tring b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--them,var(--card));font:800 1rem var(--head,inherit)}
+.tring.gsm{width:34px;height:34px}.tring.gsm b{width:26px;height:26px;font-size:.8rem}
+.plist{display:flex;justify-content:center}.plist>*{margin-left:-6px;border:2px solid var(--them,var(--card));border-radius:50%}
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;width:100%;padding-top:6px}
+.pod{display:grid;justify-items:center;gap:4px;width:84px}
+.pod small{font-weight:700;font-size:.78rem;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod span{width:100%;display:grid;justify-items:center;padding:8px 0;border-radius:12px 12px 4px 4px;background:color-mix(in srgb,var(--gc) 30%,var(--card2))}
+.pod.r0 span{height:84px;background:linear-gradient(var(--gold),color-mix(in srgb,var(--gold) 50%,var(--card2)))}.pod.r1 span{height:60px}.pod.r2 span{height:44px}
+.pod em{font-style:normal;font-weight:800}.pod b{font-size:1.2rem}
+.pod{animation:grise .6s var(--spring) both}.pod.r1{animation-delay:.1s}.pod.r0{animation-delay:.25s}@keyframes grise{from{transform:translateY(30px);opacity:0}}
+.podium.gsm .pod.r0 span{height:62px}.podium.gsm .pod.r1 span{height:44px}.podium.gsm .pod.r2 span{height:32px}
+/* focus garden */
+.fhero{display:grid;justify-items:center;gap:2px}.fhero .fbig{font-size:2.6rem}.fhero small{color:var(--sub)}
+.fgarden{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.fp{display:grid;justify-items:center;gap:2px;min-width:56px}.fp em{font-style:normal;font-size:1.8rem;transform:scale(var(--g,1));transition:transform 1s var(--spring)}
+.fp small{font-size:.72rem;font-weight:700}.fp.gone{opacity:.55;filter:grayscale(.5)}
+.game .ring{background:conic-gradient(var(--gc) calc(var(--p)*1%),var(--line2) 0)}
+/* word chain train */
+.train{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;align-items:center}
+.car{position:relative;display:grid;justify-items:center;padding:7px 12px 6px;margin-right:10px;border-radius:12px;background:var(--h,#5B7CFF);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);animation:gpop .35s var(--spring)}
+.car:not(:last-child)::after{content:'';position:absolute;right:-10px;top:50%;width:10px;height:3px;background:var(--sub)}
+.car b{font-size:1rem}.car b u{text-decoration:none;background:#fff;color:#1b1b2b;border-radius:4px;padding:0 3px}.car small{font-size:.66rem;opacity:.9}
+.car.ghost{background:var(--card2);color:inherit;font-size:1.4rem}
+.need{display:flex;align-items:center;gap:10px}.need .nlt{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--gc);color:#05201e;font:900 1.6rem var(--head,inherit);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+/* role-play */
+.scene{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--gc) 30%,var(--card2)),var(--card2))}
+.scene span{font-size:2.2rem}.scene b{font:800 1.08rem var(--head,inherit);text-align:left}
+.game .roles{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.game .roles .role{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:var(--card2);text-align:center}
+.game .roles .role b{font-size:.85rem}.game .roles .role small{font-size:.72rem}.game .roles .role.free{opacity:.7;border:1px dashed var(--line2)}
+.game .roles .role.me{box-shadow:0 0 0 2px var(--gc)}.game .roles .role.star{background:color-mix(in srgb,var(--gold) 25%,var(--card2))}
+/* icebreaker card */
+.icecard{position:relative;width:100%;padding:22px 16px 14px;border-radius:18px;color:#fff;text-align:left;background:linear-gradient(135deg,hsl(calc(330 + var(--k,0) * 40) 75% 58%),hsl(calc(260 + var(--k,0) * 40) 70% 45%));box-shadow:0 10px 24px -14px rgba(0,0,0,.6);animation:gflip .5s var(--eo,ease-out)}
+.icecard .iq{position:absolute;top:-6px;left:10px;font:900 3rem Georgia,serif;opacity:.5}.icecard p{margin:0;font:700 1.12rem/1.4 var(--head,inherit)}.icecard small{display:block;margin-top:8px;opacity:.8;font-weight:700}
+@keyframes gflip{from{transform:perspective(600px) rotateY(-70deg);opacity:0}}
+/* inside my own bubble */
+.msg.mine .game .ttt button,.msg.mine .game .rps button,.msg.mine .qcard,.msg.mine .game .roles .role,.msg.mine .fp,.msg.mine .car.ghost{background:var(--mo);color:var(--mine-ink)}
+.msg.mine .tring b{background:var(--mine1,#fff);color:var(--mine-ink)}
+/* the games picker as colourful tiles */
+.glist{grid-template-columns:1fr 1fr;gap:8px}
+.glist button{flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:0;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--gc,#5B7CFF),color-mix(in srgb,var(--gc,#5B7CFF) 55%,#000));box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.glist button .ge{font-size:1.7rem}.glist button b{color:#fff}.glist button small{color:rgba(255,255,255,.85)}
+.glist [data-g=ttt]{--gc:#FF5C7A}.glist [data-g=duel]{--gc:#FF9B3D}.glist [data-g=quiz]{--gc:#9B7BFF}.glist [data-g=focus]{--gc:#2FB37E}.glist [data-g=chain]{--gc:#1BA8A0}.glist [data-g=roleplay]{--gc:#D9A21B}.glist [data-g=rps]{--gc:#5B7CFF}.glist [data-g=dice]{--gc:#E2574C}.glist [data-g=icebreak]{--gc:#E85A9C}
+
+.msg.mine .game .ttt button.w{background:color-mix(in srgb,var(--gold) 60%,transparent)}
+.game .ttt button.w .mk{filter:drop-shadow(0 0 4px rgba(0,0,0,.25))}
+.msg.mine .cf input{background:var(--mo);color:var(--mine-ink);border-color:color-mix(in srgb,var(--mine-ink) 20%,transparent)}

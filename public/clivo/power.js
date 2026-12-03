@@ -15,7 +15,7 @@
   /* ---------------- words ---------------- */
   var STR = {
     en: { stSet: 'Set a status', stNone: 'No status', stClear: 'Clear status', stFor: 'For how long', stCustom: 'Your own status', stCustomP: 'e.g. Preparing for the exam', stSave: 'Set status', stUntil: 'until {t}', stVaqt: 'Follow my Vaqt focus sessions', stVaqtD: 'When you start focusing in Vaqt, your status changes by itself', stQuietD: 'Focus, class and sleep make Clivo quiet: notifications wait and arrive together afterwards.',
-      st_focus: 'Focusing', st_study: 'Studying', st_class: 'In class', st_break: 'On a break', st_sleep: 'Sleeping', st_away: 'Away', st_custom: 'Busy', stHour: 'h', stMin: 'min', stEndless: 'Until I clear it',
+      st_focus: 'Focusing', st_study: 'Studying', st_class: 'In class', st_break: 'On a break', st_sleep: 'Sleeping', st_away: 'Away', st_custom: 'Busy', stHour: 'h', stMin: 'min', stEndless: 'Until I clear it', stLeft: '{t} left', stTomorrow: 'tomorrow', stPick: 'Pick a time', stPickL: 'Until',
       quietNote: '{n} is {s} {u}. Your message will arrive quietly.', heldH: 'While you were {s}', heldP: '{n} messages waited quietly', heldOpen: 'Open', quietOn: 'Quiet: {n} waiting',
       q: 'Question', qReplies: '{n} replies', qOne: '1 reply', qAnswered: 'Answered by {n}', qAnswer: 'The answer', markAns: 'Mark as the answer', unmarkAns: 'Unmark the answer', marked: 'Marked as the answer. {n} gets a thank-you.',
       questions: 'Questions', qOpen: 'Open', qDone: 'Answered', qNone: 'No questions here yet. Anything that ends with “?” shows up here.', helped1: 'Helped 1 person', helpedN: 'Helped {n} people', lv1: 'Helper', lv2: 'Trusted helper', lv3: 'Pillar of the orbit',
@@ -31,7 +31,7 @@
       c_focus: 'Focus status: /focus 25', c_status: 'Set your status', c_en: 'Translate into English before sending', c_ru: 'Translate into Russian before sending', c_uz: 'Translate into Uzbek before sending', c_de: 'Translate into German before sending', c_shrug: 'Add ¯\\_(ツ)_/¯', c_help: 'All commands',
       calcBad: 'That sum doesn’t work', trReady: 'Translated — check it and send', flipH: 'heads', flipT: 'tails', flipped: 'flipped a coin: {r}', focusSet: 'Focusing for {n} min. Notifications will wait.', statusSet: 'Status set', create: 'Create', cmdUnknown: 'No such command. Type / to see them all.' },
     uz: { stSet: 'Holat qo‘yish', stNone: 'Holat yo‘q', stClear: 'Holatni olib tashlash', stFor: 'Qancha vaqtga', stCustom: 'O‘z holatingiz', stCustomP: 'masalan: Imtihonga tayyorlanyapman', stSave: 'Holatni qo‘yish', stUntil: '{t} gacha', stVaqt: 'Vaqt’dagi fokusga ergashish', stVaqtD: 'Vaqt’da fokusni boshlasangiz, holatingiz o‘zi o‘zgaradi', stQuietD: 'Fokus, dars va uyqu Clivo’ni jim qiladi: bildirishnomalar kutib turadi va keyin birga keladi.',
-      st_focus: 'Fokusda', st_study: 'O‘qiyapti', st_class: 'Darsda', st_break: 'Tanaffusda', st_sleep: 'Uxlayapti', st_away: 'Yo‘q', st_custom: 'Band', stHour: 'soat', stMin: 'daq', stEndless: 'O‘zim olib tashlaguncha',
+      st_focus: 'Fokusda', st_study: 'O‘qiyapti', st_class: 'Darsda', st_break: 'Tanaffusda', st_sleep: 'Uxlayapti', st_away: 'Yo‘q', st_custom: 'Band', stHour: 'soat', stMin: 'daq', stEndless: 'O‘zim olib tashlaguncha', stLeft: '{t} qoldi', stTomorrow: 'ertaga', stPick: 'Vaqtni tanlash', stPickL: 'Gacha',
       quietNote: '{n} {u} {s}. Xabaringiz jimgina yetib boradi.', heldH: '{s} paytingizda', heldP: '{n} ta xabar jimgina kutdi', heldOpen: 'Ochish', quietOn: 'Jim: {n} ta kutmoqda',
       q: 'Savol', qReplies: '{n} ta javob', qOne: '1 ta javob', qAnswered: '{n} javob berdi', qAnswer: 'Javob', markAns: 'Javob deb belgilash', unmarkAns: 'Javob belgisini olish', marked: 'Javob deb belgilandi. {n} rahmat oladi.',
       questions: 'Savollar', qOpen: 'Ochiq', qDone: 'Javob berilgan', qNone: 'Hali savol yo‘q. «?» bilan tugagan har bir xabar shu yerda chiqadi.', helped1: '1 kishiga yordam bergan', helpedN: '{n} kishiga yordam bergan', lv1: 'Yordamchi', lv2: 'Ishonchli yordamchi', lv3: 'Orbita tayanchi',
@@ -47,7 +47,7 @@
       c_focus: 'Fokus holati: /focus 25', c_status: 'Holat qo‘yish', c_en: 'Yuborishdan oldin inglizchaga tarjima', c_ru: 'Yuborishdan oldin ruschaga tarjima', c_uz: 'Yuborishdan oldin o‘zbekchaga tarjima', c_de: 'Yuborishdan oldin nemischaga tarjima', c_shrug: '¯\\_(ツ)_/¯ qo‘shish', c_help: 'Barcha buyruqlar',
       calcBad: 'Bu misol hisoblanmaydi', trReady: 'Tarjima qilindi — tekshirib yuboring', flipH: 'gerb', flipT: 'raqam', flipped: 'tanga tashladi: {r}', focusSet: '{n} daqiqa fokus. Bildirishnomalar kutib turadi.', statusSet: 'Holat qo‘yildi', create: 'Yaratish', cmdUnknown: 'Bunday buyruq yo‘q. Hammasini ko‘rish uchun / yozing.' },
     ru: { stSet: 'Поставить статус', stNone: 'Без статуса', stClear: 'Убрать статус', stFor: 'На сколько', stCustom: 'Свой статус', stCustomP: 'например: Готовлюсь к экзамену', stSave: 'Поставить', stUntil: 'до {t}', stVaqt: 'Следовать за фокусом в Vaqt', stVaqtD: 'Начнёте фокус в Vaqt — статус сменится сам', stQuietD: 'Фокус, урок и сон делают Clivo тихим: уведомления ждут и приходят вместе потом.',
-      st_focus: 'В фокусе', st_study: 'Учится', st_class: 'На уроке', st_break: 'На перерыве', st_sleep: 'Спит', st_away: 'Нет на месте', st_custom: 'Занят', stHour: 'ч', stMin: 'мин', stEndless: 'Пока не уберу',
+      st_focus: 'В фокусе', st_study: 'Учится', st_class: 'На уроке', st_break: 'На перерыве', st_sleep: 'Спит', st_away: 'Нет на месте', st_custom: 'Занят', stHour: 'ч', stMin: 'мин', stEndless: 'Пока не уберу', stLeft: 'осталось {t}', stTomorrow: 'завтра', stPick: 'Выбрать время', stPickL: 'До',
       quietNote: '{n}: {s} {u}. Сообщение придёт тихо.', heldH: 'Пока вы были: {s}', heldP: '{n} сообщений ждали тихо', heldOpen: 'Открыть', quietOn: 'Тихо: ждут {n}',
       q: 'Вопрос', qReplies: '{n} ответов', qOne: '1 ответ', qAnswered: 'Ответил(а) {n}', qAnswer: 'Ответ', markAns: 'Отметить как ответ', unmarkAns: 'Снять отметку ответа', marked: 'Отмечено как ответ. {n} получает спасибо.',
       questions: 'Вопросы', qOpen: 'Открытые', qDone: 'С ответом', qNone: 'Вопросов пока нет. Всё, что заканчивается на «?», появится здесь.', helped1: 'Помог(ла) 1 человеку', helpedN: 'Помог(ла) {n} людям', lv1: 'Помощник', lv2: 'Надёжный помощник', lv3: 'Опора орбиты',
@@ -79,9 +79,15 @@
   var PRE = [['focus', '🌷', [25, 50, 90]], ['study', '📚', [60, 120, 180]], ['class', '🏫', [80, 160]], ['break', '🍵', [15, 30]], ['sleep', '🌙', [480, 600]], ['away', '🚶', [60, 240, 0]]];
   function stOf(p) { var s = p && p.status; if (!s || !(s.k || s.t)) return null; if (s.until && s.until < Date.now()) return null; return s; }
   function stText(s) { return s.t || t('st_' + (s.k || 'custom')); }
-  function stUntil(s) { return s.until ? tf('stUntil', { t: C.time(new Date(s.until).toISOString()) }) : ''; }
+  /* an end time people can read at a glance: 24-hour clock (12-hour only if an English speaker turned 24-hour off), the day when it isn't today */
+  function clock(ms) { var d = new Date(ms); if (C.lang() === 'en' && !C.PR.get('h24')) return C.time(d.toISOString()); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function dayWord(ms) { var a = new Date(ms), b = new Date(); if (a.toDateString() === b.toDateString()) return ''; b.setDate(b.getDate() + 1); if (a.toDateString() === b.toDateString()) return t('stTomorrow') + ' '; return a.toLocaleDateString(C.LOC[C.lang()], { weekday: 'short' }) + ' '; }
+  function endLabel(ms) { return dayWord(ms) + clock(ms); }
+  function span(min) { min = Math.max(1, Math.round(min)); var h = Math.floor(min / 60), m = min % 60; return (h ? h + ' ' + t('stHour') : '') + (h && m ? ' ' : '') + (m || !h ? m + ' ' + t('stMin') : ''); }
+  function stUntil(s) { return s.until ? tf('stUntil', { t: endLabel(s.until) }) : ''; }
+  function stLeft(s) { return s.until ? tf('stLeft', { t: span((s.until - Date.now()) / 60000) }) : ''; }
   function quiet(s) { return !!(s && QUIET[s.k]); }
-  P.statusLine = function (p) { var s = stOf(p); return s ? (s.e || '💬') + ' ' + stText(s) + (s.until ? ' · ' + stUntil(s) : '') : ''; };
+  P.statusLine = function (p) { var s = stOf(p); return s ? (s.e || '💬') + ' ' + stText(s) + (s.until ? ' · ' + stUntil(s) + ' (' + stLeft(s) + ')' : '') : ''; };
   P.nameBadge = function (uid, a) { var s = stOf(Object.assign({}, a, people(uid))); return s ? ' <span class="stz" title="' + esc(stText(s) + ' ' + stUntil(s)) + '">' + esc(s.e || '💬') + '</span>' : ''; };
   P.rowBadge = function (c) { if (c.kind !== 'dm' || !c.other) return ''; var s = stOf(Object.assign({}, c.other, people(c.other.id))); return s ? ' <span class="stz">' + esc(s.e || '💬') + '</span>' : ''; };
   async function setStatus(s, quietly) {
@@ -94,7 +100,7 @@
     var b = document.getElementById('b-st'); if (!b) return;
     var s = stOf(me());
     b.className = 'stb' + (s ? ' on' : '') + (quiet(s) ? ' q' : '');
-    b.innerHTML = s ? '<span class="se">' + esc(s.e || '💬') + '</span><span class="sx"><b>' + esc(stText(s)) + '</b>' + (s.until ? '<small>' + esc(stUntil(s)) + '</small>' : '') + (held.n ? '<small class="hn">' + esc(tf('quietOn', { n: held.n })) + '</small>' : '') + '</span>'
+    b.innerHTML = s ? '<span class="se">' + esc(s.e || '💬') + '</span><span class="sx"><b>' + esc(stText(s)) + '</b>' + (s.until ? '<small>' + esc(stUntil(s) + ' · ' + stLeft(s)) + '</small>' : '') + (held.n ? '<small class="hn">' + esc(tf('quietOn', { n: held.n })) + '</small>' : '') + '</span>'
       : '<span class="se">' + C.ic('plus') + '</span><span class="sx"><b>' + esc(t('stSet')) + '</b></span>';
   }
   P.bindSide = function () { side(); var b = document.getElementById('b-st'); if (b) b.onclick = statusSheet; };
@@ -110,8 +116,15 @@
     function minsFor(k) {
       var p = PRE.filter(function (x) { return x[0] === k; })[0]; if (!p) return;
       $('#stfl').hidden = false; var box = $('#stmin'); box.hidden = false; mins = p[2][0];
-      box.innerHTML = p[2].map(function (m, i) { return '<button data-m="' + m + '" class="' + (i ? '' : 'on') + '">' + esc(m === 0 ? t('stEndless') : m >= 60 ? (m / 60) + ' ' + t('stHour') : m + ' ' + t('stMin')) + '</button>'; }).join('');
-      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.onclick = function () { mins = +b.getAttribute('data-m'); Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); }; });
+      var opts = p[2].filter(function (m) { return m; }), dflt = new Date(Date.now() + 60 * 60000); dflt.setMinutes(Math.ceil(dflt.getMinutes() / 15) * 15, 0, 0);
+      box.innerHTML = opts.map(function (m, i) { return '<button data-m="' + m + '" class="' + (i ? '' : 'on') + '"><b>' + esc(span(m)) + '</b><small>→ ' + esc(endLabel(Date.now() + m * 60000)) + '</small></button>'; }).join('') +
+        '<button data-m="pick"><b>⏰ ' + esc(t('stPick')) + '</b><small id="stpv">' + esc(t('stPickL')) + '…</small></button><button data-m="0"><b>∞</b><small>' + esc(t('stEndless')) + '</small></button>' +
+        '<label class="stpick" id="stpk" hidden><span>' + esc(t('stPickL')) + '</span><input type="time" id="stti" value="' + ('0' + dflt.getHours()).slice(-2) + ':' + ('0' + dflt.getMinutes()).slice(-2) + '"><em id="stpe"></em></label>';
+      var ti = box.querySelector('#stti'), pk = box.querySelector('#stpk');
+      function picked() { var v = ti.value.split(':'), d = new Date(); d.setHours(+v[0] || 0, +v[1] || 0, 0, 0); if (d.getTime() <= Date.now() + 60000) d.setDate(d.getDate() + 1); return d.getTime(); }
+      function showPick() { var at = picked(); mins = (at - Date.now()) / 60000; box.querySelector('#stpe').textContent = endLabel(at) + ' · ' + span(mins); box.querySelector('#stpv').textContent = endLabel(at); }
+      ti.oninput = showPick;
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.onclick = function () { var v = b.getAttribute('data-m'); pk.hidden = v !== 'pick'; if (v === 'pick') { showPick(); setTimeout(function () { try { ti.showPicker && ti.showPicker(); } catch (e) {} ti.focus(); }, 60); } else mins = +v; Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); }; });
     }
     Array.prototype.forEach.call(sh.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { pick = b.getAttribute('data-k'); $('#stt').value = ''; Array.prototype.forEach.call(sh.querySelectorAll('[data-k]'), function (x) { x.classList.toggle('on', x === b); }); minsFor(pick); }; });
     $('#stt').oninput = function () { if (this.value.trim()) { pick = 'custom'; Array.prototype.forEach.call(sh.querySelectorAll('[data-k]'), function (x) { x.classList.remove('on'); }); minsFor('away'); } };

@@ -327,7 +327,7 @@ def page(slug, root, tkey, title_en, title_uz, title_ru, desc, body, css='', scr
 <html lang="en" data-root="{root}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="{'width=device-width, initial-scale=1, interactive-widget=resizes-content' if bare else 'width=device-width,initial-scale=1'}">
 <title>{esc(title_en)} · Clive</title>
 <meta name="page-title-key" content="{tkey}">
 <meta name="description" content="{esc(desc)}">
