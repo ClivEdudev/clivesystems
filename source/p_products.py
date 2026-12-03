@@ -56,7 +56,7 @@ def feat_grid(pid, feats, c):
 def how_grid(pid, steps, c):
     return '<div class="grid how">' + ''.join(f'<article class="card" style="--c:{c}" data-reveal="{i*80}"><span class="n">{i+1}</span>{T(f"pp.{pid}.h{i}.h",*h,tag="h3")}{T(f"pp.{pid}.h{i}.p",*p,tag="p")}</article>' for i,(h,p) in enumerate(steps)) + '</div>'
 
-ORDER = ['vaqt','gap','hisob','shaxmat','clivo','reja','class','sprachwerk']
+ORDER = ['ustaxona','vaqt','gap','hisob','shaxmat','clivo','reja','class','sprachwerk']
 
 def product_page(pid, hero_pic, feats, steps, built, extra='', logo=None, open_label=None, sec_btn=''):
     p = P(pid); c = p['c']
@@ -153,6 +153,34 @@ def build_all():
 
     out['hisob'] = product_page('hisob', comp('hisob','clivesystems.netlify.app/hisob'), feats, steps, 'HTML, CSS, JavaScript · generated tasks · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}hisob/icon.svg" alt="Hisob logo" width="72" height="72"></div>', open_label=T('pp.hisob.open','Open Hisob','Hisob’ni ochish','Открыть Hisob'))
+
+    # ---------------- Ustaxona
+    ufeats = [
+     ('store',('Real orders, not exercises','Mashq emas, haqiqiy buyurtma','Не упражнения, а заказы'),('Rustam aka at the teahouse wants his name as a big heading. Dilnoza opa at the bakery wants a price list. Seven shops on one street, 25 orders, each one a real little website for a real kind of business.','Choyxonadagi Rustam aka nomini katta sarlavha qilib xohlaydi. Novvoyxonadagi Dilnoza opa narxlar ro‘yxatini so‘raydi. Bitta ko‘chada yettita do‘kon, 25 ta buyurtma — har biri haqiqiy biznes uchun kichik sayt.','Рустам-ака из чайханы хочет своё название большим заголовком. Дилноза-опа из пекарни просит прайс. Семь лавок на одной улице, 25 заказов — каждый маленький настоящий сайт для настоящего дела.')),
+     ('layers',('The sketch sits on your page','Eskiz sahifangiz ustida','Эскиз лежит на вашей странице'),('The client’s sketch floats over your page like tracing paper, or slides across it with a divider. You see exactly where you are off, down to the pixel, and a match score climbs as you type.','Mijoz eskizi sahifangiz ustida kalka qog‘ozdek turadi yoki ajratgich bilan suriladi. Qayerda farq borligini pikselgacha ko‘rasiz, yozganingiz sari moslik foizi o‘sadi.','Эскиз клиента лежит поверх страницы, как калька, или сдвигается разделителем. Видно, где расхождение, до пикселя, а процент совпадения растёт, пока вы пишете.')),
+     ('search',('Tap the page, see the code','Sahifani bosing — kodni ko‘ring','Нажмите на страницу — увидите код')),
+     ('sliders',('Drag numbers, pick colours','Sonlarni suring, rang tanlang','Тяните числа, выбирайте цвета')),
+     ('eye',('X-ray for boxes','Qutilar uchun rentgen','Рентген для блоков')),
+     ('chat',('A mentor, not a textbook','Darslik emas, usta','Не учебник, а мастер')),
+     ('phone',('Laptop and phone','Noutbuk va telefon','Ноутбук и телефон')),
+     ('star',('Flawless pays more','Benuqson ko‘proq to‘laydi','Без ошибок — дороже')),
+     ('trophy',('Graduate with a portfolio','Portfolio bilan bitiring','Выпускайтесь с портфолио')),
+    ]
+    utexts = [
+     ('Tap any heading, button or card in your page and the code that made it lights up. A side panel shows its CSS rules, so cause and effect are always one tap apart.','Sahifangizdagi istalgan sarlavha, tugma yoki kartani bosing — uni yaratgan kod yonadi. Yon panel uning CSS qoidalarini ko‘rsatadi, sabab va natija doim bir bosishda.','Нажмите на любой заголовок, кнопку или карточку — подсветится код, который их создал. Боковая панель покажет CSS-правила: причина и следствие всегда в одном нажатии.'),
+     ('Put the cursor on 24px and a slider appears; on a colour and you get swatches. Drag a padding and watch the card breathe. You learn what a number does by feeling it.','Kursorni 24px ustiga qo‘ying — slayder chiqadi; rang ustiga — ranglar palitrasi. Paddingni suring va karta qanday “nafas olishini” ko‘ring. Son nima qilishini his qilib o‘rganasiz.','Поставьте курсор на 24px — появится ползунок, на цвет — палитра. Потяните padding и смотрите, как карточка «дышит». Вы понимаете, что делает число, на ощупь.'),
+     ('One button shows every box’s padding, border and margin in colour, so the box model stops being a diagram and becomes something you can see on your own page.','Bitta tugma har bir qutining padding, border va marginini rangda ko‘rsatadi — box model chizma emas, o‘z sahifangizda ko‘rinadigan narsaga aylanadi.','Одна кнопка показывает padding, border и margin каждого блока цветом — блочная модель перестаёт быть схемой и становится видна на вашей странице.'),
+     ('Usta Karim hands you one new tool per order, with a short example you can drop into your code. Every tool you earn goes into your toolbox to look up later.','Usta Karim har buyurtmada bitta yangi asbob beradi, kodingizga qo‘yish mumkin bo‘lgan qisqa misol bilan. Olgan har bir asbobingiz keyin qarash uchun asboblar qutisiga tushadi.','Уста Карим выдаёт по одному новому инструменту на заказ, с коротким примером, который можно вставить в код. Каждый полученный инструмент ложится в ящик, чтобы найти его потом.'),
+     ('Switch the preview between a laptop and a 390-pixel phone. The responsive orders are checked on both, just like a real client would.','Ko‘rinishni noutbuk va 390 pikselli telefon o‘rtasida almashtiring. Moslashuvchan buyurtmalar ikkalasida tekshiriladi, xuddi haqiqiy mijoz kabi.','Переключайте превью между ноутбуком и телефоном на 390 пикселей. Адаптивные заказы проверяются на обоих, как сделал бы настоящий клиент.'),
+     ('Deliver without hints or peeking at the sketch’s code and the client adds 20%. Then watch a replay of your page being built, step by step. Sometimes a client comes back with a change, just like in real life.','Maslahat va eskiz kodiga qaramasdan topshirsangiz, mijoz 20% qo‘shadi. Keyin sahifangiz qadam-baqadam qurilishining takrorini ko‘ring. Ba’zan mijoz o‘zgartirish bilan qaytadi, xuddi hayotdagidek.','Сдайте без подсказок и без подглядывания в код эскиза — клиент добавит 20%. Потом смотрите повтор того, как строилась страница. Иногда клиент возвращается с правкой, как в жизни.'),
+     ('Ranks from apprentice to master, every delivered site kept in your portfolio, and a final free project — your own studio’s site — that earns the certificate.','Shogirddan ustagacha darajalar, topshirilgan har bir sayt portfoliongizda, va oxirida erkin loyiha — o‘z studiyangiz sayti — sertifikat olib keladi.','Ранги от ученика до мастера, каждый сданный сайт в портфолио и финальный свободный проект — сайт вашей студии, который приносит сертификат.'),
+    ]
+    ufeats = ufeats[:2] + [(i, h, p) for (i, h), p in zip(ufeats[2:], utexts)]
+    usteps = [(('Walk down the street','Ko‘chaga chiqing','Пройдитесь по улице'),('The teahouse is open first. Every finished order opens the next shop, and new tools come with it.','Avval choyxona ochiq. Har bir bajarilgan buyurtma keyingi do‘konni ochadi, yangi asboblar ham birga keladi.','Первой открыта чайхана. Каждый выполненный заказ открывает следующую лавку и новые инструменты.')),
+             (('Build until it matches','Mos kelguncha quring','Стройте, пока не совпадёт'),('Read the brief, write the code, and watch your page close in on the sketch. The checklist says what is still different.','Topshiriqni o‘qing, kod yozing va sahifangiz eskizga yaqinlashishini kuzating. Ro‘yxat nima hali farq qilishini aytadi.','Прочитайте задание, пишите код и смотрите, как страница приближается к эскизу. Список подскажет, что ещё отличается.')),
+             (('Deliver and get paid','Topshiring va haq oling','Сдайте и получите оплату'),('Press Deliver, collect your fee, and see your site land in the portfolio. Then the next client is waiting.','Topshirishni bosing, haqingizni oling va saytingiz portfolioga tushganini ko‘ring. Keyingi mijoz kutyapti.','Нажмите «Сдать», получите гонорар и посмотрите, как сайт попадает в портфолио. Следующий клиент уже ждёт.'))]
+    out['ustaxona'] = product_page('ustaxona', comp('ustaxona','clivesystems.netlify.app/ustaxona'), ufeats, usteps, 'HTML, CSS, JavaScript · live preview in a sandboxed frame · element-by-element style matching · own code editor · service worker · c-ID sync',
+        logo=f'<div class="logo"><img src="{R}ustaxona/icon.svg" alt="Ustaxona logo" width="72" height="72"></div>', open_label=T('pp.ustaxona.open','Open Ustaxona','Ustaxona’ni ochish','Открыть Ustaxona'))
 
     # ---------------- Clivo
     feats = [
@@ -270,7 +298,8 @@ def build_all():
 
 def build():
     pages = build_all()
-    titles = {'shaxmat':('Shaxmat · chess, beautifully','Shaxmat · chiroyli shaxmat','Shaxmat · шахматы, красиво','Shaxmat: chess against eight bots, with a friend on one phone or online through Clivo. Daily puzzles, game review, and piece sets and boards to collect. Free, in Uzbek, English and Russian.'),
+    titles = {'ustaxona':('Ustaxona · learn the web by building it','Ustaxona · vebni qurib o‘rganing','Ustaxona · учите веб, создавая его','Ustaxona: learn HTML and CSS by building websites for the shops on one street. The client’s sketch sits over your page, you tap anything to see its code, and you get paid when it matches. Free, in Uzbek, English and Russian.'),
+              'shaxmat':('Shaxmat · chess, beautifully','Shaxmat · chiroyli shaxmat','Shaxmat · шахматы, красиво','Shaxmat: chess against eight bots, with a friend on one phone or online through Clivo. Daily puzzles, game review, and piece sets and boards to collect. Free, in Uzbek, English and Russian.'),
               'hisob':('Hisob · maths you can touch','Hisob · qo‘l bilan his qilinadigan matematika','Hisob · математика, которую можно потрогать','Hisob: maths you can touch. Number lines you drag, equations on balance scales, fractions you shade and a daily target puzzle. Every wrong answer explained. Free, in Uzbek, English and Russian.'),
               'gap':('Gap · Russian in Tashkent','Gap · Toshkentda rus tili','Gap · русский в Ташкенте','Gap: learn Russian by building sentences from word tiles, with every ending explained through its Uzbek twin. Free, offline, synced with c-ID.'),
               'clivo':('Clivo · the orbit messenger','Clivo · orbita messenjeri','Clivo · мессенджер орбиты','Clivo: the messenger of the Clive orbit. A chat for every project, progress cards and games you play together. Sign in with c-ID.'),

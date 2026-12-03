@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Ustaxona · learn web development by building for real shops",
+  "short_name": "Ustaxona",
+  "description": "Learn HTML and CSS by building websites for seven shops on one street: client sketches, a live mirror between code and page, X-ray boxes and a replay of how you built it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111216",
+  "theme_color": "#111216",
+  "lang": "uz",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

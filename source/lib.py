@@ -192,6 +192,7 @@ PRODUCTS = [
  {'id':'class','name':'ClivEdu Class','c':'var(--turq)','ci':'#02201e','url':'https://clivedu.me/','page':'products/class.html','icon':'cap','img':'work/class.webp','phone':'phone/class.webp','ext':True},
  {'id':'sprachwerk','name':'Sprachwerk','c':'var(--gold)','ci':'#1a1400','url':'https://sprachwerkclive.netlify.app/','page':'products/sprachwerk.html','icon':'globe','img':'work/sprachwerk.webp','phone':'phone/sprach.webp','ext':True},
  {'id':'clivo','name':'Clivo','c':'var(--blue)','ci':'#070b24','url':'clivo/','page':'products/clivo.html','icon':'chat','img':'work/clivo.webp','phone':'phone/clivo.webp','ext':False},
+ {'id':'ustaxona','name':'Ustaxona','c':'var(--amber)','ci':'#1b0d00','url':'ustaxona/','page':'products/ustaxona.html','icon':'code','img':'work/ustaxona.webp','phone':'phone/ustaxona.webp','ext':False},
  {'id':'reja','name':'Reja','c':'var(--violet)','ci':'#120a2b','url':'reja/','page':'products/reja.html','icon':'calendar','img':'work/reja.webp','phone':'phone/reja.webp','ext':False},
 ]
 WHOP_STORE = 'https://whop.com/digital-products-a902/'

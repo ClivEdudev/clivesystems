@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/api' : 'https://clivedu.me/api';
-  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1', 'hisob.v1', 'shaxmat.v1'];
+  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1', 'hisob.v1', 'shaxmat.v1', 'ustaxona.v1'];
   var AUTH = 'clive.cid', META = 'clive.cid.sync';
   function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -144,6 +144,19 @@
     ['name', 'lang'].forEach(function (k) { if (!o[k] && x[k]) o[k] = x[k]; });
     return o;
   }
+  /* Ustaxona (web development): delivered orders from both sides, the newer draft of each order, the larger earnings */
+  function ustaxonaMerge(a, b) {
+    if (!a) return b; if (!b) return a;
+    var o = clone((b.earned || 0) >= (a.earned || 0) ? b : a), x = o === b ? a : b;
+    o.earned = Math.max(a.earned || 0, b.earned || 0);
+    o.done = Object.assign({}, x.done || {}, o.done || {});
+    o.tools = Object.assign({}, a.tools || {}, b.tools || {});
+    var dr = {}; [a.drafts || {}, b.drafts || {}].forEach(function (d) { Object.keys(d).forEach(function (k) { if (!dr[k] || (d[k].at || 0) > (dr[k].at || 0)) dr[k] = d[k]; }); });
+    Object.keys(dr).forEach(function (k) { if (o.done[k] && (o.done[k].at || 0) > (dr[k].at || 0)) delete dr[k]; }); o.drafts = dr;
+    ['studio', 'lang'].forEach(function (k) { if (!o[k] && x[k]) o[k] = x[k]; });
+    o.welcomed = Math.max(a.welcomed || 0, b.welcomed || 0); o.onboard = Math.max(a.onboard || 0, b.onboard || 0);
+    return o;
+  }
   /* both sides changed: keep everything from both where we can */
   function merge(mine, theirs) {
     var out = clone(theirs);
@@ -160,6 +173,7 @@
     out['gap.v1'] = gapMerge(mine['gap.v1'], theirs['gap.v1']);
     out['hisob.v1'] = hisobMerge(mine['hisob.v1'], theirs['hisob.v1']);
     out['shaxmat.v1'] = shaxmatMerge(mine['shaxmat.v1'], theirs['shaxmat.v1']);
+    out['ustaxona.v1'] = ustaxonaMerge(mine['ustaxona.v1'], theirs['ustaxona.v1']);
     ['clive.settings', 'clive.profile'].forEach(function (k) { if (theirs[k] == null && mine[k] != null) out[k] = mine[k]; });
     return out;
   }

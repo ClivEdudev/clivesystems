@@ -1,6 +1,6 @@
 /* Shaxmat service worker: the whole app (bots and puzzles included) works offline; online games go to the network */
-var CACHE = 'shaxmat-v3';
-var SHELL = ['./', 'index.html', 'sx.css?v=2', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', '../assets/js/cidsync.js?v=18', 'engine.js?v=1', 'pieces.js?v=2', 'board.js?v=2', 'online.js?v=1', 'words.js?v=2', 'openings.js?v=1', 'app.js?v=2', 'bot.js?v=1', 'puzzles.json?v=1', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', '../assets/js/clivolink.js?v=3'];
+var CACHE = 'shaxmat-v4';
+var SHELL = ['./', 'index.html', 'sx.css?v=2', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', '../assets/js/cidsync.js?v=19', 'engine.js?v=1', 'pieces.js?v=2', 'board.js?v=2', 'online.js?v=1', 'words.js?v=2', 'openings.js?v=1', 'app.js?v=2', 'bot.js?v=1', 'puzzles.json?v=1', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', '../assets/js/clivolink.js?v=3'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('shaxmat-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

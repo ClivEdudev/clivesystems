@@ -38,24 +38,31 @@ def orbit_body():
     # constellation diagram
     nodes = {
       'clive': (500, 300, 54, 'var(--blue)', 'Clive', None, 'index.html'),
-      'vaqt': (500, 70, 34, 'var(--green)', 'Vaqt', 'pd.vaqt.tag', 'products/vaqt.html'),
-      'gap': (210, 180, 34, 'var(--rose)', 'Gap', 'pd.gap.tag', 'products/gap.html'),
-      'class': (215, 430, 34, 'var(--turq)', 'ClivEdu Class', 'pd.class.tag', 'products/class.html'),
-      'dilnura': (60, 530, 20, 'var(--turq)', 'Dilnura Edu', None, 'work.html'),
-      'sprachwerk': (790, 180, 34, 'var(--gold)', 'Sprachwerk', 'pd.sprachwerk.tag', 'products/sprachwerk.html'),
-      'reja': (915, 300, 30, 'var(--violet)', 'Reja', 'pd.reja.tag', 'products/reja.html'),
-      'shop': (500, 520, 28, 'var(--rose)', 'Whop shop', None, 'shop.html'),
+      'vaqt': (500, 66, 34, 'var(--green)', 'Vaqt', 'pd.vaqt.tag', 'products/vaqt.html'),
+      'gap': (200, 170, 34, 'var(--rose)', 'Gap', 'pd.gap.tag', 'products/gap.html'),
+      'sprachwerk': (800, 170, 34, 'var(--gold)', 'Sprachwerk', 'pd.sprachwerk.tag', 'products/sprachwerk.html'),
+      'hisob': (250, 330, 30, 'var(--amber)', 'Hisob', 'pd.hisob.tag', 'products/hisob.html'),
+      'clivo': (750, 330, 32, 'var(--blue)', 'Clivo', 'pd.clivo.tag', 'products/clivo.html'),
+      'reja': (930, 290, 28, 'var(--violet)', 'Reja', None, 'products/reja.html'),
+      'class': (150, 480, 34, 'var(--turq)', 'ClivEdu Class', 'pd.class.tag', 'products/class.html'),
+      'ustaxona': (390, 500, 38, 'var(--amber)', 'Ustaxona', 'pd.ustaxona.tag', 'products/ustaxona.html'),
+      'shaxmat': (620, 500, 32, 'var(--gold)', 'Shaxmat', 'pd.shaxmat.tag', 'products/shaxmat.html'),
+      'shop': (850, 500, 28, 'var(--rose)', 'Whop shop', None, 'shop.html'),
+      'dilnura': (50, 600, 20, 'var(--turq)', 'Dilnura Edu', None, 'work.html'),
     }
     J('o.l.style','same lesson style','bir xil dars uslubi','один стиль уроков')
     links = [
-      ('gap','class','M210 214 L215 396','var(--turq)', 'o.l.uzb','explained through Uzbek','o‘zbekcha orqali tushuntiriladi','объяснения через узбекский', (150, 305)),
-      ('class','dilnura','M190 455 L75 515','var(--turq)', 'o.l.engine','engine reused','dvigatel qayta ishlatilgan','тот же движок', (95, 470)),
-      ('gap','sprachwerk','M244 186 Q500 250 756 186','var(--gold)', 'o.l.langs','two language apps, one c-ID','ikki til ilovasi, bitta c-ID','два языковых приложения, один c-ID', (500, 214)),
-      ('vaqt','gap','M470 84 Q330 90 240 160','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (330, 100)),
-      ('vaqt','sprachwerk','M530 84 Q670 90 760 160','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (670, 100)),
-      ('vaqt','reja','M534 74 Q900 80 912 266','var(--violet)', 'o.l.plan','plan the week, then focus','haftani rejalang, keyin fokus','спланируй неделю — и фокус', (905, 150)),
+      ('gap','class','M196 204 L156 446','var(--turq)', 'o.l.uzb','explained through Uzbek','o‘zbekcha orqali tushuntiriladi','объяснения через узбекский', (110, 300)),
+      ('class','dilnura','M128 510 L62 584','var(--turq)', 'o.l.engine','engine reused','dvigatel qayta ishlatilgan','тот же движок', (140, 600)),
+      ('gap','sprachwerk','M234 172 Q500 232 766 172','var(--gold)', 'o.l.langs','two language apps, one c-ID','ikki til ilovasi, bitta c-ID','два языковых приложения, один c-ID', (500, 200)),
+      ('vaqt','gap','M466 72 Q320 84 228 146','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (330, 96)),
+      ('vaqt','sprachwerk','M534 72 Q680 84 772 146','var(--green)', 'o.l.focus','focus for study','o‘qish uchun fokus','фокус для учёбы', (670, 96)),
+      ('vaqt','reja','M534 62 Q910 64 930 262','var(--violet)', 'o.l.plan','plan the week, then focus','haftani rejalang, keyin fokus','спланируй неделю — и фокус', (900, 104)),
+      ('hisob','clivo','M278 350 Q500 446 722 350','var(--amber)', 'o.l.maths','maths challenges in chat','chatda matematik bellashuvlar','задачи по математике в чате', (500, 410)),
+      ('shaxmat','clivo','M640 474 Q700 430 738 362','var(--blue)', 'o.l.chess','/chess in any chat','istalgan chatda /chess','/chess в любом чате', (738, 432)),
+      ('ustaxona','hisob','M370 466 Q320 420 268 358','var(--amber)', 'o.l.doing','learn by doing, not reading','o‘qib emas, qilib o‘rganing','учись делая, а не читая', (286, 446)),
     ]
-    svg = ['<svg viewBox="0 0 1000 580" role="img" aria-labelledby="ctitle"><title id="ctitle">How the Clive products connect</title>']
+    svg = ['<svg viewBox="0 0 1000 660" role="img" aria-labelledby="ctitle"><title id="ctitle">How the Clive products connect</title>']
     for k,(x,y,r,c,n,sub,h) in nodes.items():
         if k in ('clive','dilnura','wv'): continue
         svg.append(f'<path class="ln" d="M500 300 L{x} {y}"/>')
@@ -85,13 +92,13 @@ def orbit_body():
     hero = f'''<section class="phero"><div class="wrap">
 <div class="crumbs"><a href="index.html">Clive</a>{ic('chevr')}<span>{T('nav.orbit','Orbit','Orbita','Орбита')}</span></div>
 {T('o.h','The Clive orbit','Clive orbitasi','Орбита Clive','h1')}
-{T('o.p','Five products and a shop, made by one person. What each one does, who it’s for, and how they help each other.','Bir inson yaratgan beshta mahsulot va do‘kon. Har biri nima qiladi, kim uchun va bir-biriga qanday yordam beradi.','Пять продуктов и магазин, сделанные одним человеком. Что делает каждый, для кого он и как они помогают друг другу.','p','lead')}
+{T('o.p','Nine products and a shop, made by one person. What each one does, who it’s for, and how they help each other.','Bir inson yaratgan to‘qqizta mahsulot va do‘kon. Har biri nima qiladi, kim uchun va bir-biriga qanday yordam beradi.','Девять продуктов и магазин, сделанные одним человеком. Что делает каждый, для кого он и как они помогают друг другу.','p','lead')}
 <div class="const card mt3" data-reveal>{''.join(svg)}</div>
 <ul class="conlist mt2">{conl}</ul>
 </div></section>'''
 
     rows = []
-    order = ['vaqt','gap','hisob','shaxmat','reja','class','sprachwerk']
+    order = ['ustaxona','vaqt','gap','hisob','shaxmat','clivo','reja','class','sprachwerk']
     for i,pid in enumerate(order):
         p = P(pid)
         if pid == 'vaqt':
