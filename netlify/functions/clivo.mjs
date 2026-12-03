@@ -13,7 +13,7 @@ const URL_ = () => env('SUPABASE_URL').replace(/\/$/, '');
 const ANON = () => env('SUPABASE_ANON_KEY') || env('SUPABASE_PUBLISHABLE_KEY');
 const SECRET = () => env('SUPABASE_SERVICE_ROLE_KEY') || env('SUPABASE_SECRET_KEY');
 const CID_API = env('CID_API') || 'https://clivedu.me/api';
-const OWNER_CID = (env('CLIVE_OWNER_CID') || '265366036787').replace(/\D/g, '');
+const OWNER_CID = (env('CLIVE_OWNER_CID') || '777777777777').replace(/\D/g, '');
 const AVATAR = /^[gbn]\d\d$/;
 
 const json = (body, status = 200, cache = 'no-store') =>

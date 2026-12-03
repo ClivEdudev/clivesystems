@@ -12,7 +12,10 @@
   /* ---------------- saved state ---------------- */
   function blank() { return { v: 1, lang: '', name: '', coins: 0, earned: 0, gift: 0, owned: { sets: ['klassik', 'tekis'], boards: ['yongoq', 'turnir'], cap: ['yoq', 'chang'], win: ['konfetti'], snd: ['yogoch'] }, set: 'klassik', board: 'yongoq', fx: { cap: 'chang', win: 'konfetti', snd: 'yogoch' }, elo: 800, pelo: 1000, stats: { w: 0, d: 0, l: 0 }, bots: {}, hist: [], cur: null, puz: { done: {}, streak: 0, daily: {} }, online: {}, prefs: { sound: 1, haptic: 1, coords: 1, dots: 1, premove: 1, autoQ: 0, anim: 2, eval: 0, rotate: 1 } }; }
   function load() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!s || s.v !== 1) return blank(); var b = blank(); Object.keys(b).forEach(function (k) { if (s[k] == null) s[k] = b[k]; }); s.prefs = Object.assign(b.prefs, s.prefs); s.puz = Object.assign(b.puz, s.puz); s.owned = s.owned || b.owned; ['cap', 'win', 'snd'].forEach(function (k) { if (!s.owned[k]) s.owned[k] = b.owned[k].slice(); }); s.fx = Object.assign({}, b.fx, s.fx); if (!PZ.sets[s.set]) s.set = 'klassik'; if (!PZ.boards[s.board]) s.board = 'yongoq'; return s; }
-  var S = load();
+  function dev() { return !!(window.CliveDev && window.CliveDev.on()); }
+  function devOwn(s) { if (!dev()) return s; var o = s.owned; o.sets = PZ.setOrder.slice(); o.boards = PZ.boardOrder.slice(); ['cap', 'win', 'snd'].forEach(function (k) { o[k] = Object.keys(PZ.fx[k]); }); return s; }
+  var S = devOwn(load());
+  document.addEventListener('clive:dev', function () { location.reload(); });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} document.dispatchEvent(new CustomEvent('cid:changed')); }
   function L() { if (/^[uer]$/.test(S.lang)) return S.lang; var s = {}; try { s = JSON.parse(localStorage.getItem('clive.settings') || '{}') || {}; } catch (e) {} var l = (s.lang || navigator.language || 'uz').slice(0, 2); return l === 'en' ? 'e' : l === 'ru' ? 'r' : 'u'; }
   function t(k) { var w = window.SXW[L()] || window.SXW.u; return w[k] != null ? w[k] : window.SXW.e[k]; }
@@ -839,7 +842,7 @@
   }
 
   /* c-ID: another device changed things */
-  document.addEventListener('cid:synced', function () { var g = G; S = load(); if (!g) route(); });
+  document.addEventListener('cid:synced', function () { var g = G; S = devOwn(load()); if (!g) route(); });
   window.clivoTopic = function () { return 'Shaxmat' + (G && G.sans && G.sans.length ? ' · ' + G.sans.slice(-4).join(' ') : ''); };
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   window.Shaxmat = { state: function () { return S; }, game: function () { return G; }, play: function (u) { return play(u, true); }, newGame: newGame };

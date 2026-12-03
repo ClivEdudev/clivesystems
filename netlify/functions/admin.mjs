@@ -12,7 +12,7 @@ import { getStore } from '@netlify/blobs';
 
 export const config = { path: ['/api/site', '/api/admin/*'] };
 
-const OWNER_CID = (process.env.CLIVE_OWNER_CID || '265366036787').replace(/\D/g, '');
+const OWNER_CID = (process.env.CLIVE_OWNER_CID || '777777777777').replace(/\D/g, '');
 const CID_API = process.env.CID_API || 'https://clivedu.me/api';
 const MAX_BYTES = 400 * 1024;
 const KEEP = 40;

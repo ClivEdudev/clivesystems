@@ -56,7 +56,19 @@
       freezes: 0, frozen: [], quests: null, questsDone: 0, level: 1, onboarded: false, settings: Object.assign({}, DEF),
       sounds: { master: .7, only: false, muted: false, vol: Object.assign({}, SVOL), on: [] }, awards: {}, run: null, created: Date.now() };
   }
+  /* the developer's c-ID owns every seed, decoration and garden */
+  function dev() { return !!(window.CliveDev && window.CliveDev.on()); }
+  document.addEventListener('clive:dev', function () { location.reload(); });
   function load() {
+    var d = load0();
+    if (dev()) {
+      d.unlocked = Garden.SPECIES.map(function (x) { return x.id; });
+      d.decorOwned = Garden.DECOR.map(function (x) { return x.id; });
+      d.themesOwned = Garden.THEMES.map(function (x) { return x.id; });
+    }
+    return d;
+  }
+  function load0() {
     var d = C.load(KEY, null), f = fresh();
     if (!d || !Array.isArray(d.sessions)) return f;
     d.settings = Object.assign({}, DEF, d.settings || {});

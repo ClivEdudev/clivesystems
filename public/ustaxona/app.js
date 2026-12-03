@@ -26,7 +26,9 @@
   /* progress */
   function isDone(id) { return !!S.done[id]; }
   function nextOrder() { var os = data().orders; for (var i = 0; i < os.length; i++) if (!isDone(os[i].id)) return os[i]; return null; }
-  function unlocked(o) { var os = data().orders; return o.n === 0 || isDone(os[o.n - 1].id) || isDone(o.id); }
+  function dev() { return !!(window.CliveDev && window.CliveDev.on()); }
+  document.addEventListener('clive:dev', function () { location.reload(); });
+  function unlocked(o) { if (dev()) return true; var os = data().orders; return o.n === 0 || isDone(os[o.n - 1].id) || isDone(o.id); }
   function shopState(sid) { var os = data().orders.filter(function (o) { return o.shop === sid; }), d = os.filter(function (o) { return isDone(o.id); }).length; return { orders: os, done: d, all: os.length, open: os.some(unlocked), finished: d === os.length }; }
   var RANKS = [[0, 'rank0'], [600000, 'rank1'], [1600000, 'rank2'], [3200000, 'rank3']];
   function rank() { if (isDone('z1')) return { k: 'rank4', i: 4 }; var r = RANKS[0], i = 0; RANKS.forEach(function (x, j) { if (S.earned >= x[0]) { r = x; i = j; } }); return { k: r[1], i: i, next: RANKS[i + 1] }; }

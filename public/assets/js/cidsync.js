@@ -325,6 +325,25 @@
 
   window.CID_SYNC = { pull: pull, push: push, api: API, auth: auth, KEYS: KEYS, stamp: stamp, units: units, snap: snap, merge: stampedMerge, signIn: signIn, signOut: signOut, status: status, files: files };
 
+  /* ---------- developer mode: the developer's c-ID (or the teacher account) opens every lock in every app ---------- */
+  var DEV = 'clive.dev', DEV_CID = '777777777777';
+  function devOn() { var d = load(DEV, null); return !!(d && d.on && auth()); }
+  function checkDev(force) {
+    var a = auth(), d = load(DEV, null);
+    if (!a) { if (d) { try { localStorage.removeItem(DEV); } catch (e) {} fire('clive:dev'); } return; }
+    if (!force && d && Date.now() - (d.at || 0) < 10 * 60e3) return;
+    fetch(API + '/cid', { headers: { authorization: 'Bearer ' + a.token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.user) return;
+      var on = j.user.cid === DEV_CID || !!j.user.teacher, was = devOn();
+      save(DEV, { on: on, at: Date.now() });
+      if (on !== was) fire('clive:dev');
+    }).catch(function () {});
+  }
+  window.CliveDev = { on: devOn, check: checkDev, cid: DEV_CID };
+  document.addEventListener('cid:signedin', function () { checkDev(true); });
+  document.addEventListener('cid:signedout', function () { checkDev(true); });
+  checkDev(false);
+
   /* ---------- keep devices in step ---------- */
   var pushT = 0;
   document.addEventListener('cid:changed', function () { if (!auth()) return; clearTimeout(pushT); pushT = setTimeout(function () { push(); }, 2500); });

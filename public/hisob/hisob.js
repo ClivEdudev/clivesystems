@@ -137,7 +137,10 @@
 
   /* ---------------- progress helpers ---------------- */
   function lkey(ui, n) { return 'u' + (ui + 1) + '.' + n; }
+  function dev() { return !!(window.CliveDev && window.CliveDev.on()); }
+  document.addEventListener('clive:dev', function () { location.reload(); });
   function isOpen(ui, n) {
+    if (dev()) return true;
     if (ui < S.start) return true;
     if (ui === S.start && n === 1) return true;
     if (S.done[lkey(ui, n)]) return true;

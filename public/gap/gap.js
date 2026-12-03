@@ -124,7 +124,10 @@
 
   /* ---------------- lessons: 4 per unit, the 4th is a checkpoint ---------------- */
   function lessonKey(ui, li) { return UNITS[ui].id + '.' + (li + 1); }
+  function dev() { return !!(window.CliveDev && window.CliveDev.on()); }
+  document.addEventListener('clive:dev', function () { location.reload(); });
   function isOpen(ui, li) {
+    if (dev()) return true;
     if (ui === 0 && li === 0) return true;
     var p = li > 0 ? lessonKey(ui, li - 1) : lessonKey(ui - 1, 3);
     return !!S.done[p];
