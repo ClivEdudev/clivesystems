@@ -52,7 +52,7 @@ w('site.webmanifest', json.dumps({
   'shortcuts': [{'name': 'Vaqt focus', 'url': './vaqt/index.html#focus'}, {'name': 'Reja planner', 'url': './reja/'}, {'name': 'My c-ID', 'url': './me.html'}]
 }, indent=2))
 
-urls = [k for k in pages if k not in ('404.html', 'admin.html')] + ['vaqt/', 'reja/', 'gap/', 'hisob/', 'clivo/']
+urls = [k for k in pages if k not in ('404.html', 'admin.html')] + ['vaqt/', 'reja/', 'gap/', 'hisob/', 'shaxmat/', 'clivo/']
 base = SITE.rstrip('/') + '/' if SITE else 'https://YOUR-SITE.netlify.app/'
 w('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}{u}</loc></url>' for u in urls) + '</urlset>\n')
 w('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n')

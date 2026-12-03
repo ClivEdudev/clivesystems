@@ -1375,12 +1375,13 @@
   }
 
   /* ---------------- games and polls ---------------- */
-  var GAMES = [['ttt', '❌'], ['duel', '⚔️'], ['quiz', '🏆'], ['focus', '🌷'], ['chain', '🔗'], ['roleplay', '🎭'], ['rps', '✊'], ['dice', '🎲'], ['icebreak', '💬']];
+  var GAMES = [['ttt', '❌'], ['duel', '⚔️'], ['quiz', '🏆'], ['focus', '🌷'], ['chain', '🔗'], ['roleplay', '🎭'], ['rps', '✊'], ['dice', '🎲'], ['icebreak', '💬']].concat(PW && PW.chessSheet ? [['chess', '♟️']] : []);
   function gamesSheet() {
     var sh = sheet('<h3>' + esc(t('gamesH')) + '</h3><div class="glist">' + GAMES.map(function (g) { return '<button data-g="' + g[0] + '"><span class="ge">' + g[1] + '</span><span><b>' + esc(t('g_' + g[0])) + '</b><small>' + esc(t('g_' + g[0] + '_d')) + '</small></span></button>'; }).join('') + '</div>', 'tall');
     $$('[data-g]', sh).forEach(function (b) { b.onclick = function () { close(sh); gameSetup(b.getAttribute('data-g')); }; });
   }
   function gameSetup(type) {
+    if (type === 'chess' && PW && PW.chessSheet) return PW.chessSheet();
     var opts = {}, html = '';
     if (type === 'duel' || type === 'quiz') { opts.lang = 'en'; html = '<p class="lbl">' + esc(t('lang')) + '</p><div class="seg" data-k="lang">' + ['en', 'ru', 'de'].map(function (l) { return '<button data-v="' + l + '" class="' + (l === 'en' ? 'on' : '') + '">' + GM.LANG_NAME[l] + '</button>'; }).join('') + '</div>'; }
     if (type === 'focus') { opts.min = 25; html = '<p class="lbl">' + esc(t('minutes')) + '</p><div class="seg" data-k="min">' + [10, 25, 45].map(function (m) { return '<button data-v="' + m + '" class="' + (m === 25 ? 'on' : '') + '">' + m + '</button>'; }).join('') + '</div><p class="muted small">' + esc(t('focusStay')) + '</p>'; }

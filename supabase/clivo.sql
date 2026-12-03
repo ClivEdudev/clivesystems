@@ -603,3 +603,7 @@ do $$ declare f record; begin
     execute format('grant execute on function %s to authenticated', f.sig);
   end loop;
 end $$;
+
+-- Shaxmat: chess games played through Clivo chats (moves are UCI strings, the board lives in the Shaxmat app)
+alter table public.games drop constraint if exists games_type_check;
+alter table public.games add constraint games_type_check check (type in ('ttt','duel','quiz','focus','chain','roleplay','rps','dice','icebreak','poll','todo','event','math','chess'));

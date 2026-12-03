@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/api' : 'https://clivedu.me/api';
-  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1', 'hisob.v1'];
+  var KEYS = ['clive.settings', 'clive.profile', 'clive.words', 'clive.vaqt.v1', 'reja.v1', 'gap.v1', 'hisob.v1', 'shaxmat.v1'];
   var AUTH = 'clive.cid', META = 'clive.cid.sync';
   function load(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -124,6 +124,26 @@
     ['name', 'lang', 'welcomed'].forEach(function (k) { if (!o[k] && a[k]) o[k] = a[k]; });
     return o;
   }
+  /* Shaxmat (chess): bought sets and boards are kept from both sides, coins are what was ever earned minus what was spent,
+     ratings and records keep the larger, game history is merged by finish time. */
+  function shaxmatMerge(a, b) {
+    if (!a) return b; if (!b) return a;
+    var o = clone((b.earned || 0) >= (a.earned || 0) ? b : a), x = o === b ? a : b;
+    o.earned = Math.max(a.earned || 0, b.earned || 0);
+    o.buys = Object.assign({}, a.buys || {}, b.buys || {});
+    ['sets', 'boards'].forEach(function (k) { var u = {}; [].concat((a.owned || {})[k] || [], (b.owned || {})[k] || []).forEach(function (i) { u[i] = 1; }); o.owned = o.owned || {}; o.owned[k] = Object.keys(u); });
+    var spent = 0; Object.keys(o.buys).forEach(function (k) { spent += o.buys[k] || 0; });
+    o.coins = Math.max(0, o.earned - spent);
+    o.gift = Math.max(a.gift || 0, b.gift || 0);
+    o.stats = o.stats || {}; ['w', 'd', 'l'].forEach(function (k) { o.stats[k] = Math.max((a.stats || {})[k] || 0, (b.stats || {})[k] || 0); });
+    o.bots = o.bots || {}; Object.keys(x.bots || {}).forEach(function (i) { var p = x.bots[i], q = o.bots[i] || {}; o.bots[i] = { w: Math.max(p.w || 0, q.w || 0), d: Math.max(p.d || 0, q.d || 0), l: Math.max(p.l || 0, q.l || 0) }; });
+    var seen = {}, h = []; [].concat(a.hist || [], b.hist || []).forEach(function (g) { var k = g && g.at + ':' + (g.moves || []).length; if (g && !seen[k]) { seen[k] = 1; h.push(g); } });
+    o.hist = h.sort(function (p, q) { return q.at - p.at; }).slice(0, 60);
+    o.puz = o.puz || {}; o.puz.done = Object.assign({}, (a.puz || {}).done || {}, (b.puz || {}).done || {}); o.puz.daily = Object.assign({}, (a.puz || {}).daily || {}, (b.puz || {}).daily || {});
+    o.online = Object.assign({}, a.online || {}, b.online || {});
+    ['name', 'lang'].forEach(function (k) { if (!o[k] && x[k]) o[k] = x[k]; });
+    return o;
+  }
   /* both sides changed: keep everything from both where we can */
   function merge(mine, theirs) {
     var out = clone(theirs);
@@ -139,6 +159,7 @@
     out['reja.v1'] = stampedMerge(mine['reja.v1'], theirs['reja.v1']);
     out['gap.v1'] = gapMerge(mine['gap.v1'], theirs['gap.v1']);
     out['hisob.v1'] = hisobMerge(mine['hisob.v1'], theirs['hisob.v1']);
+    out['shaxmat.v1'] = shaxmatMerge(mine['shaxmat.v1'], theirs['shaxmat.v1']);
     ['clive.settings', 'clive.profile'].forEach(function (k) { if (theirs[k] == null && mine[k] != null) out[k] = mine[k]; });
     return out;
   }

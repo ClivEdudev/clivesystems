@@ -29,6 +29,15 @@ PD = {
   'price': ('Free', 'Bepul', 'Бесплатно'),
   'sign': ('None needed · c-ID to sync', 'Kerak emas · sinxron uchun c-ID', 'Не нужен · c-ID для синхронизации'),
  },
+ 'shaxmat': {
+  'tag': ('Chess, beautifully', 'Chiroyli shaxmat', 'Шахматы, красиво'),
+  'short': ('Play eight bots, from a kitten to Ulugh Beg, a friend on the same phone, or anyone in a Clivo chat. Daily puzzles, a review that grades every move, and piece sets and boards to buy with the coins you win.', 'Mushukdan Ulug‘bekkacha sakkizta bot, bitta telefonda do‘st yoki Clivo chatidagi istalgan kishi bilan o‘ynang. Kunlik jumboqlar, har bir yurishni baholaydigan tahlil va yutgan tangalaringizga olinadigan donalar va taxtalar.', 'Играйте с восемью ботами — от котёнка до Улугбека, с другом на одном телефоне или с кем угодно в чате Clivo. Задачи дня, разбор с оценкой каждого хода и наборы фигур и досок за выигранные монеты.'),
+  'for': ('Anyone who plays chess or wants to start: beginners to club players', 'Shaxmat o‘ynaydigan yoki boshlamoqchi bo‘lgan har kim: yangi boshlovchidan klub o‘yinchisigacha', 'Всем, кто играет в шахматы или хочет начать: от новичков до клубных игроков'),
+  'on': ('Any browser · installable · bots and puzzles offline', 'Istalgan brauzer · o‘rnatiladi · botlar va jumboqlar oflayn', 'Любой браузер · устанавливается · боты и задачи офлайн'),
+  'langs': ('Uzbek, English, Russian', 'O‘zbek, ingliz, rus', 'Узбекский, английский, русский'),
+  'price': ('Free', 'Bepul', 'Бесплатно'),
+  'sign': ('None needed · c-ID to play online and sync', 'Kerak emas · onlayn o‘yin va sinxron uchun c-ID', 'Не нужен · c-ID для игры онлайн и синхронизации'),
+ },
  'clivo': {
   'tag': ('The messenger of the orbit', 'Orbitaning messenjeri', 'Мессенджер орбиты'),
   'short': ('The messenger of the orbit, built for people who learn: a status that follows your Vaqt focus and holds notifications until you are done, questions that get marked answers and helpers who earn thanks, shared checklists, events that land in Reja, Hisob maths challenges, tap-a-word translation into your word bank, and catch-up cards for busy chats.', 'O‘rganadiganlar uchun qurilgan orbita messenjeri: Vaqt fokusiga ergashadigan va siz tugatguningizcha bildirishnomalarni ushlab turadigan holat, javobi belgilanadigan savollar va rahmat oladigan yordamchilar, umumiy ro‘yxatlar, Reja’ga tushadigan tadbirlar, Hisob bellashuvlari, so‘zni bosib tarjima qilish va so‘zlar daftariga saqlash hamda gavjum chatlar uchun «siz yo‘qligingizda» kartasi.', 'Мессенджер орбиты для тех, кто учится: статус, который следует за фокусом в Vaqt и придерживает уведомления, вопросы с отмеченными ответами и помощники, которым говорят спасибо, общие списки, события прямо в Reja, задачи Hisob, перевод слова по нажатию в ваш словарь и сводка «пока вас не было» для шумных чатов.'),

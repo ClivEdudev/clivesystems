@@ -1100,3 +1100,15 @@ button.qa{cursor:pointer}
 .msg.mine .game .ttt button.w{background:color-mix(in srgb,var(--gold) 60%,transparent)}
 .game .ttt button.w .mk{filter:drop-shadow(0 0 4px rgba(0,0,0,.25))}
 .msg.mine .cf input{background:var(--mo);color:var(--mine-ink);border-color:color-mix(in srgb,var(--mine-ink) 20%,transparent)}
+
+/* chess card (Shaxmat) */
+.mini{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:8px;overflow:hidden;box-shadow:0 0 0 3px var(--frame,#3a2a1a),0 10px 24px -12px rgba(0,0,0,.6);background:var(--frame)}
+.mini i{display:block;aspect-ratio:1;background:var(--l);position:relative}.mini i.d{background:var(--d)}.mini i.last::after{content:'';position:absolute;inset:0;background:var(--hl)}
+.mini img{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.chb{display:block;width:min(100%,260px);margin:8px auto 10px;transition:transform .2s cubic-bezier(.34,1.45,.55,1)}.chb:active{transform:scale(.97)}
+.chtc{margin-left:auto;font-style:normal;font-weight:800;font-size:.78rem;padding:2px 8px;border-radius:99px;background:rgba(127,127,127,.15)}
+.chps{display:flex;align-items:center;gap:8px;justify-content:space-between}.chps small{opacity:.6;font-size:.74rem}
+.chp{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.86rem;padding:3px 9px;border-radius:99px;transition:background .2s}
+.chp i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(127,127,127,.5)}.chp.w i{background:#F4EEE3}.chp.b i{background:#111}
+.chp.on{background:linear-gradient(180deg,#F6D27A,#E9B44C);color:#1a1206}
+.chx{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}

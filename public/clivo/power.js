@@ -63,6 +63,9 @@
       c_focus: 'Статус фокуса: /focus 25', c_status: 'Поставить статус', c_en: 'Перевести на английский перед отправкой', c_ru: 'Перевести на русский перед отправкой', c_uz: 'Перевести на узбекский перед отправкой', c_de: 'Перевести на немецкий перед отправкой', c_shrug: 'Добавить ¯\\_(ツ)_/¯', c_help: 'Все команды',
       calcBad: 'Это не посчитать', trReady: 'Переведено — проверьте и отправьте', flipH: 'орёл', flipT: 'решка', flipped: 'подбросил(а) монету: {r}', focusSet: 'Фокус на {n} мин. Уведомления подождут.', statusSet: 'Статус поставлен', create: 'Создать', cmdUnknown: 'Нет такой команды. Наберите /, чтобы увидеть все.' }
   };
+  STR.en = Object.assign(STR.en, { g_chess: 'Chess', g_chess_d: 'A real game, played on the Shaxmat board', chNew: 'Chess challenge', chTime: 'Time', chColor: 'Your colour', chW: 'White', chB: 'Black', chR: 'Random', chNoClock: 'No clock', chWait: 'Waiting for an opponent', chJoin: 'Accept and play', chOpen: 'Open the board', chToMove: '{n} to move', chYourMove: 'Your move', chMoves: '{n} moves', chWon: '{n} won', chDraw: 'Draw', chAborted: 'Called off', c_chess: 'Chess challenge: /chess 5+3' });
+  STR.uz = Object.assign(STR.uz, { g_chess: 'Shaxmat', g_chess_d: 'Haqiqiy o‘yin, Shaxmat taxtasida', chNew: 'Shaxmat bellashuvi', chTime: 'Vaqt', chColor: 'Rangingiz', chW: 'Oq', chB: 'Qora', chR: 'Tasodifiy', chNoClock: 'Soatsiz', chWait: 'Raqib kutilmoqda', chJoin: 'Qabul qilish va o‘ynash', chOpen: 'Taxtani ochish', chToMove: '{n} yurishi', chYourMove: 'Sizning yurishingiz', chMoves: '{n} yurish', chWon: '{n} yutdi', chDraw: 'Durang', chAborted: 'Bekor qilindi', c_chess: 'Shaxmat bellashuvi: /chess 5+3' });
+  STR.ru = Object.assign(STR.ru, { g_chess: 'Шахматы', g_chess_d: 'Настоящая партия на доске Shaxmat', chNew: 'Вызов на партию', chTime: 'Контроль', chColor: 'Ваш цвет', chW: 'Белые', chB: 'Чёрные', chR: 'Случайно', chNoClock: 'Без часов', chWait: 'Ждём соперника', chJoin: 'Принять и играть', chOpen: 'Открыть доску', chToMove: 'Ход: {n}', chYourMove: 'Ваш ход', chMoves: '{n} ходов', chWon: '{n} выиграл(а)', chDraw: 'Ничья', chAborted: 'Отменена', c_chess: 'Вызов на шахматы: /chess 5+3' });
   var TT = window.CLIVO_T = window.CLIVO_T || {};
   Object.keys(STR).forEach(function (l) { TT[l] = Object.assign(TT[l] || {}, STR[l]); });
 
@@ -275,7 +278,7 @@
   };
   P.attachItems = function (c) {
     if (c.kind === 'saved') return [{ ic: 'checks', t: t('g_todo'), act: todoSheet }];
-    return [{ ic: 'checks', t: t('g_todo'), act: todoSheet }, { ic: 'cal', t: t('g_event'), act: function () { eventSheet(''); } }, { ic: 'chart', t: t('g_math'), act: mathSheet }];
+    return [{ ic: 'checks', t: t('g_todo'), act: todoSheet }, { ic: 'cal', t: t('g_event'), act: function () { eventSheet(''); } }, { ic: 'chart', t: t('g_math'), act: mathSheet }, { ic: 'game', t: t('g_chess'), act: function () { needChess().catch(function () {}); chessSheet(); } }];
   };
   P.openChat = function (c) {
     loadAnswers(c.id);
@@ -361,7 +364,8 @@
   };
 
   /* ======================================================================= living blocks */
-  P.blocks = { todo: 1, event: 1, math: 1 };
+  P.blocks = { todo: 1, event: 1, math: 1, chess: 1 };
+  P.chessSheet = function () { needChess().catch(function () {}); chessSheet(); };
   var REDUCE = {
     todo: function (g) {
       var items = ((g.opts && g.opts.items) || []).slice(0, 40).map(function (x, i) { return { id: 'o' + i, x: String(x).slice(0, 140), by: g.created_by, done: null }; });
@@ -378,6 +382,7 @@
       var by = { y: [], m: [], n: [] }; Object.keys(r).forEach(function (u) { by[r[u]].push(u); });
       return { t: g.opts.t || '', at: +g.opts.at || 0, place: g.opts.place || '', note: g.opts.note || '', r: r, by: by, cancelled: cancelled };
     },
+    chess: function (g) { return window.SXO && window.SXB ? window.SXO.reduce(g) : { loading: true }; },
     math: function (g) {
       var H = window.HISOB; if (!H) return { loading: true };
       var sk = H.skills[g.opts.sk]; if (!sk) return { bad: true };
@@ -389,6 +394,22 @@
   };
   var hisobP = null;
   function needHisob() { if (window.HISOB) return Promise.resolve(); if (!hisobP) hisobP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../hisob/tasks.js?v=1'; s.onload = ok; s.onerror = function () { hisobP = null; no(); }; document.head.appendChild(s); }); return hisobP; }
+  var chessP = null;
+  function needChess() {
+    if (window.SXO && window.SXB) return Promise.resolve();
+    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=1'; s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
+    return chessP;
+  }
+  function chessLook() { var s = null; try { s = JSON.parse(localStorage.getItem('shaxmat.v1') || 'null'); } catch (e) {} return { set: (s && s.set) || 'klassik', board: (s && s.board) || 'yongoq' }; }
+  var TCS = [null, [3, 2], [5, 3], [10, 0], [15, 10]];
+  function chessSheet(pre) {
+    var tc = 2, col = 'r';
+    var sh = C.sheet('<h3>♟️ ' + esc(t('chNew')) + '</h3><p class="lh">' + esc(t('chTime')) + '</p><div class="seg" id="ctc">' + TCS.map(function (x, i) { return '<button data-i="' + i + '" class="' + (i === tc ? 'on' : '') + '">' + (x ? x[0] + '+' + x[1] : '∞') + '</button>'; }).join('') + '</div>' +
+      '<p class="lh">' + esc(t('chColor')) + '</p><div class="seg" id="ccl">' + [['w', '♔', 'chW'], ['r', '🎲', 'chR'], ['b', '♚', 'chB']].map(function (c) { return '<button data-c="' + c[0] + '" class="' + (c[0] === col ? 'on' : '') + '">' + c[1] + ' ' + esc(t(c[2])) + '</button>'; }).join('') + '</div><button class="btn pri block" id="cgo">' + esc(t('create')) + '</button>', 'tall');
+    Array.prototype.forEach.call(sh.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { tc = +b.getAttribute('data-i'); Array.prototype.forEach.call(sh.querySelectorAll('[data-i]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    Array.prototype.forEach.call(sh.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { col = b.getAttribute('data-c'); Array.prototype.forEach.call(sh.querySelectorAll('[data-c]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    sh.querySelector('#cgo').onclick = function () { C.close(sh); newBlock('chess', { tc: TCS[tc], c: col }); };
+  }
   function mfmt(m) {
     var s = esc(typeof m === 'string' ? m : (m && (m[C.lang() === 'uz' ? 'u' : C.lang() === 'ru' ? 'r' : 'e'] || m.e)) || '');
     s = s.replace(/\{(−?[\dx]+)\/(\d+)\}/g, '<span class="frc"><span>$1</span><span>$2</span></span>').replace(/\^(\d+)/g, '<sup>$1</sup>').replace(/(^|[\d\s(>])x(?![a-zа-яё])/gi, '$1<var>x</var>').replace(/□/g, '<span class="bx"></span>');
@@ -399,7 +420,7 @@
   function dur(ms) { var m = Math.round(Math.abs(ms) / 60000); if (m < 60) return m + ' ' + t('stMin'); var h = Math.round(m / 60); if (h < 48) return h + ' ' + t('stHour'); return Math.round(h / 24) + ' d'; }
   P.drawBlock = function (g, el) {
     var st = REDUCE[g.type](g), myId = me().id, h = '';
-    var ICON = { todo: '☑️', event: '📅', math: '➗' };
+    var ICON = { todo: '☑️', event: '📅', math: '➗', chess: '♟️' };
     h = '<div class="gh"><span>' + ICON[g.type] + '</span><b>' + esc(t('g_' + g.type)) + '</b></div>';
     if (g.type === 'todo') {
       var pct = st.items.length ? Math.round(st.done / st.items.length * 100) : 0;
@@ -413,6 +434,17 @@
         (st.cancelled ? '' : '<div class="rsvp">' + [['y', '✅', 'evGo'], ['m', '🤔', 'evMaybe'], ['n', '❌', 'evNo']].map(function (o) { return '<button data-rs="' + o[0] + '" class="' + (mine === o[0] ? 'on' : '') + '">' + o[1] + ' ' + esc(t(o[2])) + ' <b>' + st.by[o[0]].length + '</b></button>'; }).join('') + '</div>' +
           (st.by.y.length ? '<div class="evp">' + st.by.y.slice(0, 8).map(function (u) { return C.avatar(people(u).id ? people(u) : { id: u }, 24); }).join('') + '</div>' : '') +
           '<div class="evx"><button class="btn sm" data-reja="1">' + C.ic('cal') + esc(t('evReja')) + '</button><button class="btn sm" data-ics="1">' + C.ic('file') + esc(t('evIcs')) + '</button>' + (g.created_by === myId ? '<button class="lnk" data-cx="1">' + esc(t('evCancel')) + '</button>' : '') + '</div>');
+    } else if (g.type === 'chess') {
+      if (st.loading) { h += '<p class="muted">' + esc(t('loading')) + '</p>'; el.innerHTML = h; needChess().then(function () { P.drawBlock(C.S.games[g.id] || g, el); }).catch(function () {}); return; }
+      var mc = st.colorOf(myId), n = st.moves.length, lastU = n ? st.moves[n - 1] : null, look = chessLook(), pos = st.pos;
+      var chk = pos.inCheck() ? window.SXE.sqName(pos.king[pos.side]) : null;
+      var pl = function (c) { var u = st.players[c]; return '<span class="chp ' + c + (st.started && !st.result && st.turn === c ? ' on' : '') + '"><i></i>' + (u ? (u === myId ? esc(t('you')) : esc(first(people(u).name))) : '…') + '</span>'; };
+      var stTxt = st.result ? (st.result.result === '*' ? t('chAborted') : st.result.result === '1/2-1/2' ? '🤝 ' + t('chDraw') : '🏆 ' + tf('chWon', { n: st.result.winner === myId ? t('you') : first(people(st.result.winner).name) })) : !st.started ? t('chWait') : st.turn === mc ? t('chYourMove') : tf('chToMove', { n: first(people(st.players[st.turn]).name) });
+      h = '<div class="gh"><span>♟️</span><b>' + esc(t('g_chess')) + '</b><em class="chtc">' + (st.tc ? st.tc.base / 60000 + '+' + st.tc.inc / 1000 : '∞') + '</em></div>' +
+        '<a class="chb" href="../shaxmat/#g/' + g.id + '" target="_blank" rel="noopener">' + window.SXB.mini(pos.fen(), { orient: mc || 'w', set: look.set, board: look.board, last: lastU ? [lastU.slice(0, 2), lastU.slice(2, 4)] : null, check: chk }) + '</a>' +
+        '<div class="chps">' + pl('w') + '<small>' + esc(tf('chMoves', { n: Math.ceil(n / 2) })) + '</small>' + pl('b') + '</div>' +
+        '<p class="gs' + (st.started && !st.result && st.turn === mc ? ' yt' : '') + '">' + esc(stTxt) + '</p>' +
+        '<div class="chx">' + (!st.started && !st.result && g.created_by !== myId ? '<button class="btn pri sm" data-chj="1">' + esc(t('chJoin')) + '</button>' : '') + '<a class="btn sm' + (st.started && !st.result && mc ? ' pri' : '') + '" href="../shaxmat/#g/' + g.id + '" target="_blank" rel="noopener">' + esc(t('chOpen')) + ' →</a></div>';
     } else if (g.type === 'math') {
       if (st.loading) { h += '<p class="muted">' + esc(t('mathLoading')) + '</p>'; el.innerHTML = h; needHisob().then(function () { P.drawBlock(C.S.games[g.id] || g, el); }).catch(function () {}); return; }
       if (st.bad) { el.innerHTML = h; return; }
@@ -440,6 +472,7 @@
       mv({ a: 'ans', v: v.slice(0, 20) });
     };
     Array.prototype.forEach.call(el.querySelectorAll('[data-mp]'), function (b) { b.onclick = function (e) { e.stopPropagation(); var i = +b.getAttribute('data-mp'); if (i !== st.task.a) C.toast(t('mathNo')); mv({ a: 'ans', v: String(i) }); }; });
+    var cj = el.querySelector('[data-chj]'); if (cj) cj.onclick = function (e) { e.stopPropagation(); cj.disabled = true; Promise.resolve(C.move(g.id, { a: 'join' })).then(function () { location.href = '../shaxmat/#g/' + g.id; }); };
     var nx = el.querySelector('[data-mnext]'); if (nx) nx.onclick = function (e) { e.stopPropagation(); newMath(g.opts.u, g.opts.d); };
   };
   function cd(at) { var d = at - Date.now(); if (d > 0) return tf('evIn', { t: dur(d) }); if (d > -2 * 3600e3) return t('evNow'); return tf('evPast', { t: dur(d) }); }
@@ -496,7 +529,7 @@
   }
 
   /* ======================================================================= slash commands */
-  var CMDS = ['calc', 'todo', 'event', 'math', 'poll', 'focus', 'status', 'en', 'ru', 'uz', 'de', 'roll', 'flip', 'shrug', 'help'];
+  var CMDS = ['calc', 'todo', 'event', 'math', 'chess', 'poll', 'focus', 'status', 'en', 'ru', 'uz', 'de', 'roll', 'flip', 'shrug', 'help'];
   P.composerInput = function (tx) {
     var v = tx.value, mp = document.getElementById('mnt'), m = /^\/([a-z]*)$/i.exec(v);
     if (!mp) return;
@@ -516,6 +549,7 @@
     if (cmd === 'calc') { var v = calc(arg); if (v == null || !isFinite(v)) { C.toast(t('calcBad')); return true; } clear(tx, c); C.post(c, 'text', arg.replace(/\*/g, '×').replace(/\//g, '÷') + ' = ' + nfmt(v), { calc: 1 }); return true; }
     if (cmd === 'todo') { clear(tx, c); var parts = arg.split(/\s*[;\n]\s*/).filter(Boolean); if (parts.length > 1) newBlock('todo', { t: parts[0].slice(0, 80), items: parts.slice(1, 41) }); else todoSheet(arg); return true; }
     if (cmd === 'event' && group) { clear(tx, c); eventSheet(arg); return true; }
+    if (cmd === 'chess' && c.kind !== 'saved') { clear(tx, c); var mt = /^(\d+)\s*\+\s*(\d+)$/.exec(arg); if (mt) newBlock('chess', { tc: [Math.min(60, +mt[1]), Math.min(60, +mt[2])], c: 'r' }); else chessSheet(); return true; }
     if (cmd === 'math' && group) { clear(tx, c); if (/^\d+$/.test(arg)) newMath(Math.max(0, Math.min(9, +arg - 1)), 2); else mathSheet(); return true; }
     if (cmd === 'poll' && group) { clear(tx, c); C.pollSheet(); return true; }
     if (cmd === 'roll' && group) { clear(tx, c); C.startGame('dice', {}); return true; }

@@ -56,7 +56,7 @@ def feat_grid(pid, feats, c):
 def how_grid(pid, steps, c):
     return '<div class="grid how">' + ''.join(f'<article class="card" style="--c:{c}" data-reveal="{i*80}"><span class="n">{i+1}</span>{T(f"pp.{pid}.h{i}.h",*h,tag="h3")}{T(f"pp.{pid}.h{i}.p",*p,tag="p")}</article>' for i,(h,p) in enumerate(steps)) + '</div>'
 
-ORDER = ['vaqt','gap','hisob','clivo','reja','class','sprachwerk']
+ORDER = ['vaqt','gap','hisob','shaxmat','clivo','reja','class','sprachwerk']
 
 def product_page(pid, hero_pic, feats, steps, built, extra='', logo=None, open_label=None, sec_btn=''):
     p = P(pid); c = p['c']
@@ -135,6 +135,21 @@ def build_all():
     steps = [(('Pick where to start','Qayerdan boshlashni tanlang','Выберите, откуда начать'),('From the very start, from fractions or from equations. Everything before stays open.','Boshidan, kasrlardan yoki tenglamalardan. Oldingi hammasi ochiq qoladi.','С самого начала, с дробей или с уравнений. Всё, что раньше, остаётся открытым.')),
              (('Do a five-minute lesson','Besh daqiqalik dars qiling','Пройдите урок на пять минут'),('Ten tasks of different kinds: type, drag, balance, shade, pick.','Har xil o‘nta topshiriq: yozing, suring, muvozanatlang, bo‘yang, tanlang.','Десять разных заданий: напишите, потяните, уравновесьте, закрасьте, выберите.')),
              (('Hit the daily target','Kunlik nishonga yeting','Возьмите цель дня'),('One new puzzle every morning, then a sprint to see how fast you have got.','Har tongda yangi jumboq, keyin qanchalik tezlashganingizni ko‘rish uchun sprint.','Каждое утро новая головоломка, потом спринт — проверить, насколько вы ускорились.'))]
+    # ---------------- Shaxmat
+    sfeats = [
+     ('knight',('Eight bots with a character','Xarakterli sakkizta bot','Восемь ботов с характером'),('Mushuk blunders on purpose, the Teahouse host plays solid, Ulugh Beg calculates deep. Each one says something before the game and pays more coins the stronger it is.','Mushuk ataylab xato qiladi, Choyxonachi mustahkam o‘ynaydi, Ulug‘bek chuqur hisoblaydi. Har biri o‘yin oldidan nimadir deydi, kuchlirog‘i ko‘proq tanga beradi.','Котёнок ошибается нарочно, хозяин чайханы играет надёжно, Улугбек считает глубоко. Каждый что-то говорит перед партией, и чем сильнее — тем больше монет.')),
+     ('chat',('Play friends through Clivo','Do‘stlar bilan Clivo orqali','С друзьями через Clivo'),('Type /chess 5+3 in any chat. The challenge shows a live board that moves as you play; accept it and the real board opens.','Istalgan chatda /chess 5+3 deb yozing. Bellashuv kartasida taxta o‘yin bilan birga yuradi; qabul qiling — haqiqiy taxta ochiladi.','Напишите /chess 5+3 в любом чате. В карточке вызова доска двигается вместе с партией; примите — откроется настоящая доска.')),
+     ('users',('Two players, one phone','Bitta telefonda ikki o‘yinchi','Двое на одном телефоне'),('Pass and play with the board turning to whoever moves, with or without a clock.','Navbat bilan o‘ynang, taxta kim yursa o‘sha tomonga buriladi, soat bilan yoki soatsiz.','Играйте по очереди: доска поворачивается к тому, чей ход, с часами или без.')),
+     ('sparkle',('Pieces worth collecting','Yig‘ishga arziydigan donalar','Фигуры, которые хочется собрать'),('Marble, glass, pixel, neon, gold and silver, Samarkand tiles, cosmos and a wolf-headed knight. Boards from walnut to Registan. All bought with coins you win.','Marmar, shisha, piksel, neon, oltin va kumush, Samarqand koshinlari, kosmos va bo‘ri boshli ot. Yong‘oqdan Registongacha taxtalar. Hammasi yutgan tangalaringizga.','Мрамор, стекло, пиксели, неон, золото и серебро, самаркандские изразцы, космос и конь с головой волка. Доски от ореха до Регистана. Всё — за выигранные монеты.')),
+     ('flame',('A puzzle a day','Kuniga bitta jumboq','Задача в день'),('Mate in one, mate in two and tactics, with a puzzle rating and a streak. The daily one is the same for everyone and pays 25 coins.','Bir yurishda mot, ikki yurishda mot va taktika — jumboq reytingi va ketma-ketlik bilan. Kunlik jumboq hamma uchun bir xil va 25 tanga beradi.','Мат в один, мат в два и тактика, с рейтингом задач и серией. Задача дня одна для всех и даёт 25 монет.')),
+     ('chart',('A review of every game','Har bir o‘yin tahlili','Разбор каждой партии'),('The engine grades each move as best, inaccuracy, mistake or blunder, draws the evaluation graph and shows the better move with an arrow.','Dvigatel har bir yurishni eng yaxshi, noaniqlik, xato yoki qo‘pol xato deb baholaydi, baho grafigini chizadi va yaxshiroq yurishni strelka bilan ko‘rsatadi.','Движок оценивает каждый ход: лучший, неточность, ошибка или зевок, рисует график оценки и показывает лучший ход стрелкой.')),
+    ]
+    ssteps = [(('Pick an opponent','Raqib tanlang','Выберите соперника'),('A bot, a friend on your phone, or a chat on Clivo. Choose a colour and a clock.','Bot, telefoningizdagi do‘st yoki Clivo’dagi chat. Rang va soatni tanlang.','Бот, друг на вашем телефоне или чат в Clivo. Выберите цвет и часы.')),
+             (('Play, then look back','O‘ynang, keyin tahlil qiling','Сыграйте и разберите'),('Every finished game goes into your history with a full review.','Har bir tugagan o‘yin to‘liq tahlil bilan tarixingizga tushadi.','Каждая партия попадает в историю с полным разбором.')),
+             (('Spend your coins','Tangalarni sarflang','Тратьте монеты'),('Wins, draws and puzzles pay coins. Turn them into a set and a board that feel like yours.','G‘alaba, durang va jumboqlar tanga beradi. Ularni o‘zingizga yoqqan donalar va taxtaga aylantiring.','Победы, ничьи и задачи приносят монеты. Превратите их в свои фигуры и доску.'))]
+    out['shaxmat'] = product_page('shaxmat', comp('shaxmat','clivesystems.netlify.app/shaxmat'), sfeats, ssteps, 'HTML, CSS, JavaScript · own chess engine in a Web Worker · SVG pieces · Supabase realtime through Clivo · c-ID sync',
+        logo=f'<div class="logo"><img src="{R}shaxmat/icon.svg" alt="Shaxmat logo" width="72" height="72"></div>', open_label=T('pp.shaxmat.open','Open Shaxmat','Shaxmat’ni ochish','Открыть Shaxmat'))
+
     out['hisob'] = product_page('hisob', comp('hisob','clivesystems.netlify.app/hisob'), feats, steps, 'HTML, CSS, JavaScript · generated tasks · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}hisob/icon.svg" alt="Hisob logo" width="72" height="72"></div>', open_label=T('pp.hisob.open','Open Hisob','Hisob’ni ochish','Открыть Hisob'))
 
@@ -254,7 +269,8 @@ def build_all():
 
 def build():
     pages = build_all()
-    titles = {'hisob':('Hisob · maths you can touch','Hisob · qo‘l bilan his qilinadigan matematika','Hisob · математика, которую можно потрогать','Hisob: maths you can touch. Number lines you drag, equations on balance scales, fractions you shade and a daily target puzzle. Every wrong answer explained. Free, in Uzbek, English and Russian.'),
+    titles = {'shaxmat':('Shaxmat · chess, beautifully','Shaxmat · chiroyli shaxmat','Shaxmat · шахматы, красиво','Shaxmat: chess against eight bots, with a friend on one phone or online through Clivo. Daily puzzles, game review, and piece sets and boards to collect. Free, in Uzbek, English and Russian.'),
+              'hisob':('Hisob · maths you can touch','Hisob · qo‘l bilan his qilinadigan matematika','Hisob · математика, которую можно потрогать','Hisob: maths you can touch. Number lines you drag, equations on balance scales, fractions you shade and a daily target puzzle. Every wrong answer explained. Free, in Uzbek, English and Russian.'),
               'gap':('Gap · Russian in Tashkent','Gap · Toshkentda rus tili','Gap · русский в Ташкенте','Gap: learn Russian by building sentences from word tiles, with every ending explained through its Uzbek twin. Free, offline, synced with c-ID.'),
               'clivo':('Clivo · the orbit messenger','Clivo · orbita messenjeri','Clivo · мессенджер орбиты','Clivo: the messenger of the Clive orbit. A chat for every project, progress cards and games you play together. Sign in with c-ID.'),
               'class':('ClivEdu Class','ClivEdu Class','ClivEdu Class','ClivEdu Class at clivedu.me: the live classroom for Clive’s English groups.'),
