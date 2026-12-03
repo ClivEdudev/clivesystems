@@ -89,6 +89,8 @@
     profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy,banned,created_at,status').eq('id', id).single()); },
     blocks: async function () { return chk(await sb.from('blocks').select('blocked')).map(function (b) { return b.blocked; }); },
     game: async function (id) { return chk(await sb.from('games').select('*').eq('id', id).single()); },
+    rt: function (topic) { return sb.channel(topic, { config: { broadcast: { self: false, ack: false } } }); },
+    unrt: function (ch) { if (ch) { try { if (sb.removeChannel) sb.removeChannel(ch); else if (ch.unsubscribe) ch.unsubscribe(); } catch (e) {} } },
     games: async function (type) { return chk(await sb.from('games').select('*').eq('type', type).order('created_at', { ascending: false }).limit(40)); },
     reports: async function () { return chk(await sb.from('reports').select('*,reporter_p:profiles!reports_reporter_fkey(name),reported_p:profiles!reports_reported_fkey(id,name,banned)').eq('resolved', false).order('created_at', { ascending: false })); },
 

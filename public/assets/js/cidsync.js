@@ -131,7 +131,7 @@
     var o = clone((b.earned || 0) >= (a.earned || 0) ? b : a), x = o === b ? a : b;
     o.earned = Math.max(a.earned || 0, b.earned || 0);
     o.buys = Object.assign({}, a.buys || {}, b.buys || {});
-    ['sets', 'boards'].forEach(function (k) { var u = {}; [].concat((a.owned || {})[k] || [], (b.owned || {})[k] || []).forEach(function (i) { u[i] = 1; }); o.owned = o.owned || {}; o.owned[k] = Object.keys(u); });
+    ['sets', 'boards', 'cap', 'win', 'snd'].forEach(function (k) { var u = {}; [].concat((a.owned || {})[k] || [], (b.owned || {})[k] || []).forEach(function (i) { u[i] = 1; }); o.owned = o.owned || {}; o.owned[k] = Object.keys(u); });
     var spent = 0; Object.keys(o.buys).forEach(function (k) { spent += o.buys[k] || 0; });
     o.coins = Math.max(0, o.earned - spent);
     o.gift = Math.max(a.gift || 0, b.gift || 0);

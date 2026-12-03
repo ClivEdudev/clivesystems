@@ -424,7 +424,7 @@
     var w = l.user_id === DB.me.id ? t('you') + ': ' : (c.kind !== 'dm' && c.kind !== 'saved' && l.user_id && S.people[l.user_id] ? who(l.user_id) + ': ' : '');
     if (l.deleted) return '<i>' + esc(t('deleted')) + '</i>';
     var b = { image: '📷 ' + t('photo'), voice: '🎤 ' + t('voice'), file: '📎 ' + ((l.data && l.data.name) || t('file')), progress: '📈 ' + t('progress'), system: t('created') }[l.kind];
-    if (l.kind === 'game') { var gty = l.data && l.data.type; b = (gty === 'poll' ? '📊 ' + t('poll') : ({ todo: '☑️ ', event: '📅 ', math: '➗ ' }[gty] || '🎲 ') + t('g_' + gty)); }
+    if (l.kind === 'game') { var gty = l.data && l.data.type; b = (gty === 'poll' ? '📊 ' + t('poll') : ({ todo: '☑️ ', event: '📅 ', math: '➗ ', chess: '♟️ ', call: (l.data && l.data.mode === 'lesson' ? '🎓 ' : '📞 ') }[gty] || '🎲 ') + t('g_' + gty)); }
     if (l.kind === 'system') return '<i>' + esc(b) + '</i>';
     if (l.kind === 'text' && /^:wg-[a-z]+:$/.test(String(l.body || '').trim())) b = '🐺 ' + t('sticker');
     return esc(w) + esc(b || UI.plain(l.body));
@@ -651,10 +651,11 @@
     h.className = 'chh';
     h.innerHTML = '<a class="ib back" href="#" aria-label="' + esc(t('back')) + '">' + ic('back') + (unreadElsewhere() ? '<em class="bu">' + unreadElsewhere() + '</em>' : '') + '</a>' +
       '<button class="chi" id="chi">' + chatAvatar(c, 42) + '<span class="ct"><b>' + esc(chatTitle(c)) + (c.official ? ' <span class="vf">' + ic('check') + '</span>' : '') + (isMuted(c) ? ic('mute', 'mi') : '') + '</b><small id="sub"></small></span></button>' +
-      '<button class="ib" id="b-srch" title="' + esc(t('searchChat')) + ' (Ctrl F)" aria-label="' + esc(t('searchChat')) + '">' + ic('search') + '</button>' +
+      (PW && PW.callBtn ? PW.callBtn(c) : '') + '<button class="ib" id="b-srch" title="' + esc(t('searchChat')) + ' (Ctrl F)" aria-label="' + esc(t('searchChat')) + '">' + ic('search') + '</button>' +
       '<button class="ib" id="b-more" aria-label="' + esc(t('more')) + '">' + ic('more') + '</button>';
     $('#chi').onclick = function () { if (c.kind === 'dm' && c.other) profileSheet(c.other.id); else infoSheet(c); };
     $('#b-srch').onclick = function () { chatSearch(true); };
+    if (PW && PW.bindCall) PW.bindCall(c);
     $('#b-more').onclick = function (e) { var r = this.getBoundingClientRect(); headerMenu(c, { clientX: r.right - 230, clientY: r.bottom + 4 }); };
     UI.hold($('#chi'), function (e) { headerMenu(c, e); });
     headerSub();

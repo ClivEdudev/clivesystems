@@ -364,7 +364,7 @@
   };
 
   /* ======================================================================= living blocks */
-  P.blocks = { todo: 1, event: 1, math: 1, chess: 1 };
+  P.blocks = { todo: 1, event: 1, math: 1, chess: 1, call: 1 };
   P.chessSheet = function () { needChess().catch(function () {}); chessSheet(); };
   var REDUCE = {
     todo: function (g) {
@@ -397,7 +397,7 @@
   var chessP = null;
   function needChess() {
     if (window.SXO && window.SXB) return Promise.resolve();
-    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=1'; s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
+    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=' + ({ 'pieces.js': 2, 'board.js': 2 }[f] || 1); s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
     return chessP;
   }
   function chessLook() { var s = null; try { s = JSON.parse(localStorage.getItem('shaxmat.v1') || 'null'); } catch (e) {} return { set: (s && s.set) || 'klassik', board: (s && s.board) || 'yongoq' }; }
@@ -419,6 +419,7 @@
   function secs(ms) { return (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + ' s'; }
   function dur(ms) { var m = Math.round(Math.abs(ms) / 60000); if (m < 60) return m + ' ' + t('stMin'); var h = Math.round(m / 60); if (h < 48) return h + ' ' + t('stHour'); return Math.round(h / 24) + ' d'; }
   P.drawBlock = function (g, el) {
+    if (g.type === 'call') { if (window.ClivoCall) window.ClivoCall.draw(g, el); return; }
     var st = REDUCE[g.type](g), myId = me().id, h = '';
     var ICON = { todo: '☑️', event: '📅', math: '➗', chess: '♟️' };
     h = '<div class="gh"><span>' + ICON[g.type] + '</span><b>' + esc(t('g_' + g.type)) + '</b></div>';
@@ -602,6 +603,9 @@
       var c = C.S.byId[C.S.cur]; if (c && c.kind === 'dm') { P.composerHint(c); C.headerSub(); }
     }, 20000);
     C.DB.on('me', function () { side(); setTimeout(syncVaqt, 500); });
+    if (window.ClivoCall) window.ClivoCall.init(C);
   };
+  P.callBtn = function (c) { return window.ClivoCall ? window.ClivoCall.btn(c) : ''; };
+  P.bindCall = function (c) { if (window.ClivoCall) window.ClivoCall.bind(c); };
   window.ClivoPower = P;
 })();

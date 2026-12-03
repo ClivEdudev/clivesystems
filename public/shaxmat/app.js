@@ -10,8 +10,8 @@
   var app = $('#app');
 
   /* ---------------- saved state ---------------- */
-  function blank() { return { v: 1, lang: '', name: '', coins: 0, earned: 0, gift: 0, owned: { sets: ['klassik', 'tekis'], boards: ['yongoq', 'turnir'] }, set: 'klassik', board: 'yongoq', elo: 800, pelo: 1000, stats: { w: 0, d: 0, l: 0 }, bots: {}, hist: [], cur: null, puz: { done: {}, streak: 0, daily: {} }, online: {}, prefs: { sound: 1, haptic: 1, coords: 1, dots: 1, autoQ: 0, anim: 2, eval: 0, rotate: 1 } }; }
-  function load() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!s || s.v !== 1) return blank(); var b = blank(); Object.keys(b).forEach(function (k) { if (s[k] == null) s[k] = b[k]; }); s.prefs = Object.assign(b.prefs, s.prefs); s.puz = Object.assign(b.puz, s.puz); s.owned = s.owned || b.owned; return s; }
+  function blank() { return { v: 1, lang: '', name: '', coins: 0, earned: 0, gift: 0, owned: { sets: ['klassik', 'tekis'], boards: ['yongoq', 'turnir'], cap: ['yoq', 'chang'], win: ['konfetti'], snd: ['yogoch'] }, set: 'klassik', board: 'yongoq', fx: { cap: 'chang', win: 'konfetti', snd: 'yogoch' }, elo: 800, pelo: 1000, stats: { w: 0, d: 0, l: 0 }, bots: {}, hist: [], cur: null, puz: { done: {}, streak: 0, daily: {} }, online: {}, prefs: { sound: 1, haptic: 1, coords: 1, dots: 1, premove: 1, autoQ: 0, anim: 2, eval: 0, rotate: 1 } }; }
+  function load() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!s || s.v !== 1) return blank(); var b = blank(); Object.keys(b).forEach(function (k) { if (s[k] == null) s[k] = b[k]; }); s.prefs = Object.assign(b.prefs, s.prefs); s.puz = Object.assign(b.puz, s.puz); s.owned = s.owned || b.owned; ['cap', 'win', 'snd'].forEach(function (k) { if (!s.owned[k]) s.owned[k] = b.owned[k].slice(); }); s.fx = Object.assign({}, b.fx, s.fx); if (!PZ.sets[s.set]) s.set = 'klassik'; if (!PZ.boards[s.board]) s.board = 'yongoq'; return s; }
   var S = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} document.dispatchEvent(new CustomEvent('cid:changed')); }
   function L() { if (/^[uer]$/.test(S.lang)) return S.lang; var s = {}; try { s = JSON.parse(localStorage.getItem('clive.settings') || '{}') || {}; } catch (e) {} var l = (s.lang || navigator.language || 'uz').slice(0, 2); return l === 'en' ? 'e' : l === 'ru' ? 'r' : 'u'; }
@@ -25,7 +25,7 @@
 
   /* ---------------- sound: a wooden tock, a sharper capture, a bell for check ---------------- */
   var ac = null;
-  function sfx(kind) {
+  function sfx(kind, pk) {
     if (S.prefs.haptic && navigator.vibrate) try { navigator.vibrate(kind === 'capture' ? 14 : kind === 'bad' ? [20, 40, 20] : kind === 'end' ? [10, 60, 10, 60, 30] : 7); } catch (e) {}
     if (!S.prefs.sound) return;
     try {
@@ -38,7 +38,17 @@
         var o = ac.createOscillator(), g2 = ac.createGain(); o.frequency.setValueAtTime(f / 5, at); o.frequency.exponentialRampToValueAtTime(f / 9, at + len); g2.gain.setValueAtTime(vol * .5, at); g2.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(g2); g2.connect(ac.destination); o.start(at); o.stop(at + len + .02);
       };
       var bell = function (at, f, len, vol) { var o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol || .12, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + len + .05); };
-      if (kind === 'move') tock(now, 1500, .9, .07);
+      var blip = function (at, f, len, vol, type) { var o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f * .5, at + len); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + len + .02); };
+      var pack = pk || (S.fx && S.fx.snd) || 'yogoch', piece = { move: 1, capture: 1, castle: 1, check: 1 }[kind];
+      if (piece && pack === 'tosh') {
+        var clack = function (at, f, v) { tock(at, f, v, .035); bell(at, f * 1.9, .05, .035); };
+        if (kind === 'move') clack(now, 2600, 1); else if (kind === 'capture') { clack(now, 3000, 1.2); clack(now + .045, 2200, .9); } else if (kind === 'castle') { clack(now, 2600, .9); clack(now + .08, 2400, .9); } else { clack(now, 2700, 1); bell(now + .02, 1568, .35, .07); }
+      } else if (piece && pack === 'retro') {
+        if (kind === 'move') blip(now, 660, .06, .05); else if (kind === 'capture') { blip(now, 880, .05, .05); blip(now + .06, 440, .09, .05); } else if (kind === 'castle') { blip(now, 523, .05, .04); blip(now + .07, 784, .07, .04); } else { [523, 659, 784].forEach(function (f, i) { blip(now + i * .06, f, .08, .04); }); }
+      } else if (piece && pack === 'shisha') {
+        if (kind === 'move') { bell(now, 2637, .25, .05); bell(now, 3951, .18, .025); } else if (kind === 'capture') { bell(now, 3136, .3, .06); bell(now + .05, 2093, .35, .05); } else if (kind === 'castle') { bell(now, 2637, .2, .05); bell(now + .09, 2349, .25, .05); } else { bell(now, 1760, .5, .07); bell(now + .03, 2637, .45, .05); }
+      }
+      else if (kind === 'move') tock(now, 1500, .9, .07);
       else if (kind === 'capture') { tock(now, 1900, 1.1, .06); tock(now + .05, 1100, .8, .08); }
       else if (kind === 'castle') { tock(now, 1500, .8, .06); tock(now + .09, 1300, .8, .06); }
       else if (kind === 'check') { tock(now, 1600, .8, .06); bell(now + .02, 1320, .35, .08); bell(now + .02, 1980, .3, .05); }
@@ -80,6 +90,7 @@
     if ((m = /^g\/([\w-]+)$/.exec(h))) return onlineGame(m[1]);
     if (h === 'bots') return botsScreen();
     if (h === 'local') return localSetup();
+    if (h === 'analysis') return analysisScreen(view.ana);
     if (h === 'online') return onlineHub();
     if (h === 'puzzles') return puzzlesScreen();
     if (h === 'shop') return shopScreen();
@@ -136,7 +147,8 @@
       (S.cur ? '<div class="resume"><small>' + esc(t('resume')) + '</small><b>' + esc(tf('resumeP', { o: S.cur.mode === 'bot' ? botName(S.cur.level) : t('localTitle'), n: Math.floor(S.cur.moves.length / 2) + 1 })) + '</b><div class="row"><a class="btn pri" href="#play">' + esc(t('cont')) + '</a><button class="btn ghost" id="ab">' + esc(t('abandon')) + '</button></div></div>' : '<a class="btn pri big" href="#bots">' + esc(t('play')) + ' →</a>') + '</div></section>' +
       '<section class="modes"><a class="mode bot" href="#bots"><span class="stack">' + botStack + '</span><b>' + esc(t('vsBot')) + '</b><small>' + esc(t('vsBotP')) + '</small></a>' +
       '<a class="mode onl" href="#online"><span class="mi">⚔️</span><b>' + esc(t('online')) + '</b><small>' + esc(t('onlineP')) + '</small></a>' +
-      '<a class="mode loc" href="#local"><span class="mi">🤝</span><b>' + esc(t('local')) + '</b><small>' + esc(t('localP')) + '</small></a></section>' +
+      '<a class="mode loc" href="#local"><span class="mi">🤝</span><b>' + esc(t('local')) + '</b><small>' + esc(t('localP')) + '</small></a>' +
+      '<a class="mode ana" href="#analysis"><span class="mi">🔬</span><b>' + esc(t('analysis')) + '</b><small>' + esc(t('analysisP')) + '</small></a></section>' +
       '<a class="daily card" href="#puzzles"><div class="dmini">' + miniFor(D.f, { orient: D.f.split(' ')[1] === 'b' ? 'b' : 'w' }) + '</div><div><small>🧩 ' + esc(t('daily')) + '</small><b>' + esc(t(D.k === 'm1' ? 'mate1' : D.k === 'm2' ? 'mate2' : 'tactic')) + '</b><p>' + esc(dd ? t('dailyDone') : t('dailyP')) + '</p><span class="btn ' + (dd ? 'ghost' : 'pri') + ' sm">' + esc(dd ? '✓ ' + t('solved') : t('solve')) + '</span></div></a>' +
       '<section class="statrow"><div><small>' + esc(t('rating')) + '</small><b>' + S.elo + '</b></div><div><small>' + esc(t('prating')) + '</small><b>' + S.pelo + '</b></div><div><small>' + n + ' ' + esc(t('games')) + '</small><b class="wdl"><em class="w">' + st.w + '</em>/<em class="d">' + st.d + '</em>/<em class="l">' + st.l + '</em></b></div></section>' +
       '<h3 class="lab">' + esc(t('recent')) + '</h3>' + histList(5);
@@ -147,7 +159,7 @@
     if (!S.hist.length) return '<p class="empty">' + esc(t('noGames')) + '</p>';
     return '<div class="hist">' + S.hist.slice(0, n || 50).map(function (g, i) {
       var r = g.res === '1/2-1/2' ? 'd' : (g.res === '1-0') === (g.my === 'w') ? 'w' : 'l';
-      return '<a class="hrow" href="#review/' + i + '"><div class="hm">' + miniFor(g.fen, { orient: g.my || 'w' }) + '</div><div class="hi"><b>' + esc(g.opp) + '</b><small>' + esc(t('r_' + g.why) || g.why) + ' · ' + Math.ceil(g.moves.length / 2) + ' · ' + esc(new Date(g.at).toLocaleDateString({ u: 'uz', e: 'en', r: 'ru' }[L()], { day: 'numeric', month: 'short' })) + '</small></div><span class="res ' + r + '">' + (r === 'w' ? '+' : r === 'l' ? '−' : '½') + '</span></a>';
+      return '<a class="hrow" href="#review/' + i + '"><div class="hm">' + miniFor(g.fen, { orient: g.my || 'w' }) + '</div><div class="hi"><b>' + esc(g.opp) + '</b><small>' + (g.op ? esc(g.op) + ' · ' : '') + esc(t('r_' + g.why) || g.why) + ' · ' + Math.ceil(g.moves.length / 2) + ' · ' + esc(new Date(g.at).toLocaleDateString({ u: 'uz', e: 'en', r: 'ru' }[L()], { day: 'numeric', month: 'short' })) + '</small></div><span class="res ' + r + '">' + (r === 'w' ? '+' : r === 'l' ? '−' : '½') + '</span></a>';
     }).join('') + '</div>';
   }
 
@@ -204,7 +216,7 @@
     var orient = G.mode === 'local' ? (S.prefs.rotate ? (G.pos.side ? 'b' : 'w') : 'w') : (G.my || 'w');
     app.className = 'app game'; document.documentElement.dataset.clivo = 'off';
     app.innerHTML = '<header class="gtop"><button class="ib" id="gq" aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gt"><b id="gtt"></b><small id="gts"></small></div>' + coinPill() + '</header>' +
-      '<main class="arena"><section class="bcol"><div class="pbar" id="ptop"></div><div class="bwrap"><div class="evb" id="evb"' + (S.prefs.eval && G.mode !== 'online' ? '' : ' hidden') + '><i id="evf"></i><b id="evn"></b></div><div class="board" id="board"></div></div><div class="pbar me" id="pbot"></div></section>' +
+      '<main class="arena"><section class="bcol"><div class="pbar" id="ptop"></div><div class="bwrap"><div class="evb" id="evb"' + ((S.prefs.eval || G.mode === 'analysis') && G.mode !== 'online' ? '' : ' hidden') + '><i id="evf"></i><b id="evn"></b></div><div class="board" id="board"></div></div><div class="pbar me" id="pbot"></div></section>' +
       '<aside class="side"><div class="gstat" id="gstat"></div><div class="graph" id="graph" hidden></div><div class="moves" id="moves"></div><div class="nav" id="nav"></div><div class="acts" id="acts"></div></aside></main>';
     G.board = new SB.Board($('#board'), { orient: orient, set: S.set, board: S.board, coords: !!S.prefs.coords, anim: S.prefs.anim,
       canMove: function (c) { return canMove(c); }, targets: targets, onMove: userMove });
@@ -212,7 +224,7 @@
     $('#gq').onclick = function () { location.hash = G && G.mode === 'online' ? 'online' : 'home'; };
     paint(false); bars(); actions();
     var iv = setInterval(tick, 100);
-    var onKey = function (e) { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); else if (e.key === 'Home') nav(-999); else if (e.key === 'End') nav(999); };
+    var onKey = function (e) { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; if (e.key === 'Escape' && G.pre) { G.pre = null; G.board.premove(null); } if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); else if (e.key === 'Home') nav(-999); else if (e.key === 'End') nav(999); };
     document.addEventListener('keydown', onKey);
     cleanup = function () { clearInterval(iv); document.removeEventListener('keydown', onKey); G = null; };
     if (!G.result) maybeBot();
@@ -221,23 +233,30 @@
   function rebuild() { G.pos = new E.Pos(G.startFen); G.sans = []; G.moves.forEach(function (u) { var m = G.pos.fromUci(u); if (!m) return; G.sans.push(G.pos.san(m)); G.pos.make(m); }); G.pos.stack = []; }
   function posAt(n) { var p = new E.Pos(G.startFen); for (var i = 0; i < n && i < G.moves.length; i++) { var m = p.fromUci(G.moves[i]); if (m) p.make(m); } p.stack = []; return p; }
   function turnColor() { return G.pos.side ? 'b' : 'w'; }
+  function cur() { return G.view == null ? G.pos : posAt(G.view); }
+  function preOK() { return S.prefs.premove !== 0 && !G.result && G.view == null && (G.mode === 'bot' || (G.mode === 'online' && G.online.st && G.online.st.started)) && turnColor() !== G.my; }
   function canMove(c) {
-    if (!G || G.result || G.view != null || G.mode === 'review') return false;
+    if (!G) return false;
+    if (G.mode === 'analysis') return c === (cur().side ? 'b' : 'w') && !cur().status().over;
+    if (G.result || G.view != null || G.mode === 'review') return false;
+    if (c === G.my && preOK()) return true;
     if (G.mode === 'local') return c === turnColor();
     if (G.mode === 'online') return G.online.st && G.online.st.started && c === G.my && c === turnColor();
     return c === G.my && c === turnColor() && !G.thinking;
   }
-  function targets(from) { var s = E.sqOf(from), out = [], leg = G.pos.legal(); leg.forEach(function (m) { if (E.from(m) === s) { var to = E.sqName(E.to(m)); if (!out.some(function (o) { return o.to === to; })) out.push({ to: to, cap: !!(E.flags(m) & E.F.CAP) }); } }); return S.prefs.dots ? out : out.map(function (o) { return { to: o.to, cap: false, hide: 1 }; }); }
+  function targets(from) { var s = E.sqOf(from), out = [], P0 = cur(), leg; if (G.mode !== 'analysis' && preOK()) { P0 = G.pos.clone ? G.pos.clone() : posAt(G.moves.length); P0.nullMove(); leg = P0.legal(); } else leg = P0.legal(); leg.forEach(function (m) { if (E.from(m) === s) { var to = E.sqName(E.to(m)); if (!out.some(function (o) { return o.to === to; })) out.push({ to: to, cap: !!(E.flags(m) & E.F.CAP) }); } }); return S.prefs.dots ? out : out.map(function (o) { return { to: o.to, cap: false, hide: 1 }; }); }
   async function userMove(from, to) {
-    var f = E.sqOf(from), tq = E.sqOf(to), cands = G.pos.legal().filter(function (m) { return E.from(m) === f && E.to(m) === tq; });
+    if (G.mode !== 'analysis' && preOK()) { if (G.pre && G.pre.from === from && G.pre.to === to) G.pre = null; else G.pre = { from: from, to: to }; G.board.premove(G.pre ? [from, to] : null); status(); return false; }
+    var P0 = cur(), f = E.sqOf(from), tq = E.sqOf(to), cands = P0.legal().filter(function (m) { return E.from(m) === f && E.to(m) === tq; });
     if (!cands.length) return false;
     var m = cands[0];
-    if (cands.length > 1) { var k = S.prefs.autoQ ? 'q' : await G.board.promo(to, turnColor()); if (!k) return false; m = cands.filter(function (x) { return 'pnbrqk'[E.promo(x) - 1] === k; })[0]; if (!m) return false; }
-    play(G.pos.uci(m), true);
+    if (cands.length > 1) { var k = S.prefs.autoQ ? 'q' : await G.board.promo(to, P0.side ? 'b' : 'w'); if (!k) return false; m = cands.filter(function (x) { return 'pnbrqk'[E.promo(x) - 1] === k; })[0]; if (!m) return false; }
+    play(P0.uci(m), true);
     return true;
   }
   /* apply a move to the game, wherever it came from */
   function play(uci, mine) {
+    if (G.mode === 'analysis' && G.view != null) { G.moves.length = G.view; rebuild(); G.view = null; }
     var m = G.pos.fromUci(uci); if (!m) return false;
     var c = turnColor(), now = Date.now(), fl = E.flags(m), san = G.pos.san(m);
     if (G.clock && G.mode !== 'online' && G.moves.length >= 2) { G.clock[c] -= now - G.turnAt; if (G.clock[c] <= 0) { G.clock[c] = 0; return finish(c === 'w' ? '0-1' : '1-0', 'time'); } G.clock[c] += G.tc.inc; }
@@ -246,10 +265,13 @@
     if (G.mode === 'local' && S.prefs.rotate) { var want = G.pos.side ? 'b' : 'w'; setTimeout(function () { if (G && G.board.orient !== want && !G.result) { G.board.flip(want); bars(); } }, 420); }
     G.board.arrows([]); G.board.hint(null);
     paint(true); bars(); saveCur();
+    if (fl & E.F.CAP) fxCapture(G.board, uci.slice(2, 4), c === 'w' ? 'b' : 'w');
     if (G.mode === 'online' && mine) sendOnline({ a: 'mv', m: uci });
     var st = G.pos.status();
+    if (G.mode === 'analysis') { actions(); return true; }
     if (st.over) { finish(st.result, st.reason); return true; }
     if (S.prefs.eval && G.mode !== 'online') evalNow();
+    if (!mine && G.pre) { var pr = G.pre; G.pre = null; G.board.premove(null); setTimeout(function () { if (!G || G.result || turnColor() !== G.my) return; var pm = G.pos.legal().filter(function (x) { return E.sqName(E.from(x)) === pr.from && E.sqName(E.to(x)) === pr.to; }); if (pm.length) play(G.pos.uci(pm.filter(function (x) { return !E.promo(x) || E.promo(x) === 5; })[0] || pm[0]), true); }, 60); }
     maybeBot();
     return true;
   }
@@ -262,6 +284,7 @@
     moveList(); status(); navBtns();
     if (G.mode === 'review' && G.rev) reviewArrows(n);
     if (S.prefs.eval && G.mode !== 'online') showEval(n);
+    if (G.mode === 'analysis') anaRun();
   }
   function moveList() {
     var box = $('#moves'); if (!box) return; var cur = G.view == null ? G.moves.length : G.view, h = '<ol class="ml">';
@@ -283,6 +306,7 @@
   }
   function status() {
     var el = $('#gstat'), title = $('#gtt'), sub = $('#gts'); if (!el) return;
+    if (G.mode === 'analysis') return anaStatus();
     var c = turnColor(), txt;
     if (G.result) txt = resultText();
     else if (G.mode === 'online' && G.online.st && !G.online.st.started) txt = '⏳ ' + t('waiting');
@@ -290,15 +314,17 @@
     else txt = c === G.my ? t('yourMove') : t('theirMove');
     var chk = !G.result && G.pos.inCheck();
     el.className = 'gstat' + (chk ? ' chk' : '') + (G.result ? ' over' : '') + (!G.result && G.mode !== 'local' && c === G.my ? ' you' : '');
-    el.innerHTML = '<span class="dotc ' + c + '"></span><b>' + esc(txt) + '</b>' + (chk ? '<em>' + esc(t('check')) + '</em>' : '');
+    el.innerHTML = '<span class="dotc ' + c + '"></span><b>' + esc(txt) + '</b>' + (chk ? '<em>' + esc(t('check')) + '</em>' : '') + (G.pre ? '<button class="prex" id="prex">' + esc(t('premove')) + ' ' + G.pre.from + '→' + G.pre.to + ' ✕</button>' : '');
+    var px = $('#prex'); if (px) px.onclick = function () { G.pre = null; G.board.premove(null); status(); };
     if (title) title.textContent = G.mode === 'bot' ? BOTS[G.cfg.level].e + ' ' + botName(G.cfg.level) : G.mode === 'local' ? t('localTitle') : G.mode === 'review' ? t('review') : t('onlineH');
-    if (sub) sub.textContent = (G.tc ? tcLabel([G.tc.base / 60000, G.tc.inc / 1000]) : '∞') + ' · ' + tf('moveN', { n: Math.floor(G.moves.length / 2) + 1 });
+    var op = window.SXOP && G.startFen === E.Pos.START ? window.SXOP.name(G.sans) : null;
+    if (sub) sub.textContent = (op ? op.name + ' · ' : '') + (G.tc ? tcLabel([G.tc.base / 60000, G.tc.inc / 1000]) : '∞') + ' · ' + tf('moveN', { n: Math.floor(G.moves.length / 2) + 1 });
   }
   function resultText() { var r = G.result, h = r.result === '1/2-1/2' ? t('draw') : G.my ? ((r.result === '1-0') === (G.my === 'w') ? t('win') : t('loss')) : (r.result === '1-0' ? t('whiteWins') : t('blackWins')); return r.result === '*' ? t('r_aborted') : h + ' · ' + t('r_' + r.reason); }
   /* the two players: name, rating, what they took, the clock */
   function playerInfo(c) {
     if (G.mode === 'bot') return c === G.my ? { n: myName(), sub: String(S.elo), c: '#E9B44C', you: true } : { n: botName(G.cfg.level), e: BOTS[G.cfg.level].e, c: BOTS[G.cfg.level].c, sub: String(BOTS[G.cfg.level].elo) };
-    if (G.mode === 'local' || G.mode === 'review') { var rv = G.cfg.names; return { n: rv ? rv[c] : (c === 'w' ? t('white') : t('black')), c: c === 'w' ? '#EDE6D6' : '#2B2622', sub: '' }; }
+    if (G.mode === 'local' || G.mode === 'review' || G.mode === 'analysis') { var rv = G.cfg.names; return { n: rv ? rv[c] : (c === 'w' ? t('white') : t('black')), c: c === 'w' ? '#EDE6D6' : '#2B2622', sub: '' }; }
     var on = G.online, uid = on.st && on.st.players[c], pr = uid ? on.people[uid] : null;
     return { n: uid ? (uid === on.me ? myName() : (pr && pr.name) || '…') : t('waiting'), c: '#' + ((uid || 'aaaaaa').replace(/-/g, '').slice(0, 6)), sub: uid === on.me && S.name ? t('you') : '', photo: pr && pr.photo };
   }
@@ -331,15 +357,23 @@
   }
   function actions() {
     var box = $('#acts'); if (!box) return; var a = [];
-    var I = { undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', hint: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>', flip: '<path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', draw: '<path d="M7 12h10M12 3v18" opacity=".0"/><path d="M8 9h8M8 15h8"/>', review: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>', again: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 3.5v5.1h5.1"/>' };
+    var I = { undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', hint: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>', flip: '<path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>', more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', draw: '<path d="M7 12h10M12 3v18" opacity=".0"/><path d="M8 9h8M8 15h8"/>', review: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>', again: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 3.5v5.1h5.1"/>', ana: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 11l2 2 3.5-4"/>', load: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>' };
     function btn(k, label, act, cls) { a.push({ k: k, label: label, act: act, cls: cls }); }
-    if (G.result) {
+    if (G.mode === 'analysis') {
+      btn('undo', t('undo'), function () { var n = G.view == null ? G.moves.length : G.view; if (!n) return; G.moves.length = n - 1; rebuild(); G.view = null; paint(true); bars(); sfx('move'); });
+      btn('flip', t('flip'), function () { G.board.flip(); bars(); anaRun(true); });
+      btn('load', t('load'), loadSheet);
+      btn('again', t('reset'), function () { analysisScreen({}); });
+      btn('more', t('more'), moreMenu);
+    } else if (G.result) {
       btn('review', t('review'), function () { startReview(); }, 'pri');
+      btn('ana', t('analysis'), function () { var n = G.view == null ? G.moves.length : G.view; analysisScreen({ startFen: G.startFen, moves: G.moves.slice(0, n), orient: G.board.orient }); });
       if (G.mode === 'bot') btn('again', t('rematch'), function () { newGame({ mode: 'bot', level: G.cfg.level, my: G.my === 'w' ? 'b' : 'w', tc: G.cfg.tc, help: G.cfg.help }); });
       if (G.mode === 'local') btn('again', t('newGame'), function () { newGame({ mode: 'local', tc: G.cfg.tc }); });
       btn('flip', t('flip'), function () { G.board.flip(); bars(); });
       btn('more', t('more'), moreMenu);
     } else if (G.mode === 'review') {
+      btn('ana', t('analysis'), function () { var n = G.view == null ? G.moves.length : G.view; analysisScreen({ startFen: G.startFen, moves: G.moves.slice(0, n), orient: G.board.orient }); });
       btn('flip', t('flip'), function () { G.board.flip(); bars(); }); btn('more', t('more'), moreMenu);
     } else {
       if (G.mode !== 'online' && (G.mode === 'local' || G.cfg.help)) btn('undo', t('undo'), takeback);
@@ -354,7 +388,7 @@
   }
   function moreMenu() {
     var d = sheet('<h3>' + esc(t('more')) + '</h3><div class="menu">' +
-      '<button data-m="pgn">📋 ' + esc(t('copyPgn')) + '</button>' +
+      '<button data-m="pgn">📋 ' + esc(t('copyPgn')) + '</button><button data-m="fen">🧾 ' + esc(t('copyFen')) + '</button>' +
       (G.mode !== 'online' ? '<button data-m="eval">📊 ' + esc(t('evalBar')) + ' · ' + (S.prefs.eval ? '✓' : '—') + '</button>' : '') +
       (G.result || G.mode === 'review' ? '<button data-m="share">💬 ' + esc(t('share')) + '</button>' : '') +
       (G.mode === 'bot' && !G.result ? '<button data-m="draw">🤝 ' + esc(t('offerDraw')) + '</button>' : '') +
@@ -362,6 +396,7 @@
     $$('[data-m]', d).forEach(function (b) { b.onclick = function () {
       var m = b.getAttribute('data-m'); closeSheet(d);
       if (m === 'pgn') copy(pgnText());
+      if (m === 'fen') copy(cur().fen());
       if (m === 'eval') { S.prefs.eval = S.prefs.eval ? 0 : 1; save(); $('#evb').hidden = !S.prefs.eval; if (S.prefs.eval) evalNow(); }
       if (m === 'share') shareGame();
       if (m === 'draw') botDraw();
@@ -429,7 +464,8 @@
     }
     if (G.mode === 'online' && outcome && !S.online[G.online.gid]) { S.online[G.online.gid] = 1; coins = G.moves.length >= 10 ? (outcome === 'w' ? 50 : outcome === 'd' ? 20 : 5) : 0; S.stats[outcome]++; }
     if (G.mode === 'bot' || G.mode === 'local' || G.mode === 'online') {
-      S.hist.unshift({ mode: G.mode, opp: G.mode === 'bot' ? BOTS[G.cfg.level].e + ' ' + botName(G.cfg.level) : G.mode === 'local' ? t('localTitle') : playerInfo(mine === 'w' ? 'b' : 'w').n, my: mine, res: result, why: reason, moves: G.moves.slice(), start: G.startFen, fen: G.pos.fen(), at: Date.now(), names: names() });
+      var opn = window.SXOP && G.startFen === E.Pos.START ? window.SXOP.name(G.sans) : null;
+      S.hist.unshift({ op: opn ? opn.name : '', mode: G.mode, opp: G.mode === 'bot' ? BOTS[G.cfg.level].e + ' ' + botName(G.cfg.level) : G.mode === 'local' ? t('localTitle') : playerInfo(mine === 'w' ? 'b' : 'w').n, my: mine, res: result, why: reason, moves: G.moves.slice(), start: G.startFen, fen: G.pos.fen(), at: Date.now(), names: names() });
       S.hist = S.hist.slice(0, 60);
       if (G.mode !== 'online') S.cur = null;
     }
@@ -438,7 +474,7 @@
     var title = result === '*' ? t('r_aborted') : outcome === 'w' ? t('win') : outcome === 'l' ? t('loss') : outcome === 'd' ? t('draw') : (result === '1-0' ? t('whiteWins') : result === '0-1' ? t('blackWins') : t('draw'));
     setTimeout(function () {
       if (!G) return;
-      var d = sheet((outcome === 'w' ? confetti() : '') + '<div class="endc ' + (outcome || 'n') + '"><div class="crown">' + (outcome === 'w' ? '👑' : outcome === 'l' ? '♟️' : result === '1-0' || result === '0-1' ? '👑' : '🤝') + '</div><h2>' + esc(title) + '</h2><p class="sub">' + esc(t('r_' + reason)) + '</p>' +
+      var d = sheet((outcome === 'w' ? winFx() : '') + '<div class="endc ' + (outcome || 'n') + '"><div class="crown">' + (outcome === 'w' ? '👑' : outcome === 'l' ? '♟️' : result === '1-0' || result === '0-1' ? '👑' : '🤝') + '</div><h2>' + esc(title) + '</h2><p class="sub">' + esc(t('r_' + reason)) + '</p>' +
         (coins || delta ? '<div class="rw">' + (coins ? '<span class="rc">🪙 <b>+' + coins + '</b>' + ((cur.hints || cur.undos) && G.mode === 'bot' && outcome !== 'l' ? '<small>' + esc(t('assisted')) + '</small>' : '') + '</span>' : '') + (delta ? '<span class="re ' + (delta > 0 ? 'up' : 'dn') + '">' + esc(tf('eloChange', { d: (delta > 0 ? '+' : '') + delta })) + '<small>' + S.elo + '</small></span>' : '') + '</div>' : '') +
         '<div class="row2"><button class="btn" id="ev">' + esc(t('review')) + '</button><button class="btn pri" id="ea">' + esc(G.mode === 'online' ? t('close') : t('rematch')) + '</button></div><button class="lnk" id="es">' + esc(t('share')) + '</button></div>', 'end');
       $('#ev', d).onclick = function () { closeSheet(d); startReview(); };
@@ -446,7 +482,85 @@
       $('#ea', d).onclick = function () { closeSheet(d); if (G.mode === 'bot') newGame({ mode: 'bot', level: G.cfg.level, my: G.my === 'w' ? 'b' : 'w', tc: G.cfg.tc, help: G.cfg.help }); else if (G.mode === 'local') newGame({ mode: 'local', tc: G.cfg.tc }); };
     }, reason === 'checkmate' ? 900 : 400);
   }
+  /* ---------------- effects: captures and wins ---------------- */
+  function fxAt(host, cx, cy, sz, kind, col) {
+    if (!host || !kind || kind === 'yoq' || !host.animate) return;
+    var rnd = function (a, b) { return a + Math.random() * (b - a); }, made = [];
+    function part(css, frames, dur, ease) { var e = document.createElement('i'); e.className = 'fxp'; e.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;' + css; host.appendChild(e); made.push(e); var a = e.animate(frames, { duration: dur, easing: ease || 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }); a.onfinish = function () { e.remove(); }; }
+    var i, a, d;
+    if (kind === 'chang') for (i = 0; i < 12; i++) { a = rnd(0, 6.28); d = rnd(.35, .8) * sz; var s0 = rnd(.08, .16) * sz; part('width:' + s0 + 'px;height:' + s0 + 'px;border-radius:50%;background:rgba(200,185,160,.75)', [{ transform: 'translate(-50%,-50%) scale(.6)', opacity: .9 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + (Math.sin(a) * d - sz * .15) + 'px)) scale(2)', opacity: 0 }], rnd(420, 650)); }
+    if (kind === 'uchqun') { part('width:' + sz * .9 + 'px;height:' + sz * .9 + 'px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,180,40,.4) 40%,transparent 70%)', [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 0 }], 360);
+      for (i = 0; i < 16; i++) { a = i / 16 * 6.28 + rnd(-.2, .2); d = rnd(.5, 1.1) * sz; part('width:' + sz * .05 + 'px;height:' + sz * .22 + 'px;border-radius:2px;background:linear-gradient(#FFF6C8,#FFB020)', [{ transform: 'translate(-50%,-50%) rotate(' + (a * 57.3 + 90) + 'deg) translateY(0)', opacity: 1 }, { transform: 'translate(-50%,-50%) rotate(' + (a * 57.3 + 90) + 'deg) translateY(' + (-d) + 'px) scaleY(.3)', opacity: 0 }], rnd(380, 560), 'cubic-bezier(.1,.7,.3,1)'); } }
+    if (kind === 'sinish') for (i = 0; i < 11; i++) { a = rnd(0, 6.28); d = rnd(.4, 1) * sz; var w = rnd(.12, .26) * sz; part('width:' + w + 'px;height:' + w + 'px;background:' + (col === 'w' ? 'linear-gradient(135deg,#FFF,#CFC6B4)' : 'linear-gradient(135deg,#5A4A40,#120C08)') + ';clip-path:polygon(50% 0,100% ' + Math.round(rnd(40, 100)) + '%,' + Math.round(rnd(0, 30)) + '% 100%)', [{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d * .6 + 'px),calc(-50% + ' + Math.sin(a) * d * .5 + 'px)) rotate(' + rnd(-200, 200) + 'deg)', opacity: 1, offset: .45 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + (sz * .9) + 'px)) rotate(' + rnd(-500, 500) + 'deg)', opacity: 0 }], rnd(650, 900), 'linear'); }
+    if (kind === 'olov') { for (i = 0; i < 12; i++) { var fs = rnd(.25, .5) * sz, dx = rnd(-.3, .3) * sz; part('width:' + fs + 'px;height:' + fs * 1.3 + 'px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#FFF3B0,#FF9A1F 40%,#E5391B 70%,transparent 72%);filter:blur(.5px);mix-blend-mode:screen', [{ transform: 'translate(calc(-50% + ' + dx + 'px),-30%) scale(.4)', opacity: .95 }, { transform: 'translate(calc(-50% + ' + dx * 1.4 + 'px),calc(-50% - ' + rnd(.5, 1) * sz + 'px)) scale(1.1)', opacity: 0 }], rnd(500, 800), 'ease-out'); }
+      for (i = 0; i < 8; i++) part('width:3px;height:3px;border-radius:50%;background:#FFD36B;box-shadow:0 0 6px #FF9A1F', [{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + rnd(-.6, .6) * sz + 'px),calc(-50% - ' + rnd(.6, 1.3) * sz + 'px))', opacity: 0 }], rnd(700, 1100), 'ease-out'); }
+  }
+  function fxCapture(bd, sq, col) { if (!bd || !S.prefs.anim) return; var host = bd.pcEl, sz = host.clientWidth / 8, c = bd.xy(sq); fxAt(host, (c[0] + .5) * sz, (c[1] + .5) * sz, sz, (S.fx && S.fx.cap) || 'chang', col); }
+  function winFx(kind) {
+    kind = kind || (S.fx && S.fx.win) || 'konfetti'; var h = '<div class="conf ' + kind + '" aria-hidden="true">', i, r = Math.random;
+    if (kind === 'mushak') { for (var b = 0; b < 4; b++) { var bx = 15 + r() * 70, by = 10 + r() * 35, hue = Math.floor(r() * 360); for (i = 0; i < 18; i++) { var a = i / 18 * 6.283; h += '<i class="fw" style="left:' + bx.toFixed(1) + '%;top:' + by.toFixed(1) + '%;--dx:' + (Math.cos(a) * 80).toFixed(0) + 'px;--dy:' + (Math.sin(a) * 80).toFixed(0) + 'px;--d:' + (b * .45).toFixed(2) + 's;background:hsl(' + (hue + i * 4) + ' 95% 65%)"></i>'; } } }
+    else if (kind === 'lola') { for (i = 0; i < 26; i++) h += '<i class="pt" style="--x:' + (r() * 100).toFixed(1) + '%;--d:' + (r() * 1.2).toFixed(2) + 's;--r:' + Math.floor(r() * 720 - 360) + 'deg;--s:' + (r() * 60 - 30).toFixed(0) + 'px;background:' + ['#E5394B', '#FF6B8A', '#C2185B', '#FF8FA3'][i % 4] + '"></i>'; }
+    else if (kind === 'tanga') { for (i = 0; i < 30; i++) h += '<i style="--x:' + (r() * 100).toFixed(1) + '%;--d:' + (r() * 1).toFixed(2) + 's;--r:' + Math.floor(r() * 720 - 360) + 'deg">🪙</i>'; }
+    else for (i = 0; i < 26; i++) h += '<i style="--x:' + (r() * 100).toFixed(1) + '%;--d:' + (r() * .6).toFixed(2) + 's;--r:' + Math.floor(r() * 720 - 360) + 'deg">' + ['♛', '♚', '♞', '♝', '♜', '🪙'][i % 6] + '</i>';
+    return h + '</div>';
+  }
   function confetti() { var h = '<div class="conf" aria-hidden="true">'; for (var i = 0; i < 26; i++) h += '<i style="--x:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (Math.random() * .6).toFixed(2) + 's;--r:' + Math.floor(Math.random() * 720 - 360) + 'deg">' + ['♛', '♚', '♞', '♝', '♜', '🪙'][i % 6] + '</i>'; return h + '</div>'; }
+
+  /* ---------------- analysis board: any position, both sides, the engine thinking along ---------------- */
+  function analysisScreen(o) {
+    o = o || {};
+    if (location.hash !== '#analysis') { view.ana = o; location.hash = 'analysis'; return; }
+    view.ana = null;
+    playScreen({ mode: 'analysis', startFen: o.startFen || E.Pos.START, moves: o.moves || [], my: null });
+    if (o.orient && o.orient !== G.board.orient) { G.board.flip(o.orient); bars(); }
+  }
+  var anaTimer = 0;
+  function anaRun(now) {
+    clearTimeout(anaTimer); var ref = G, n = G.view == null ? G.moves.length : G.view, p = cur();
+    var box = $('#anal'); if (box) box.classList.add('busy');
+    anaTimer = setTimeout(function () {
+      if (G !== ref) return;
+      if (p.status().over) { G.board.arrows([]); var bx0 = $('#anal'); if (bx0) { bx0.classList.remove('busy'); bx0.innerHTML = ''; } return; }
+      EVAL.stop();
+      EVAL.ask({ mode: 'eval', fen: G.startFen, moves: G.moves.slice(0, n), ms: 1400 }).then(function (r) {
+        if (G !== ref || (G.view == null ? G.moves.length : G.view) !== n || r.error) return;
+        var w = p.side ? -1 : 1; G.evals[n] = { cp: (r.score || 0) * w, mate: r.mate ? r.mate * w : 0 }; showEval(n);
+        var line = [], q = p.clone(); (r.pv || []).slice(0, 8).forEach(function (u) { var m = q.fromUci(u); if (!m) return; line.push(q.san(m)); q.make(m); });
+        if (r.pv && r.pv[0]) G.board.arrows([{ f: r.pv[0].slice(0, 2), t: r.pv[0].slice(2, 4), c: 'g' }].concat(r.pv[1] ? [{ f: r.pv[1].slice(0, 2), t: r.pv[1].slice(2, 4), c: 'b' }] : []));
+        var v = r.mate ? r.mate * w : (r.score || 0) * w, sc = r.mate ? '#' + v : (v >= 0 ? '+' : '') + (v / 100).toFixed(2);
+        var bx = $('#anal'); if (bx) { bx.classList.remove('busy'); bx.innerHTML = '<span class="asc ' + (v >= 0 ? 'w' : 'b') + '">' + sc + '</span><span class="aline"><b>' + esc(t('best')) + ':</b> ' + esc(line.join(' ')) + '</span><small>' + esc(t('depth')) + ' ' + r.depth + '</small>'; }
+      });
+    }, now ? 0 : 120);
+  }
+  function anaStatus() {
+    var p = cur(), c = p.side ? 'b' : 'w', st = p.status(), el = $('#gstat');
+    $('#gtt').textContent = '🔬 ' + t('analysis');
+    var op = window.SXOP && G.startFen === E.Pos.START ? window.SXOP.name(G.sans.slice(0, G.view == null ? G.sans.length : G.view)) : null;
+    $('#gts').textContent = op ? op.name : t('analysisP');
+    if (!el) return;
+    el.className = 'gstat ana' + (st.over ? ' over' : '');
+    el.innerHTML = '<span class="dotc ' + c + '"></span><b>' + esc(st.over ? (st.result === '1/2-1/2' ? t('draw') : st.result === '1-0' ? t('whiteWins') : t('blackWins')) + ' · ' + t('r_' + st.reason) : t('sideToMove') + ': ' + (c === 'w' ? t('white') : t('black'))) + '</b>' + (p.inCheck() && !st.over ? '<em>' + esc(t('check')) + '</em>' : '');
+    if (!$('#anal')) { var a = document.createElement('div'); a.className = 'anal busy'; a.id = 'anal'; el.parentNode.insertBefore(a, el.nextSibling); }
+  }
+  function parsePgn(txt) {
+    var fen = (/\[FEN "([^"]+)"\]/.exec(txt) || [])[1] || E.Pos.START, body = txt.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\$\d+/g, ' ');
+    var p = new E.Pos(fen), out = [];
+    body.split(/\s+/).forEach(function (tok) { tok = tok.replace(/^\d+\.(\.\.)?/, '').replace(/[!?]+$/, ''); if (!tok || /^(1-0|0-1|1\/2-1\/2|\*)$/.test(tok)) return; var m = p.fromSan(tok); if (!m) throw new Error(tok); out.push(p.uci(m)); p.make(m); });
+    return { startFen: fen, moves: out };
+  }
+  function loadSheet() {
+    var d = sheet('<h3>' + esc(t('loadPos')) + '</h3><p class="sub">' + esc(t('loadP')) + '</p><textarea id="ldt" rows="5" class="ldt" spellcheck="false" placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"></textarea><div class="row2"><button class="btn" data-a="0">' + esc(t('cancel')) + '</button><button class="btn pri" data-a="1">' + esc(t('load')) + '</button></div>');
+    $('[data-a="0"]', d).onclick = function () { closeSheet(d); };
+    $('[data-a="1"]', d).onclick = function () {
+      var v = $('#ldt', d).value.trim(); if (!v) return;
+      try {
+        var o;
+        if (/^[pnbrqkPNBRQK1-8]+(\/[pnbrqkPNBRQK1-8]+){7}(\s|$)/.test(v)) { var p = new E.Pos(v); if (p.legal().length === 0 && !p.status().over) throw new Error('fen'); o = { startFen: p.fen(), moves: [] }; }
+        else o = parsePgn(v);
+        closeSheet(d); analysisScreen(o);
+      } catch (e) { toast(t('badPos')); }
+    };
+  }
 
   /* ---------------- review: every move graded by the engine ---------------- */
   function reviewGame(i) {
@@ -540,7 +654,7 @@
         pos.make(m); var mate = pos.status().reason === 'checkmate';
         var ok = u === want || (p.k !== 't' && last && mate);
         if (!ok) { pos.unmake(); bd.set(pos, { anim: true, last: lastOf() }); bd.shake(); sfx('bad'); feed(t('tryAgain'), 'bad'); if (!failed) { failed = true; rate(false); } return true; }
-        sfx(mate ? 'check' : (E.flags(m) & E.F.CAP) ? 'capture' : 'move'); bd.set(pos, { anim: true, last: [from, to], check: pos.inCheck() ? E.sqName(pos.king[pos.side]) : null, tip: mate ? E.sqName(pos.king[pos.side]) : null });
+        sfx(mate ? 'check' : (E.flags(m) & E.F.CAP) ? 'capture' : 'move'); if (E.flags(m) & E.F.CAP) fxCapture(bd, to, me === 'w' ? 'b' : 'w'); bd.set(pos, { anim: true, last: [from, to], check: pos.inCheck() ? E.sqName(pos.king[pos.side]) : null, tip: mate ? E.sqName(pos.king[pos.side]) : null });
         step++;
         if (step >= total || mate) { win(); return true; }
         feed(t('correct'), 'ok');
@@ -570,32 +684,53 @@
   /* ======================================================================= shop */
   function shopScreen(tab) {
     tab = tab || view.shopTab || 'sets'; view.shopTab = tab;
-    var items = tab === 'sets' ? PZ.setOrder.map(function (id) { return { id: id, o: PZ.sets[id], own: S.owned.sets.indexOf(id) >= 0, on: S.set === id }; }) : PZ.boardOrder.map(function (id) { return { id: id, o: PZ.boards[id], own: S.owned.boards.indexOf(id) >= 0, on: S.board === id }; });
-    var h = '<div class="shophero"><div><h2>' + esc(t('shopH')) + '</h2><p class="sub">' + esc(t('shopP')) + '</p></div><div class="bal">🪙 <b>' + S.coins + '</b></div></div>' +
-      '<div class="seg stabs"><button data-t="sets" class="' + (tab === 'sets' ? 'on' : '') + '">♞ ' + esc(t('setsT')) + '</button><button data-t="boards" class="' + (tab === 'boards' ? 'on' : '') + '">▦ ' + esc(t('boardsT')) + '</button></div><div class="shopgrid">' +
-      items.map(function (it) {
-        var prev = tab === 'sets' ? '<div class="sprev" style="--l:' + PZ.boards[S.board].l + ';--d:' + PZ.boards[S.board].d + '">' + ['wk', 'bq', 'wn', 'bn', 'wr', 'bp'].map(function (c, i) { return '<i class="' + (i % 2 === (i < 3 ? 0 : 1) ? 'l' : 'd') + '"><img alt="" loading="lazy" src="' + PZ.img(it.id, c) + '"></i>'; }).join('') + '</div>'
-          : '<div class="bprev" data-board="' + it.id + '" style="' + esc('--l:' + it.o.l + ';--d:' + it.o.d + ';--tex:' + (it.o.tex || 'none') + ';--frame:' + it.o.frame) + '">' + Array.apply(null, Array(16)).map(function (_, i) { return '<i class="' + ((Math.floor(i / 4) + i) % 2 ? 'd' : 'l') + '">' + (i === 5 ? '<img alt="" src="' + PZ.img(S.set, 'wn') + '">' : i === 10 ? '<img alt="" src="' + PZ.img(S.set, 'bq') + '">' : '') + '</i>'; }).join('') + '</div>';
-        return '<button class="item' + (it.on ? ' on' : '') + (it.own ? ' own' : '') + '" data-id="' + it.id + '">' + prev + '<span class="iname"><b>' + esc(tx(it.o.name)) + '</b>' + (it.on ? '<em class="eq">✓ ' + esc(t('equipped')) + '</em>' : it.own ? '<em>' + esc(t('equip')) + '</em>' : '<em class="price">🪙 ' + it.o.price + '</em>') + '</span></button>';
+    var nSets = PZ.setOrder.length, nBoards = PZ.boardOrder.length, h = '<div class="shophero"><div><h2>' + esc(t('shopH')) + '</h2><p class="sub">' + esc(t('shopP')) + '</p><p class="shopn">' + esc(tf('setsCount', { n: nSets })) + ' · ' + esc(tf('boardsCount', { n: nBoards })) + ' · ' + esc(t('realistic')) + '</p></div><div class="bal">🪙 <b>' + S.coins + '</b></div></div>' +
+      '<div class="seg stabs">' + [['sets', '♞', 'setsT'], ['boards', '▦', 'boardsT'], ['fx', '✨', 'fxT'], ['snd', '🔊', 'sndT']].map(function (x) { return '<button data-t="' + x[0] + '" class="' + (tab === x[0] ? 'on' : '') + '">' + x[1] + ' ' + esc(t(x[2])) + '</button>'; }).join('') + '</div>';
+    function label(own, on, price) { return on ? '<em class="eq">✓ ' + esc(t('equipped')) + '</em>' : own ? '<em>' + esc(t('equip')) + '</em>' : '<em class="price">🪙 ' + price + '</em>'; }
+    if (tab === 'sets' || tab === 'boards') {
+      var items = tab === 'sets' ? PZ.setOrder.map(function (id) { return { id: id, o: PZ.sets[id], own: S.owned.sets.indexOf(id) >= 0, on: S.set === id }; }) : PZ.boardOrder.map(function (id) { return { id: id, o: PZ.boards[id], own: S.owned.boards.indexOf(id) >= 0, on: S.board === id }; });
+      h += '<div class="shopgrid">' + items.map(function (it) {
+        var B = PZ.boards[S.board];
+        var prev = tab === 'sets' ? '<div class="sprev" style="' + esc('--l:' + B.l + ';--d:' + B.d) + '">' + ['wk', 'bq', 'wn', 'bn', 'wr', 'bp'].map(function (c, i) { return '<i class="' + (i % 2 === (i < 3 ? 0 : 1) ? 'l' : 'd') + '"><img alt="" loading="lazy" src="' + PZ.img(it.id, c) + '"></i>'; }).join('') + '</div>'
+          : '<div class="bprev" data-board="' + it.id + '" style="' + esc('--l:' + it.o.l + ';--d:' + it.o.d + ';--tex:' + (it.o.tex || 'none') + ';--texd:' + (it.o.texd || it.o.tex || 'none') + ';--frame:' + it.o.frame + ';--gloss:' + (it.o.gloss || 'none')) + '">' + Array.apply(null, Array(16)).map(function (_, i) { return '<i class="' + ((Math.floor(i / 4) + i) % 2 ? 'd' : 'l') + '" style="background-position:' + (i * 53 % 240) + 'px ' + (i * 97 % 240) + 'px">' + (i === 5 ? '<img alt="" src="' + PZ.img(S.set, 'wn') + '">' : i === 10 ? '<img alt="" src="' + PZ.img(S.set, 'bq') + '">' : '') + '</i>'; }).join('') + '</div>';
+        return '<button class="item' + (it.on ? ' on' : '') + (it.own ? ' own' : '') + '" data-id="' + it.id + '">' + prev + '<span class="iname"><b>' + esc(tx(it.o.name)) + '</b>' + label(it.own, it.on, it.o.price) + '</span></button>';
       }).join('') + '</div>';
+    } else {
+      var groups = tab === 'fx' ? [['cap', 'capFx'], ['win', 'winFx']] : [['snd', 'sndT']];
+      groups.forEach(function (g) {
+        var list = PZ.fx[g[0]];
+        h += '<h3 class="lab">' + esc(t(g[1])) + '</h3><div class="fxgrid">' + Object.keys(list).map(function (id) {
+          var o = list[id], own = S.owned[g[0]].indexOf(id) >= 0, on = S.fx[g[0]] === id;
+          return '<div class="fxi' + (on ? ' on' : '') + '"><button class="fxs" data-pv="' + g[0] + ':' + id + '" aria-label="' + esc(t('preview')) + '"><span class="fxe">' + o.icon + '</span><span class="fxplay">▶</span></button><span class="iname"><b>' + esc(tx(o.name)) + '</b>' + label(own, on, o.price) + '</span><button class="btn sm' + (on ? '' : own ? '' : ' pri') + '" data-fx="' + g[0] + ':' + id + '"' + (on ? ' disabled' : '') + '>' + (on ? '✓' : own ? esc(t('equipTxt')) : '🪙 ' + o.price) + '</button></div>';
+        }).join('') + '</div>';
+      });
+    }
     shell('shop', h);
     $$('[data-t]').forEach(function (b) { b.onclick = function () { shopScreen(b.getAttribute('data-t')); }; });
     $$('.item').forEach(function (b) { b.onclick = function () { buy(tab, b.getAttribute('data-id')); }; });
+    $$('[data-fx]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-fx').split(':'); buy(k[0], k[1]); }; });
+    $$('[data-pv]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-pv').split(':'); preview(k[0], k[1], b); }; });
+  }
+  function preview(kind, id, el) {
+    if (kind === 'snd') { var on = S.prefs.sound; S.prefs.sound = 1; ['move', 'capture', 'check'].forEach(function (x, i) { setTimeout(function () { sfx(x, id); }, i * 380); }); S.prefs.sound = on; setTimeout(function () { S.prefs.sound = on; }, 1200); return; }
+    if (kind === 'cap') { var r = el.getBoundingClientRect(); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); fxAt(el, r.width / 2, r.height / 2, r.width * .8, id, 'b'); sfx('capture'); return; }
+    if (kind === 'win') { var d = document.createElement('div'); d.className = 'fxwin'; d.innerHTML = winFx(id); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3600); }
   }
   async function buy(tab, id) {
-    var list = tab === 'sets' ? S.owned.sets : S.owned.boards, o = tab === 'sets' ? PZ.sets[id] : PZ.boards[id];
+    var isFx = tab === 'cap' || tab === 'win' || tab === 'snd';
+    var list = tab === 'sets' ? S.owned.sets : tab === 'boards' ? S.owned.boards : S.owned[tab], o = tab === 'sets' ? PZ.sets[id] : tab === 'boards' ? PZ.boards[id] : PZ.fx[tab][id];
     if (list.indexOf(id) < 0) {
       if (S.coins < o.price) { toast(tf('notEnough', { n: o.price - S.coins })); sfx('bad'); return; }
-      var big = tab === 'sets' ? '<div class="bigprev">' + ['wk', 'wq', 'wn', 'bk', 'bq', 'bn'].map(function (c) { return '<img alt="" src="' + PZ.img(id, c) + '">'; }).join('') + '</div>' : '<div class="bigprev b">' + miniFor('r3k2r/ppp2ppp/2n1bn2/3pp3/3PP3/2N1BN2/PPP2PPP/R3K2R w KQkq - 0 1', { board: id }) + '</div>';
+      var big = tab === 'sets' ? '<div class="bigprev">' + ['wk', 'wq', 'wn', 'bk', 'bq', 'bn'].map(function (c) { return '<img alt="" src="' + PZ.img(id, c) + '">'; }).join('') + '</div>' : tab === 'boards' ? '<div class="bigprev b"><div class="board" id="bpb"></div></div>' : '<div class="bigprev fx"><span>' + o.icon + '</span></div>';
       var d = sheet(big + '<h3>' + esc(tx(o.name)) + '</h3><p class="sub">' + esc(tf('buyQ', { n: tx(o.name), p: o.price })) + '</p><div class="row2"><button class="btn" data-a="0">' + esc(t('cancel')) + '</button><button class="btn pri" data-a="1">🪙 ' + o.price + ' · ' + esc(t('buy')) + '</button></div>');
+      if (tab === 'boards') { var pb = new SB.Board($('#bpb', d), { set: S.set, board: id, coords: true, anim: 0 }); pb.set(new E.Pos('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 4 5'), { anim: false, last: ['f8', 'c5'] }); }
       var yes = await new Promise(function (ok) { $$('[data-a]', d).forEach(function (b) { b.onclick = function () { closeSheet(d); ok(b.getAttribute('data-a') === '1'); }; }); d.addEventListener('click', function (e) { if (e.target === d) ok(false); }); });
       if (!yes) return;
-      S.coins -= o.price; S.buys = S.buys || {}; S.buys[tab + ':' + id] = o.price; list.push(id); toast('✨ ' + t('bought')); sfx('end');
+      S.coins -= o.price; S.buys = S.buys || {}; S.buys[(isFx ? 'fx:' : '') + tab + ':' + id] = o.price; list.push(id); toast('✨ ' + t('bought2')); sfx('end');
     }
-    if (tab === 'sets') S.set = id; else S.board = id;
-    save(); shopScreen(tab);
+    if (tab === 'sets') S.set = id; else if (tab === 'boards') S.board = id; else S.fx[tab] = id;
+    save(); shopScreen(isFx ? (tab === 'snd' ? 'snd' : 'fx') : tab);
   }
-
   /* ======================================================================= me */
   function meScreen() {
     var st = S.stats, n = st.w + st.d + st.l, pct = n ? Math.round(st.w / n * 100) : 0, CS = window.CID_SYNC, signed = CS && CS.auth && CS.auth();
@@ -606,7 +741,7 @@
       '<label class="fld"><span>' + esc(t('name')) + '</span><input id="nm" maxlength="24" value="' + esc(S.name) + '" placeholder="' + esc(myName()) + '"></label>' +
       '<div class="fld"><span>' + esc(t('lang')) + '</span><div class="seg">' + [['u', 'O‘zbekcha'], ['e', 'English'], ['r', 'Русский']].map(function (l) { return '<button data-l="' + l[0] + '" class="' + (L() === l[0] ? 'on' : '') + '">' + l[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="fld"><span>' + esc(t('anim')) + '</span><div class="seg">' + ['animOff', 'animFast', 'animNorm', 'animSlow'].map(function (k, i) { return '<button data-an="' + i + '" class="' + (S.prefs.anim === i ? 'on' : '') + '">' + esc(t(k)) + '</button>'; }).join('') + '</div></div>' +
-      [['sound', 'sound'], ['haptic', 'haptics'], ['coords', 'coords'], ['dots', 'dots'], ['autoQ', 'autoQ'], ['eval', 'evalBar'], ['rotate', 'rotate']].map(function (k) { return '<label class="tgl"><span><b>' + esc(t(k[1])) + '</b></span><input type="checkbox" data-pf="' + k[0] + '"' + (S.prefs[k[0]] ? ' checked' : '') + '><i></i></label>'; }).join('') + '</div>' +
+      [['sound', 'sound'], ['haptic', 'haptics'], ['coords', 'coords'], ['dots', 'dots'], ['premove', 'premove'], ['autoQ', 'autoQ'], ['eval', 'evalBar'], ['rotate', 'rotate']].map(function (k) { return '<label class="tgl"><span><b>' + esc(t(k[1])) + '</b></span><input type="checkbox" data-pf="' + k[0] + '"' + (S.prefs[k[0]] ? ' checked' : '') + '><i></i></label>'; }).join('') + '</div>' +
       '<div class="card cid' + (signed ? ' on' : '') + '"><b>c-ID</b><p>' + esc(signed ? t('cidOn') : t('cidOff')) + '</p>' + (signed ? '' : '<button class="btn pri" id="cidin">' + esc(t('cidBtn')) + '</button>') + '</div>' +
       '<button class="btn ghost danger-t" id="rst">' + esc(t('resetAll')) + '</button>';
     shell('me', h);
@@ -624,7 +759,7 @@
     if (NET.p) return NET.p;
     NET.p = new Promise(function (ok, no) {
       function need(src) { return new Promise(function (a, b) { var s = document.createElement('script'); s.src = src; s.onload = a; s.onerror = b; document.head.appendChild(s); }); }
-      (window.supabase ? Promise.resolve() : need('../assets/js/vendor/supabase.js?v=2120')).then(function () { return window.ClivoDB ? null : need('../clivo/clivo-db.js?v=8'); })
+      (window.supabase ? Promise.resolve() : need('../assets/js/vendor/supabase.js?v=2120')).then(function () { return window.ClivoDB ? null : need('../clivo/clivo-db.js?v=9'); })
         .then(function () { return window.ClivoDB.start(); }).then(function () { window.ClivoDB.live(); NET.ready = true; ok(window.ClivoDB); }).catch(function (e) { NET.p = null; no(e); });
     });
     return NET.p;

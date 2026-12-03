@@ -1,6 +1,6 @@
 /* Clivo service worker: the app shell opens instantly and offline; messages always come from the network */
-var CACHE = 'clivo-v15';
-var SHELL = ['./', 'index.html', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', 'clivo.css?v=11', 'settings.js?v=5', 'i18n.js?v=3', 'i18n2.js?v=8', 'ui.js?v=4', 'voice.js?v=2', 'games.js?v=2', 'clivo-db.js?v=8', 'power.js?v=3', 'clivo.js?v=14', '../hisob/tasks.js?v=1', '../assets/js/vendor/supabase.js?v=2120', '../assets/js/cidsync.js?v=17', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
+var CACHE = 'clivo-v16';
+var SHELL = ['./', 'index.html', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', 'clivo.css?v=12', 'settings.js?v=5', 'i18n.js?v=3', 'i18n2.js?v=8', 'ui.js?v=4', 'voice.js?v=2', 'games.js?v=2', 'clivo-db.js?v=9', 'power.js?v=4', 'call.js?v=1', 'clivo.js?v=15', '../hisob/tasks.js?v=1', '../assets/js/vendor/supabase.js?v=2120', '../assets/js/cidsync.js?v=18', 'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('clivo-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

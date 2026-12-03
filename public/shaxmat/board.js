@@ -19,14 +19,15 @@
     var h = '', coords = this.o.coords !== false;
     for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) {
       var n = this.nameAt(x, y), light = (n.charCodeAt(0) - 97 + n.charCodeAt(1) - 49) % 2 === 1;
-      h += '<div class="sq ' + (light ? 'l' : 'd') + '" data-s="' + n + '">' + (coords && x === 0 ? '<i class="cr">' + n[1] + '</i>' : '') + (coords && y === 7 ? '<i class="cf">' + n[0] + '</i>' : '') + '</div>';
+      var fi = n.charCodeAt(0) - 97, ri = n.charCodeAt(1) - 49;
+      h += '<div class="sq ' + (light ? 'l' : 'd') + '" data-s="' + n + '" style="background-position:' + ((fi * 97 + ri * 41) % 240) + 'px ' + ((fi * 59 + ri * 113) % 240) + 'px">' + (coords && x === 0 ? '<i class="cr">' + n[1] + '</i>' : '') + (coords && y === 7 ? '<i class="cf">' + n[0] + '</i>' : '') + '</div>';
     }
     this.sqEl.innerHTML = h; this.sq = {}; var self = this; Array.prototype.forEach.call(this.sqEl.children, function (e) { self.sq[e.getAttribute('data-s')] = e; });
     this.applyMarks();
   };
   BP.theme = function (set, board) {
     this.setId = set || this.setId || 'klassik'; var B = G.SXP.boards[board || this.boardId || 'yongoq'] || G.SXP.boards.yongoq; this.boardId = board || this.boardId || 'yongoq';
-    var s = this.el.style; s.setProperty('--l', B.l); s.setProperty('--d', B.d); s.setProperty('--tex', B.tex || 'none'); s.setProperty('--frame', B.frame); s.setProperty('--hl', B.hl);
+    var s = this.el.style; s.setProperty('--l', B.l); s.setProperty('--d', B.d); s.setProperty('--tex', B.tex || 'none'); s.setProperty('--texd', B.texd || B.tex || 'none'); s.setProperty('--gloss', B.gloss || 'none'); s.setProperty('--frame', B.frame); s.setProperty('--hl', B.hl);
     this.el.setAttribute('data-board', this.boardId);
     var self = this; Object.keys(this.pieces).forEach(function (k) { var p = self.pieces[k]; p.el.firstChild.src = G.SXP.img(self.setId, p.code); });
   };
@@ -55,17 +56,18 @@
   };
   BP.applyMarks = function () {
     var self = this; if (!this.sq) return;
-    Object.keys(this.sq).forEach(function (n) { var e = self.sq[n]; e.classList.remove('last', 'sel', 'chk', 'mv', 'cap', 'mk', 'hint'); });
+    Object.keys(this.sq).forEach(function (n) { var e = self.sq[n]; e.classList.remove('last', 'sel', 'chk', 'mv', 'cap', 'mk', 'hint', 'pre'); });
     if (this.last) this.last.forEach(function (n) { if (self.sq[n]) self.sq[n].classList.add('last'); });
     if (this.check && this.sq[this.check]) this.sq[this.check].classList.add('chk');
     if (this.sel) this.sq[this.sel].classList.add('sel');
     this.tg.forEach(function (t) { if (self.sq[t.to]) self.sq[t.to].classList.add(t.cap ? 'cap' : 'mv'); });
     Object.keys(this.marks).forEach(function (n) { if (self.sq[n]) self.sq[n].classList.add('mk'); });
     if (this.hintSq && this.sq[this.hintSq]) this.sq[this.hintSq].classList.add('hint');
+    if (this.pre) this.pre.forEach(function (n) { if (self.sq[n]) self.sq[n].classList.add('pre'); });
   };
   BP.select = function (n) { this.sel = n; this.tg = this.o.targets ? this.o.targets(n) : []; this.applyMarks(); };
   BP.unselect = function () { this.sel = null; this.tg = []; this.applyMarks(); };
-  BP.at = function (e) { var r = this.el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? null : this.nameAt(x, y); };
+  BP.at = function (e) { var r = this.sqEl.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); return x < 0 || y < 0 || x > 7 || y > 7 ? null : this.nameAt(x, y); };
   BP.bind = function () {
     var self = this, el = this.el, drag = null, arrow = null;
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -87,7 +89,7 @@
     el.addEventListener('pointermove', function (e) {
       if (!drag) return;
       if (!drag.on && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 4) return;
-      var r = el.getBoundingClientRect(), sz = r.width / 8;
+      var r = self.pcEl.getBoundingClientRect(), sz = r.width / 8;
       if (!drag.on) { drag.on = true; drag.p.el.classList.add('drag', 'na'); }
       drag.p.el.style.transform = 'translate(' + (e.clientX - r.left - sz / 2) + 'px,' + (e.clientY - r.top - sz * 0.62) + 'px)';
       var over = self.at(e); if (over !== self.over) { if (self.over && self.sq[self.over]) self.sq[self.over].classList.remove('ov'); self.over = over; if (over && self.sq[over] && self.tg.some(function (t) { return t.to === over; })) self.sq[over].classList.add('ov'); }
@@ -134,6 +136,7 @@
     });
     this.arEl.innerHTML = h;
   };
+  BP.premove = function (list) { this.pre = list || null; this.applyMarks(); };
   BP.hint = function (sq) { this.hintSq = sq; this.applyMarks(); };
   BP.shake = function () { this.el.classList.remove('shk'); void this.el.offsetWidth; this.el.classList.add('shk'); };
 
@@ -146,7 +149,7 @@
       var code = ch ? (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase() : '';
       h += '<i class="' + (light ? 'l' : 'd') + (last.indexOf(n) >= 0 ? ' last' : '') + '">' + (code ? '<img alt="" src="' + G.SXP.img(set, code) + '">' : '') + '</i>';
     }
-    return '<div class="mini" style="--l:' + B.l + ';--d:' + B.d + ';--frame:' + B.frame + ';--hl:' + B.hl + '">' + h + '</div>';
+    return '<div class="mini" style="' + ('--l:' + B.l + ';--d:' + B.d + ';--frame:' + B.frame + ';--hl:' + B.hl + ';--tex:' + (B.tex || 'none') + ';--texd:' + (B.texd || B.tex || 'none')).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + h + '</div>';
   }
   G.SXB = { Board: Board, mini: mini };
 })(window);

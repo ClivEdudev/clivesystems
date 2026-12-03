@@ -38,53 +38,121 @@
     k: ['.....##.....', '....####....', '.....##.....', '..########..', '..########..', '...######...', '....####....', '....####....', '...######...', '..########..', '..########..', '............']
   };
 
-  /* ---- materials ---- */
+  /* ---- materials ----
+     A set is a material for White and one for Black. Most sets are lit like real objects: an SVG lighting filter
+     bevels the silhouette (light from the top left), a sheen strip catches the light, and a texture is drawn
+     into the body (wood grain, marble veins, brushed metal, stone clouds, glaze). */
   function M(o) { return o; }
   var SETS = {
-    klassik: { name: { u: 'Klassik', e: 'Classic', r: 'Классика' }, price: 0,
-      w: M({ g: ['#FFF8E8', '#F3E2BE', '#C9A877'], line: '#5C4426', sheen: .55 }), b: M({ g: ['#6A5444', '#3A2C22', '#140E0A'], line: '#050302', sheen: .28 }) },
+    klassik: { name: { u: 'Shamshod va qora daraxt', e: 'Boxwood & ebony', r: 'Самшит и эбен' }, price: 0, tex: 'wood',
+      w: M({ g: ['#F6E2B8', '#E3C38C', '#A97C45'], line: '#6B4A22', sheen: .35, grain: '#8A5A26', ga: .5 }), b: M({ g: ['#4A3426', '#24170F', '#0B0604'], line: '#050302', sheen: .22, grain: '#000', ga: .55 }) },
     tekis: { name: { u: 'Tekis', e: 'Flat', r: 'Плоские' }, price: 0, flat: true,
       w: M({ g: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], line: '#222', sheen: 0 }), b: M({ g: ['#2A2A2E', '#2A2A2E', '#2A2A2E'], line: '#000', sheen: 0, lineIn: '#888' }) },
-    marmar: { name: { u: 'Marmar', e: 'Marble', r: 'Мрамор' }, price: 300, veins: true,
-      w: M({ g: ['#FFFFFF', '#ECEAE6', '#B9B5AE'], line: '#5E5A55', sheen: .6, vein: '#9A958E' }), b: M({ g: ['#3D5249', '#1E2B26', '#08100D'], line: '#020504', sheen: .35, vein: '#7FA394' }) },
+    atirgul: { name: { u: 'Zarang va atirgul daraxti', e: 'Maple & rosewood', r: 'Клён и палисандр' }, price: 350, tex: 'wood',
+      w: M({ g: ['#FBEBCB', '#EED3A2', '#B98C55'], line: '#7A5428', sheen: .4, grain: '#A0703C', ga: .35 }), b: M({ g: ['#8A3A22', '#5A1E10', '#250A04'], line: '#1A0602', sheen: .3, grain: '#1A0502', ga: .6 }) },
+    marmar: { name: { u: 'Marmar', e: 'Marble', r: 'Мрамор' }, price: 300, tex: 'marble',
+      w: M({ g: ['#FFFFFF', '#EEECE8', '#B9B5AE'], line: '#6E6A65', sheen: .6, vein: '#8E8A84' }), b: M({ g: ['#3D5249', '#1E2B26', '#08100D'], line: '#020504', sheen: .4, vein: '#9CC2B2' }) },
+    suyak: { name: { u: 'Suyak va qora daraxt', e: 'Bone & ebony', r: 'Кость и эбен' }, price: 550, tex: 'bone',
+      w: M({ g: ['#FFFBEF', '#F1E6CC', '#C2B08A'], line: '#7D6A47', sheen: .5, grain: '#B79E6E', ga: .3 }), b: M({ g: ['#2E2620', '#16110D', '#050302'], line: '#000', sheen: .3, grain: '#000', ga: .45 }) },
     shisha: { name: { u: 'Shisha', e: 'Glass', r: 'Стекло' }, price: 400, glass: true,
       w: M({ g: ['rgba(255,255,255,.92)', 'rgba(220,240,255,.62)', 'rgba(150,200,240,.55)'], line: '#7FB2DA', sheen: .9 }), b: M({ g: ['rgba(120,70,160,.85)', 'rgba(60,20,100,.78)', 'rgba(25,5,50,.85)'], line: '#C9A8FF', sheen: .7 }) },
+    piksel: { name: { u: 'Piksel', e: 'Pixel', r: 'Пиксели' }, price: 450, pixel: true,
+      w: M({ g: ['#FFFFFF'], line: '#1B1B2B', fill: '#FFFDF6', shade: '#D8CDB4' }), b: M({ g: ['#000'], line: '#F2E6C9', fill: '#3A2F5C', shade: '#231C3B' }) },
     neon: { name: { u: 'Neon', e: 'Neon', r: 'Неон' }, price: 500, neon: true,
       w: M({ g: ['#08222B', '#061A20', '#03090C'], line: '#4BF2FF', sheen: .15, glow: '#4BF2FF' }), b: M({ g: ['#2A0822', '#1E0518', '#0A0208'], line: '#FF4FD8', sheen: .15, glow: '#FF4FD8' }) },
-    oltin: { name: { u: 'Oltin va kumush', e: 'Gold & silver', r: 'Золото и серебро' }, price: 600, metal: true,
-      w: M({ g: ['#FFFFFF', '#D8DDE3', '#8C96A1'], line: '#4F5862', sheen: .8, bands: ['#F7F9FB', '#A8B1BB', '#E9EDF1', '#7A848F'] }), b: M({ g: ['#FFE9A8', '#E0AE3C', '#7A5212'], line: '#4B3008', sheen: .7, bands: ['#FFF1C2', '#C8901E', '#F4CF6B', '#8A5D10'] }) },
+    bronza: { name: { u: 'Bronza va qalay', e: 'Bronze & pewter', r: 'Бронза и олово' }, price: 650, tex: 'brushed', spec: 1.6,
+      w: M({ g: ['#F0F2F2', '#B9BFC2', '#5E666B'], line: '#3B4246', sheen: .7, grain: '#2A2F33', ga: .35 }), b: M({ g: ['#E3A867', '#A8662C', '#4A2509'], line: '#2B1404', sheen: .65, grain: '#2B1404', ga: .4 }) },
+    oltin: { name: { u: 'Oltin va kumush', e: 'Gold & silver', r: 'Золото и серебро' }, price: 600, metal: true, tex: 'brushed', spec: 1.8,
+      w: M({ g: ['#FFFFFF', '#D8DDE3', '#8C96A1'], line: '#4F5862', sheen: .8, grain: '#4F5862', ga: .25, bands: ['#F7F9FB', '#A8B1BB', '#E9EDF1', '#7A848F'] }), b: M({ g: ['#FFE9A8', '#E0AE3C', '#7A5212'], line: '#4B3008', sheen: .7, grain: '#4B3008', ga: .3, bands: ['#FFF1C2', '#C8901E', '#F4CF6B', '#8A5D10'] }) },
+    rishton: { name: { u: 'Rishton sopoli', e: 'Rishtan ceramic', r: 'Риштанская керамика' }, price: 700, tex: 'glaze', spec: 1.5,
+      w: M({ g: ['#FFFFFF', '#F3F1EA', '#C9C3B4'], line: '#6F6A5C', sheen: .8, motif: '#1E6FB8', motif2: '#2AA7A0' }), b: M({ g: ['#2D8FD0', '#155C9A', '#082A4D'], line: '#04182C', sheen: .7, motif: '#F4F1E6', motif2: '#E9B44C' }) },
+    nefrit: { name: { u: 'Nefrit va oniks', e: 'Jade & onyx', r: 'Нефрит и оникс' }, price: 850, tex: 'stone', spec: 1.3,
+      w: M({ g: ['#BFF0D2', '#6FC496', '#2C7A52'], line: '#1D4A33', sheen: .7, cloud: '#E9FFF2', ca: .55 }), b: M({ g: ['#4A4A52', '#1C1C22', '#050507'], line: '#000', sheen: .55, cloud: '#8C8C99', ca: .45 }) },
+    kristall: { name: { u: 'Billur va dud', e: 'Crystal & smoke', r: 'Хрусталь и дым' }, price: 950, glass: true, facets: true, spec: 2,
+      w: M({ g: ['rgba(255,255,255,.96)', 'rgba(232,244,255,.7)', 'rgba(170,205,235,.6)'], line: '#9CC4E4', sheen: 1 }), b: M({ g: ['rgba(110,110,120,.92)', 'rgba(55,55,65,.85)', 'rgba(15,15,20,.9)'], line: '#C8CCD8', sheen: .85 }) },
     samarqand: { name: { u: 'Samarqand', e: 'Samarkand', r: 'Самарканд' }, price: 800, tiles: true,
       w: M({ g: ['#FFFDF5', '#F1E6CE', '#CBB58A'], line: '#7A5A22', sheen: .5, motif: '#1E8FC6', trim: '#D6A53A' }), b: M({ g: ['#2C7FC0', '#174E86', '#0A2447'], line: '#061630', sheen: .45, motif: '#F2C35B', trim: '#F2C35B' }) },
     kosmik: { name: { u: 'Koinot', e: 'Cosmos', r: 'Космос' }, price: 900, stars: true,
       w: M({ g: ['#FFFFFF', '#CFE0FF', '#7C8FD6'], line: '#3B4A8C', sheen: .7, star: '#FFFFFF' }), b: M({ g: ['#5B2C9A', '#2A1250', '#0B0420'], line: '#0B0420', sheen: .45, star: '#FFE9A8' }) },
-    piksel: { name: { u: 'Piksel', e: 'Pixel', r: 'Пиксели' }, price: 450, pixel: true,
-      w: M({ g: ['#FFFFFF'], line: '#1B1B2B', fill: '#FFFDF6', shade: '#D8CDB4' }), b: M({ g: ['#000'], line: '#F2E6C9', fill: '#3A2F5C', shade: '#231C3B' }) },
-    bori: { name: { u: 'Bo‘ri', e: 'Wolf', r: 'Волк' }, price: 1200, wolf: true,
-      w: M({ g: ['#F4F6FA', '#C9D0DC', '#7C879A'], line: '#2E3646', sheen: .7, eyes: '#4A6CFF' }), b: M({ g: ['#3A3A44', '#17171D', '#050507'], line: '#000', sheen: .4, eyes: '#FFB020' }) }
+    bori: { name: { u: 'Bo‘ri', e: 'Wolf', r: 'Волк' }, price: 1200, wolf: true, tex: 'fur',
+      w: M({ g: ['#F4F6FA', '#C9D0DC', '#7C879A'], line: '#2E3646', sheen: .6, eyes: '#4A6CFF', grain: '#5A6478', ga: .35 }), b: M({ g: ['#3A3A44', '#17171D', '#050507'], line: '#000', sheen: .4, eyes: '#FFB020', grain: '#000', ga: .45 }) },
+    lazurit: { name: { u: 'Lojuvard va oltin', e: 'Lapis & gold', r: 'Лазурит и золото' }, price: 1500, tex: 'lapis', spec: 1.7,
+      w: M({ g: ['#FFF3C4', '#E9BE4E', '#8A5C10'], line: '#4B3008', sheen: .8, grain: '#5C3B08', ga: .25, metalw: true }), b: M({ g: ['#3C63D6', '#1D3A9A', '#0A1548'], line: '#050B26', sheen: .55, cloud: '#6E8EF0', ca: .5, fleck: '#F6D27A' }) }
   };
-  var ORDER = ['klassik', 'tekis', 'marmar', 'shisha', 'piksel', 'neon', 'oltin', 'samarqand', 'kosmik', 'bori'];
+  var ORDER = ['klassik', 'tekis', 'marmar', 'atirgul', 'shisha', 'piksel', 'neon', 'suyak', 'oltin', 'bronza', 'rishton', 'samarqand', 'nefrit', 'kosmik', 'kristall', 'bori', 'lazurit'];
+
+  /* textures drawn inside a piece (all in the 100 × 100 grid) */
+  function texture(kind, m, id, white) {
+    var seed = (id.length * 7 + id.charCodeAt(id.length - 1)) % 97;
+    var col = function (hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+    var f = '', layer = '';
+    function noise(fid, type, freq, oct, c, ka, kb) { var k = col(c); return '<filter id="' + fid + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="' + type + '" baseFrequency="' + freq + '" numOctaves="' + oct + '" seed="' + seed + '"/><feColorMatrix values="0 0 0 0 ' + k[0].toFixed(3) + ' 0 0 0 0 ' + k[1].toFixed(3) + ' 0 0 0 0 ' + k[2].toFixed(3) + ' ' + ka + ' 0 0 0 ' + kb + '"/></filter>'; }
+    if (kind === 'wood' || kind === 'bone' || kind === 'fur') {
+      var fr = kind === 'wood' ? '.012 .19' : kind === 'bone' ? '.004 .5' : '.08 .6';
+      f += noise('x' + id, 'fractalNoise', fr, kind === 'wood' ? 4 : 3, m.grain, (2.6 * m.ga).toFixed(2), (-1.15 * m.ga).toFixed(2));
+      if (kind === 'wood') f += noise('y' + id, 'turbulence', '.05 .5', 2, m.grain, (1.4 * m.ga).toFixed(2), '0');
+      layer = '<rect width="100" height="100" filter="url(#x' + id + ')"/>' + (kind === 'wood' ? '<rect width="100" height="100" filter="url(#y' + id + ')" opacity=".5"/>' : '');
+    } else if (kind === 'marble') {
+      f += noise('x' + id, 'turbulence', '.028', 5, m.vein, '-5.5', '1.35');
+      f += noise('y' + id, 'fractalNoise', '.06', 3, m.vein, '1.2', '-.45');
+      layer = '<rect width="100" height="100" filter="url(#x' + id + ')" opacity=".75"/><rect width="100" height="100" filter="url(#y' + id + ')" opacity=".4"/>';
+    } else if (kind === 'brushed') {
+      f += noise('x' + id, 'fractalNoise', '.9 .012', 2, m.grain, (1.6 * m.ga).toFixed(2), (-.55 * m.ga).toFixed(2));
+      layer = '<rect width="100" height="100" filter="url(#x' + id + ')"/>';
+    } else if (kind === 'stone') {
+      f += noise('x' + id, 'fractalNoise', '.045', 4, m.cloud, (2.2 * m.ca).toFixed(2), (-.85 * m.ca).toFixed(2));
+      f += noise('y' + id, 'turbulence', '.035', 4, '#000000', '-3', '.9');
+      layer = '<rect width="100" height="100" filter="url(#x' + id + ')"/><rect width="100" height="100" filter="url(#y' + id + ')" opacity=".22"/>';
+    } else if (kind === 'lapis') {
+      if (m.metalw) { f += noise('x' + id, 'fractalNoise', '.9 .012', 2, m.grain, (1.6 * m.ga).toFixed(2), (-.55 * m.ga).toFixed(2)); layer = '<rect width="100" height="100" filter="url(#x' + id + ')"/>'; }
+      else {
+        f += noise('x' + id, 'fractalNoise', '.05', 4, m.cloud, (2 * m.ca).toFixed(2), (-.8 * m.ca).toFixed(2));
+        f += '<filter id="y' + id + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="1" seed="' + seed + '"/><feColorMatrix values="0 0 0 0 .96 0 0 0 0 .82 0 0 0 0 .48 9 0 0 0 -6.4"/></filter>';
+        layer = '<rect width="100" height="100" filter="url(#x' + id + ')"/><rect width="100" height="100" filter="url(#y' + id + ')"/>';
+      }
+    } else if (kind === 'glaze') {
+      layer = '<g fill="none" stroke-linecap="round"><path d="M18 74C30 70 40 78 50 74S70 70 82 74" stroke="' + m.motif + '" stroke-width="2.4"/><path d="M18 66H82" stroke="' + m.motif2 + '" stroke-width="1.4"/>' +
+        [[50, 58], [40, 64], [60, 64], [50, 30]].map(function (p) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ')" stroke="' + m.motif + '" stroke-width="1.3"><path d="M0-4.5C2.4-2 2.4 2 0 4.5C-2.4 2-2.4-2 0-4.5Z"/><path d="M-4.5 0C-2-2.4 2-2.4 4.5 0C2 2.4-2 2.4-4.5 0Z"/></g>'; }).join('') +
+        '<path d="M26 86C38 82 62 82 74 86" stroke="' + m.motif + '" stroke-width="1.6"/></g>';
+    }
+    return { defs: f, layer: layer };
+  }
+  function litFilter(id, spec) {
+    var sc = spec || 1;
+    return '<filter id="L' + id + '" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="2.3" result="b"/>' +
+      '<feSpecularLighting in="b" surfaceScale="3.4" specularConstant="' + (.75 * sc).toFixed(2) + '" specularExponent="' + Math.round(14 + 10 * sc) + '" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting>' +
+      '<feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/>' +
+      '<feDiffuseLighting in="b" surfaceScale="3.4" diffuseConstant="1.18" lighting-color="#ffffff" result="df"><feDistantLight azimuth="225" elevation="56"/></feDiffuseLighting>' +
+      '<feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" k2=".12" k3="0" k4="0" result="lit"/>' +
+      '<feComposite in="lit" in2="sp2" operator="arithmetic" k1="0" k2="1" k3="' + (.55 * sc).toFixed(2) + '" k4="0" result="o"/>' +
+      '<feComposite in="o" in2="SourceAlpha" operator="in"/></filter>';
+  }
 
   function svgPiece(setId, code) {
     var set = SETS[setId] || SETS.klassik, c = code[0], t = code[1], m = set[c], id = setId + code;
     if (set.pixel) return pixel(m, t);
-    var sh = set.wolf && t === 'n' ? WOLF : S[t];
-    var defs = '<linearGradient id="g' + id + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + m.g[2] + '"/><stop offset=".38" stop-color="' + m.g[0] + '"/><stop offset=".62" stop-color="' + m.g[1] + '"/><stop offset="1" stop-color="' + m.g[2] + '"/></linearGradient>' +
-      '<linearGradient id="v' + id + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
-      '<linearGradient id="h' + id + '" x1="0" x2="1"><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".33" stop-color="#fff" stop-opacity="' + (m.sheen || 0) + '"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<radialGradient id="s' + id + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+    var sh = set.wolf && t === 'n' ? WOLF : S[t], lit = !set.flat && !set.neon;
+    var defs = '<linearGradient id="g' + id + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' + m.g[2] + '"/><stop offset=".3" stop-color="' + m.g[0] + '"/><stop offset=".58" stop-color="' + m.g[1] + '"/><stop offset=".86" stop-color="' + m.g[2] + '"/><stop offset="1" stop-color="' + m.g[1] + '"/></linearGradient>' +
+      '<linearGradient id="v' + id + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>' +
+      '<linearGradient id="h' + id + '" x1="0" x2="1"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".31" stop-color="#fff" stop-opacity="' + (m.sheen || 0) + '"/><stop offset=".36" stop-color="#fff" stop-opacity="' + ((m.sheen || 0) * .6).toFixed(2) + '"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/><stop offset=".95" stop-color="#fff" stop-opacity="' + ((m.sheen || 0) * .25).toFixed(2) + '"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="s' + id + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".6" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
       '<clipPath id="c' + id + '"><path d="' + sh.body + '"/></clipPath>';
     var fill = 'url(#g' + id + ')';
     if (m.bands) { defs += '<linearGradient id="m' + id + '" x1="0" x2="1" y1="0" y2=".35"><stop offset="0" stop-color="' + m.bands[3] + '"/><stop offset=".25" stop-color="' + m.bands[0] + '"/><stop offset=".45" stop-color="' + m.bands[1] + '"/><stop offset=".62" stop-color="' + m.bands[2] + '"/><stop offset="1" stop-color="' + m.bands[3] + '"/></linearGradient>'; fill = 'url(#m' + id + ')'; }
     var extra = '';
-    if (set.veins) extra += '<g clip-path="url(#c' + id + ')" fill="none" stroke="' + m.vein + '" stroke-opacity=".55" stroke-linecap="round"><path stroke-width="1" d="M20 30C35 38 42 30 55 44S70 60 85 58"/><path stroke-width=".7" d="M30 60C40 54 48 66 58 62S72 72 80 80"/><path stroke-width=".6" d="M40 10C44 22 52 20 56 32"/></g>';
+    if (set.tex) { var tx = texture(set.tex, m, id, c === 'w'); defs += tx.defs; extra += '<g clip-path="url(#c' + id + ')">' + tx.layer + '</g>'; }
     if (set.tiles) extra += '<g clip-path="url(#c' + id + ')"><path d="M18 75H82M18 66H82" stroke="' + m.trim + '" stroke-width="2"/>' + [[50, 60], [36, 69], [64, 69], [50, 86], [50, 30]].map(function (p) { return '<path transform="translate(' + p[0] + ' ' + p[1] + ')" d="M0-4L1.2-1.2L4 0L1.2 1.2L0 4L-1.2 1.2L-4 0L-1.2-1.2Z" fill="' + m.motif + '"/>'; }).join('') + '</g>';
     if (set.stars) extra += '<g clip-path="url(#c' + id + ')" fill="' + m.star + '">' + [[38, 30, 1], [60, 22, 1.4], [44, 60, .9], [57, 70, 1.2], [33, 76, .8], [66, 50, .9], [50, 44, .7], [28, 88, .8], [72, 86, 1]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>'; }).join('') + '</g>';
+    if (set.facets) extra += '<g clip-path="url(#c' + id + ')" fill="#fff"><path d="M30 20L46 34L40 60Z" opacity=".22"/><path d="M58 18L70 40L54 52Z" opacity=".14"/><path d="M36 64L50 74L30 80Z" opacity=".18"/><path d="M60 62L72 80L52 78Z" opacity=".1"/><path d="M42 8L56 14L48 30Z" opacity=".3"/></g>';
     var glow = m.glow ? '<filter id="f' + id + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '';
-    var lw = set.flat ? 2.4 : 1.6;
-    var body = '<ellipse cx="50" cy="95.5" rx="34" ry="4.2" fill="url(#s' + id + ')"/>' +
-      '<path d="' + sh.body + '" fill="' + fill + '" stroke="' + m.line + '" stroke-width="' + lw + '" stroke-linejoin="round"' + (glow ? ' filter="url(#f' + id + ')"' : '') + '/>' +
-      (set.flat ? '' : '<path d="' + sh.body + '" fill="url(#v' + id + ')"/><path d="' + sh.body + '" fill="url(#h' + id + ')"/>') + extra +
-      '<path d="' + sh.lines + '" fill="none" stroke="' + (m.lineIn || m.line) + '" stroke-opacity="' + (set.flat ? 1 : .55) + '" stroke-width="' + (set.flat ? 1.8 : 1.2) + '" stroke-linecap="round"/>' +
+    if (lit) defs += litFilter(id, set.spec || (set.glass ? 1.6 : 1));
+    var lw = set.flat ? 2.4 : lit ? 1.15 : 1.6;
+    var inner = '<path d="' + sh.body + '" fill="' + fill + '"/>' + (set.flat ? '' : '<path d="' + sh.body + '" fill="url(#v' + id + ')"/>') + extra + (set.flat ? '' : '<path d="' + sh.body + '" fill="url(#h' + id + ')"/>');
+    var body = '<ellipse cx="50" cy="95.6" rx="35" ry="4.4" fill="url(#s' + id + ')"/>' +
+      (lit ? '<g filter="url(#L' + id + ')">' + inner + '</g>' : '<g' + (glow ? ' filter="url(#f' + id + ')"' : '') + '>' + inner + '</g>') +
+      '<path d="' + sh.body + '" fill="none" stroke="' + m.line + '" stroke-opacity="' + (lit ? .7 : 1) + '" stroke-width="' + lw + '" stroke-linejoin="round"/>' +
+      '<path d="' + sh.lines + '" fill="none" stroke="' + (m.lineIn || m.line) + '" stroke-opacity="' + (set.flat ? 1 : lit ? .4 : .55) + '" stroke-width="' + (set.flat ? 1.8 : 1.1) + '" stroke-linecap="round"/>' +
       (sh.slit ? '<path d="' + sh.slit + '" stroke="' + m.line + '" stroke-width="2.6" stroke-linecap="round"/>' : '') +
       (sh.eye ? '<path d="' + sh.eye + '" fill="' + (m.eyes || m.line) + '"/>' : '') + (sh.nose ? '<path d="' + sh.nose + '" fill="' + m.line + '" fill-opacity=".8"/>' : '');
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>' + defs + glow + '</defs>' + body + '</svg>';
@@ -98,23 +166,45 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" shape-rendering="crispEdges">' + r + '</svg>';
   }
   var cache = {};
-  function img(setId, code) { var k = setId + code; return cache[k] || (cache[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgPiece(setId, code))); }
+  function img(setId, code) { if (!SETS[setId]) setId = 'klassik'; var k = setId + code; return cache[k] || (cache[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgPiece(setId, code))); }
 
-  /* ---- boards: two square colours, a texture and the frame ---- */
-  var NOISE = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
-  var GRAIN = 'repeating-linear-gradient(92deg,rgba(0,0,0,.05) 0 2px,rgba(255,255,255,.03) 2px 5px,rgba(0,0,0,.035) 5px 9px)';
+  /* ---- boards ----
+     l / d: square colours; tex / texd: what is drawn on light / dark squares (real wood runs a different way on
+     each colour, and every square gets its own slice of the grain); gloss: the lacquer reflection over the board. */
+  function svgUrl(s) { return 'url("data:image/svg+xml;utf8,' + s.replace(/#/g, '%23').replace(/"/g, "'") + '")'; }
+  function turb(w, h, type, freq, oct, seed, rgb, ka, kb) { return svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><filter id="n"><feTurbulence type="' + type + '" baseFrequency="' + freq + '" numOctaves="' + oct + '" seed="' + seed + '" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 ' + rgb[0] + ' 0 0 0 0 ' + rgb[1] + ' 0 0 0 0 ' + rgb[2] + ' ' + ka + ' 0 0 0 ' + kb + '"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>'); }
+  function wood(dir, rgb, k, seed) { return dir === 'h' ? turb(240, 240, 'fractalNoise', '.004 .07', 4, seed, rgb, k, -k * .42) + ',' + turb(240, 240, 'turbulence', '.02 .3', 2, seed + 3, rgb, k * .6, 0) : turb(240, 240, 'fractalNoise', '.07 .004', 4, seed, rgb, k, -k * .42) + ',' + turb(240, 240, 'turbulence', '.3 .02', 2, seed + 3, rgb, k * .6, 0); }
+  function marbleT(rgb, k, seed) { return turb(320, 320, 'turbulence', '.012', 5, seed, rgb, -k * 5, k * 1.4) + ',' + turb(200, 200, 'fractalNoise', '.03', 3, seed + 1, rgb, k, -k * .4); }
+  var NOISE = svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>");
+  var LAC = 'linear-gradient(125deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.07) 72%,rgba(255,255,255,0) 84%)';
+  var BROWN = [.25, .13, .05], DARK = [.1, .05, .02];
+  function woodFrame(a, b, seed) { return wood('h', DARK, .7, seed) + ',linear-gradient(135deg,' + a + ',' + b + ')'; }
   var BOARDS = {
-    yongoq: { name: { u: 'Yong‘oq', e: 'Walnut', r: 'Орех' }, price: 0, l: '#E9CFA4', d: '#A4703F', tex: GRAIN, frame: 'linear-gradient(135deg,#5A361B,#2E1A0B)', hl: 'rgba(255,214,92,.42)' },
+    yongoq: { name: { u: 'Yong‘oq va zarang', e: 'Walnut & maple', r: 'Орех и клён' }, price: 0, l: '#E8CFA2', d: '#94603A', tex: wood('h', BROWN, .55, 4), texd: wood('v', DARK, .75, 9), frame: woodFrame('#5A361B', '#2E1A0B', 12), hl: 'rgba(255,214,92,.42)', gloss: LAC },
     turnir: { name: { u: 'Turnir', e: 'Tournament', r: 'Турнир' }, price: 0, l: '#EEEED2', d: '#769656', tex: NOISE, frame: 'linear-gradient(135deg,#3E4A33,#20271A)', hl: 'rgba(246,246,105,.5)' },
+    eman: { name: { u: 'Eman', e: 'Oak', r: 'Дуб' }, price: 180, l: '#E9D3A8', d: '#B88B52', tex: wood('h', BROWN, .5, 21), texd: wood('v', BROWN, .7, 23), frame: woodFrame('#8A5E2E', '#4A2F13', 25), hl: 'rgba(255,214,92,.42)', gloss: LAC },
     qogoz: { name: { u: 'Daftar', e: 'Notebook', r: 'Тетрадь' }, price: 150, l: '#FBF9F3', d: '#C9D6EE', tex: 'linear-gradient(rgba(62,99,221,.12) 1px,transparent 1px) 0 0/12.5% 12.5%,linear-gradient(90deg,rgba(62,99,221,.12) 1px,transparent 1px) 0 0/12.5% 12.5%', frame: 'linear-gradient(135deg,#E5484D,#B83035)', hl: 'rgba(255,107,44,.35)' },
-    muz: { name: { u: 'Muz', e: 'Ice', r: 'Лёд' }, price: 200, l: '#E8F4FB', d: '#8DB8D6', tex: NOISE, frame: 'linear-gradient(135deg,#9CC6E3,#4E7FA6)', hl: 'rgba(120,220,255,.45)' },
+    muz: { name: { u: 'Muz', e: 'Ice', r: 'Лёд' }, price: 200, l: '#E8F4FB', d: '#8DB8D6', tex: marbleT([1, 1, 1], .35, 5), frame: 'linear-gradient(135deg,#9CC6E3,#4E7FA6)', hl: 'rgba(120,220,255,.45)', gloss: 'linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%)' },
     tun: { name: { u: 'Tun', e: 'Midnight', r: 'Полночь' }, price: 200, l: '#8C93A8', d: '#3B4257', tex: NOISE, frame: 'linear-gradient(135deg,#232838,#0D1018)', hl: 'rgba(130,160,255,.45)' },
-    marmar: { name: { u: 'Marmar', e: 'Marble', r: 'Мрамор' }, price: 250, l: '#F1EFEA', d: '#8F9A95', tex: NOISE + ",radial-gradient(120% 60% at 20% 30%,rgba(0,0,0,.06),transparent 60%)", frame: 'linear-gradient(135deg,#DAD6CF,#8A857E)', hl: 'rgba(240,200,90,.45)', veins: true },
-    qum: { name: { u: 'Qum', e: 'Desert', r: 'Пустыня' }, price: 250, l: '#F4DFB5', d: '#D29A5E', tex: NOISE, frame: 'linear-gradient(135deg,#B57636,#6E4219)', hl: 'rgba(255,240,150,.5)' },
+    atirgul: { name: { u: 'Atirgul daraxti', e: 'Rosewood', r: 'Палисандр' }, price: 300, l: '#F0D9B5', d: '#7A2E1A', tex: wood('h', BROWN, .45, 31), texd: wood('v', [.06, .01, 0], .85, 33), frame: woodFrame('#5C1E10', '#250A04', 35), hl: 'rgba(255,200,90,.45)', gloss: LAC },
+    marmar: { name: { u: 'Marmar', e: 'Marble', r: 'Мрамор' }, price: 250, l: '#F1EFEA', d: '#7E8A85', tex: marbleT([.45, .45, .45], .45, 7), texd: marbleT([.93, .95, .94], .5, 8), frame: 'linear-gradient(135deg,#DAD6CF,#8A857E)', hl: 'rgba(240,200,90,.45)', gloss: 'linear-gradient(130deg,rgba(255,255,255,.22),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1))' },
+    qum: { name: { u: 'Qum', e: 'Desert', r: 'Пустыня' }, price: 250, l: '#F4DFB5', d: '#D29A5E', tex: turb(200, 200, 'fractalNoise', '.02 .08', 3, 41, [.5, .3, .1], .5, -.2), frame: 'linear-gradient(135deg,#B57636,#6E4219)', hl: 'rgba(255,240,150,.5)' },
+    shifer: { name: { u: 'Shifer tosh', e: 'Slate', r: 'Сланец' }, price: 300, l: '#9AA3A8', d: '#3E464C', tex: turb(220, 220, 'fractalNoise', '.03 .01', 4, 51, [0, 0, 0], .55, -.22) + ',' + NOISE, texd: turb(220, 220, 'fractalNoise', '.01 .03', 4, 52, [.8, .85, .9], .4, -.16) + ',' + NOISE, frame: 'linear-gradient(135deg,#4B5257,#1D2226)', hl: 'rgba(255,214,92,.42)' },
+    teri: { name: { u: 'Charm', e: 'Leather', r: 'Кожа' }, price: 350, l: '#E7D9BD', d: '#2F5B45', tex: turb(160, 160, 'turbulence', '.18', 3, 61, [.3, .2, .1], .35, -.08), texd: turb(160, 160, 'turbulence', '.18', 3, 62, [0, 0, 0], .5, -.1), frame: turb(160, 160, 'turbulence', '.2', 3, 63, [0, 0, 0], .5, -.1) + ',linear-gradient(135deg,#6B3A1E,#2E160A)', hl: 'rgba(255,230,140,.45)', stitch: true },
     neon: { name: { u: 'Neon', e: 'Neon', r: 'Неон' }, price: 400, l: '#1B1630', d: '#0E0B1C', tex: 'linear-gradient(rgba(255,79,216,.16) 1px,transparent 1px) 0 0/100% 100%', frame: 'linear-gradient(135deg,#FF4FD8,#4BF2FF)', hl: 'rgba(75,242,255,.35)', grid: true },
-    registon: { name: { u: 'Registon', e: 'Registan', r: 'Регистан' }, price: 700, l: '#F3E3C3', d: '#1F7FB5', tex: NOISE, frame: 'linear-gradient(135deg,#D6A53A,#8C6416)', hl: 'rgba(242,195,91,.55)', tiles: true }
+    oniks: { name: { u: 'Oniks', e: 'Onyx', r: 'Оникс' }, price: 600, l: '#F3E6CF', d: '#2B1F1A', tex: marbleT([.6, .45, .3], .45, 71), texd: marbleT([.9, .8, .65], .35, 72), frame: 'linear-gradient(135deg,#C9A15A,#6A4A16)', hl: 'rgba(242,195,91,.5)', gloss: 'linear-gradient(130deg,rgba(255,255,255,.24),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1))' },
+    rishton: { name: { u: 'Rishton', e: 'Rishtan tiles', r: 'Риштан' }, price: 650, l: '#F6F3EA', d: '#2A86C6', tex: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='#1E6FB8' stroke-opacity='.35' stroke-width='1.4'><circle cx='30' cy='30' r='9'/><path d='M30 14C36 22 36 38 30 46C24 38 24 22 30 14ZM14 30C22 24 38 24 46 30C38 36 22 36 14 30Z'/></g></svg>"), texd: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='#F4F1E6' stroke-opacity='.3' stroke-width='1.4'><circle cx='30' cy='30' r='9'/><path d='M30 14C36 22 36 38 30 46C24 38 24 22 30 14ZM14 30C22 24 38 24 46 30C38 36 22 36 14 30Z'/></g></svg>"), frame: 'linear-gradient(135deg,#E9B44C,#8C6416)', hl: 'rgba(242,195,91,.55)', gloss: 'linear-gradient(130deg,rgba(255,255,255,.3),rgba(255,255,255,0) 30%)' },
+    registon: { name: { u: 'Registon', e: 'Registan', r: 'Регистан' }, price: 700, l: '#F3E3C3', d: '#1F7FB5', tex: NOISE, frame: 'linear-gradient(135deg,#D6A53A,#8C6416)', hl: 'rgba(242,195,91,.55)', tiles: true },
+    xiva: { name: { u: 'Xiva o‘ymakorligi', e: 'Khiva carving', r: 'Хивинская резьба' }, price: 900, l: '#D9B47E', d: '#4E2A14', tex: wood('h', BROWN, .6, 81), texd: wood('v', [.05, .02, 0], .85, 83), frame: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><rect width='28' height='28' fill='#3A1F0E'/><path d='M14 2L26 14L14 26L2 14Z' fill='none' stroke='#8A5A2E' stroke-width='2'/><path d='M14 8L20 14L14 20L8 14Z' fill='#6B4220'/><circle cx='14' cy='14' r='2' fill='#C08A4A'/></svg>"), hl: 'rgba(255,214,92,.45)', gloss: LAC }
   };
-  var BORDER = ['yongoq', 'turnir', 'qogoz', 'muz', 'tun', 'marmar', 'qum', 'neon', 'registon'];
+  var BORDER = ['yongoq', 'turnir', 'qogoz', 'eman', 'muz', 'tun', 'marmar', 'qum', 'atirgul', 'shifer', 'teri', 'neon', 'oniks', 'rishton', 'registon', 'xiva'];
 
-  G.SXP = { sets: SETS, setOrder: ORDER, boards: BOARDS, boardOrder: BORDER, img: img, svg: svgPiece };
-})(typeof self !== 'undefined' ? self : this);
+  /* ---- effects: what happens on a capture, how a win is celebrated, and how pieces sound ---- */
+  var FX = {
+    cap: { yoq: { name: { u: 'Oddiy', e: 'Simple', r: 'Обычный' }, price: 0, icon: '·' }, chang: { name: { u: 'Chang', e: 'Dust', r: 'Пыль' }, price: 0, icon: '💨' }, uchqun: { name: { u: 'Uchqun', e: 'Sparks', r: 'Искры' }, price: 150, icon: '✨' }, sinish: { name: { u: 'Sinish', e: 'Shatter', r: 'Осколки' }, price: 250, icon: '💥' }, olov: { name: { u: 'Olov', e: 'Fire', r: 'Огонь' }, price: 350, icon: '🔥' } },
+    win: { konfetti: { name: { u: 'Konfetti', e: 'Confetti', r: 'Конфетти' }, price: 0, icon: '🎊' }, mushak: { name: { u: 'Mushaklar', e: 'Fireworks', r: 'Салют' }, price: 300, icon: '🎆' }, lola: { name: { u: 'Lola yaproqlari', e: 'Tulip petals', r: 'Лепестки тюльпана' }, price: 250, icon: '🌷' }, tanga: { name: { u: 'Tanga yomg‘iri', e: 'Coin shower', r: 'Дождь монет' }, price: 400, icon: '🪙' } },
+    snd: { yogoch: { name: { u: 'Yog‘och', e: 'Wood', r: 'Дерево' }, price: 0, icon: '🪵' }, tosh: { name: { u: 'Tosh', e: 'Stone', r: 'Камень' }, price: 150, icon: '🪨' }, retro: { name: { u: 'Retro', e: '8-bit', r: '8-бит' }, price: 150, icon: '👾' }, shisha: { name: { u: 'Billur', e: 'Crystal', r: 'Хрусталь' }, price: 200, icon: '🔔' } }
+  };
+
+  G.SXP = { sets: SETS, setOrder: ORDER, boards: BOARDS, boardOrder: BORDER, fx: FX, img: img, svg: svgPiece };
+})(typeof self !== 'undefined' ? self : typeof globalThis !== 'undefined' ? globalThis : this);

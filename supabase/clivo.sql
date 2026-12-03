@@ -607,3 +607,7 @@ end $$;
 -- Shaxmat: chess games played through Clivo chats (moves are UCI strings, the board lives in the Shaxmat app)
 alter table public.games drop constraint if exists games_type_check;
 alter table public.games add constraint games_type_check check (type in ('ttt','duel','quiz','focus','chain','roleplay','rps','dice','icebreak','poll','todo','event','math','chess'));
+
+-- Clivo calls and lessons: a call is a games row (type 'call'); the voice is peer to peer, the desk travels by broadcast
+alter table public.games drop constraint if exists games_type_check;
+alter table public.games add constraint games_type_check check (type in ('ttt','duel','quiz','focus','chain','roleplay','rps','dice','icebreak','poll','todo','event','math','chess','call'));

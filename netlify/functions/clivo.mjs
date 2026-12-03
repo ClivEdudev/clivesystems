@@ -6,7 +6,7 @@
 // Environment: SUPABASE_URL, SUPABASE_ANON_KEY (or SUPABASE_PUBLISHABLE_KEY), SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY).
 import { getStore } from '@netlify/blobs';
 
-export const config = { path: ['/api/clivo/config', '/api/clivo/session'] };
+export const config = { path: ['/api/clivo/config', '/api/clivo/session', '/api/clivo/turn'] };
 
 const env = (k) => process.env[k] || '';
 const URL_ = () => env('SUPABASE_URL').replace(/\/$/, '');
@@ -63,6 +63,18 @@ export default async (req, context) => {
   const ready = !!(URL_() && ANON() && SECRET());
 
   if (path === '/api/clivo/config') return json(ready ? { ready: true, url: URL_(), key: ANON() } : { ready: false }, 200, 'public, max-age=60');
+
+  /* TURN relays for calls. With a Cloudflare Realtime TURN key in the environment (CF_TURN_KEY_ID, CF_TURN_API_TOKEN)
+     each caller gets short-lived credentials; without it the client falls back to its built-in STUN/TURN list. */
+  if (path === '/api/clivo/turn') {
+    const id = process.env.CF_TURN_KEY_ID, tok = process.env.CF_TURN_API_TOKEN;
+    if (!id || !tok) return json({ iceServers: [] }, 200, 'no-store');
+    try {
+      const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + id + '/credentials/generate-ice-servers', { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ ttl: 86400 }) });
+      const j = await r.json();
+      return json({ iceServers: j.iceServers ? [].concat(j.iceServers) : [] }, 200, 'no-store');
+    } catch { return json({ iceServers: [] }, 200, 'no-store'); }
+  }
 
   if (path === '/api/clivo/session') {
     if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);

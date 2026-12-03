@@ -1,6 +1,6 @@
 /* Gap service worker: the app and its course work offline; c-ID sync goes straight to the network */
-var CACHE = 'gap-v8';
-var SHELL = ['./', 'index.html', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', 'gap.css?v=4', 'content.js?v=3', 'gap.js?v=3', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', '../assets/js/cidsync.js?v=17'];
+var CACHE = 'gap-v9';
+var SHELL = ['./', 'index.html', '../assets/css/touch.css?v=1', '../assets/js/touch.js?v=1', 'gap.css?v=4', 'content.js?v=3', 'gap.js?v=3', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', '../assets/js/cidsync.js?v=18'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('gap-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
