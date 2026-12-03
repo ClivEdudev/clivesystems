@@ -513,3 +513,93 @@ do $$ declare f record; begin
     execute format('grant execute on function %s to authenticated', f.sig);
   end loop;
 end $$;
+-- ---------------------------------------------------------------- Clivo 3: what other messengers don't have
+-- a status with an end time ({e: emoji, t: text, k: kind, until: ms}); focus, class and sleep make delivery quiet
+alter table public.profiles add column if not exists status jsonb;
+alter table public.profiles drop constraint if exists profiles_status_size;
+alter table public.profiles add constraint profiles_status_size check (status is null or char_length(status::text) <= 300);
+grant update (status) on public.profiles to authenticated;
+
+-- questions and answers: the asker (or an admin) marks the reply that answered a question; helpers collect thanks
+create table if not exists public.answers (
+  question uuid primary key references public.messages(id) on delete cascade,
+  answer uuid not null references public.messages(id) on delete cascade,
+  chat_id uuid not null references public.chats(id) on delete cascade,
+  helper uuid references public.profiles(id) on delete set null,
+  marked_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists answers_chat on public.answers(chat_id);
+create index if not exists answers_helper on public.answers(helper);
+create index if not exists answers_answer on public.answers(answer);
+alter table public.answers enable row level security;
+drop policy if exists answers_read on public.answers;
+create policy answers_read on public.answers for select using (public.is_member(chat_id));
+revoke all on public.answers from anon, authenticated;
+grant select on public.answers to authenticated;
+
+create or replace function public.mark_answer(q uuid, a uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare qm messages; am messages;
+begin
+  select * into qm from messages where id = q and deleted_at is null;
+  select * into am from messages where id = a and deleted_at is null;
+  if qm.id is null or am.id is null or qm.chat_id <> am.chat_id then raise exception 'not allowed'; end if;
+  if not public.is_member(qm.chat_id) or public.is_banned() then raise exception 'not allowed'; end if;
+  if auth.uid() is distinct from qm.user_id and not public.is_owner()
+     and not exists (select 1 from members where chat_id = qm.chat_id and user_id = auth.uid() and role = 'admin') then raise exception 'not allowed'; end if;
+  if am.user_id is null or am.user_id = qm.user_id then raise exception 'not allowed'; end if;
+  insert into answers(question, answer, chat_id, helper, marked_by) values (q, a, qm.chat_id, am.user_id, auth.uid())
+  on conflict (question) do update set answer = excluded.answer, helper = excluded.helper, marked_by = excluded.marked_by, created_at = now();
+end $$;
+create or replace function public.unmark_answer(q uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare qm messages;
+begin
+  select * into qm from messages where id = q;
+  if qm.id is null then return; end if;
+  if auth.uid() is distinct from qm.user_id and not public.is_owner()
+     and not exists (select 1 from members where chat_id = qm.chat_id and user_id = auth.uid() and role = 'admin') then raise exception 'not allowed'; end if;
+  delete from answers where question = q;
+end $$;
+create or replace function public.helped(p uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from answers where helper = p;
+$$;
+do $$ begin begin alter publication supabase_realtime add table public.answers; exception when others then null; end; end $$;
+
+-- living blocks: a shared checklist, an event with RSVPs, a Hisob maths challenge
+alter table public.games drop constraint if exists games_type_check;
+alter table public.games add constraint games_type_check check (type in ('ttt','duel','quiz','focus','chain','roleplay','rps','dice','icebreak','poll','todo','event','math'));
+
+-- the person on the other side of a DM comes with their status
+drop function if exists public.my_chats();
+create or replace function public.my_chats() returns table (
+  id uuid, kind text, slug text, title text, about text, emoji text, color text, official boolean, last_msg_at timestamptz,
+  muted boolean, mute_until timestamptz, pinned boolean, archived boolean, cleared_at timestamptz, my_role text, created_by uuid,
+  pinned_msg uuid, unread int, mentions int, others_read timestamptz, last jsonb, other jsonb, members int)
+language sql stable security definer set search_path = public as $$
+  select ch.id, ch.kind, ch.slug, ch.title, ch.about, ch.emoji, ch.color, ch.official, ch.last_msg_at,
+    m.muted, m.mute_until, m.pinned, m.archived, m.cleared_at, m.role, ch.created_by, ch.pinned_msg,
+    (select count(*)::int from messages x where x.chat_id = ch.id and x.created_at > greatest(m.last_read_at, coalesce(m.cleared_at, m.last_read_at))
+       and x.user_id is distinct from auth.uid() and x.deleted_at is null) as unread,
+    (select count(*)::int from messages x where x.chat_id = ch.id and x.created_at > m.last_read_at and x.deleted_at is null
+       and x.data -> 'mentions' ? auth.uid()::text) as mentions,
+    (select max(o.last_read_at) from members o where o.chat_id = ch.id and o.user_id <> auth.uid()) as others_read,
+    (select jsonb_build_object('id', x.id, 'body', case when x.deleted_at is null then left(x.body, 120) else '' end, 'kind', x.kind, 'user_id', x.user_id, 'at', x.created_at,
+        'deleted', x.deleted_at is not null, 'data', case when x.kind in ('game','progress','file','voice') then x.data else null end)
+       from messages x where x.chat_id = ch.id and x.deleted_at is null and (m.cleared_at is null or x.created_at > m.cleared_at) order by x.created_at desc limit 1) as last,
+    case when ch.kind = 'dm' then (select jsonb_build_object('id', p.id, 'name', p.name, 'avatar', p.avatar, 'role', p.role,
+        'last_seen', case when p.show_seen then p.last_seen end, 'show_seen', p.show_seen, 'status', p.status)
+       from members o join profiles p on p.id = o.user_id where o.chat_id = ch.id and o.user_id <> auth.uid() limit 1) end as other,
+    (select count(*)::int from members y where y.chat_id = ch.id) as members
+  from members m join chats ch on ch.id = m.chat_id
+  where m.user_id = auth.uid()
+  order by m.pinned desc, ch.last_msg_at desc;
+$$;
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prosecdef loop
+    execute format('revoke execute on function %s from public, anon', f.sig);
+    execute format('grant execute on function %s to authenticated', f.sig);
+  end loop;
+end $$;

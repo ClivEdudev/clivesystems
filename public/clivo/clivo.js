@@ -5,7 +5,7 @@
   var DB = window.ClivoDB, GM = window.ClivoGames, TT = window.CLIVO_T, UI = window.ClivoUI, PR = window.ClivoPrefs, VO = window.ClivoVoice;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var esc = UI.esc, touch = UI.touch;
+  var esc = UI.esc, touch = UI.touch, PW = window.ClivoPower || null;
   function lang() { var l = localStorage.getItem('clivo.lang'); if (!l) { try { l = (JSON.parse(localStorage.getItem('clive.settings') || '{}') || {}).lang; } catch (e) {} } l = l || (navigator.language || 'en').slice(0, 2); return TT[l] ? l : 'en'; }
   function t(k) { var L = TT[lang()] || TT.en; return L[k] != null ? L[k] : (TT.en[k] != null ? TT.en[k] : k); }
   function tf(k, o) { return String(t(k)).replace(/\{(\w+)\}/g, function (_, x) { return o[x] != null ? o[x] : ''; }); }
@@ -377,7 +377,7 @@
         '<button class="mebtn" id="b-me" aria-label="' + esc(t('settings')) + '">' + avatar(me, 36) + '</button>' +
         '<a class="brand" href="#">' + LOGO + '<b>Clivo</b></a>' +
         '<button class="ib" id="b-new" title="' + esc(t('newChat')) + '" aria-label="' + esc(t('newChat')) + '">' + ic('edit2') + '</button>' +
-        '<button class="ib" id="b-set" title="' + esc(t('settings')) + '" aria-label="' + esc(t('settings')) + '">' + ic('gear') + '</button></header>' +
+        '<button class="ib" id="b-set" title="' + esc(t('settings')) + '" aria-label="' + esc(t('settings')) + '">' + ic('gear') + '</button></header>' + (PW ? PW.side() : '') +
         '<div class="sbar">' + ic('search') + '<input id="q" type="search" placeholder="' + esc(t('searchP')) + '" autocomplete="off"><kbd>Ctrl K</kbd></div>' +
         '<nav class="flt" id="flt">' + ['all', 'unread', 'projects', 'direct', 'groups'].map(function (f) { return '<button data-f="' + f + '" class="' + (S.filter === f ? 'on' : '') + '">' + esc(t(f)) + '</button>'; }).join('') + '</nav>' +
         '<div class="list" id="list" role="list"></div>' +
@@ -393,6 +393,7 @@
     UI.hold($('#b-new'), function (e) { UI.menu([{ ic: 'msg', t: t('newChat'), act: newChatSheet }, { ic: 'users', t: t('newGroup'), act: groupSheet }, { ic: 'save', t: t('saved'), act: openSavedChat }], { x: e.clientX, y: e.clientY }); });
     emptyMain();
     backSwipe(); setSwipe($('#setp'));
+    if (PW) PW.bindSide();
   }
   function emptyMain() {
     if (S.cur) return;
@@ -423,7 +424,7 @@
     var w = l.user_id === DB.me.id ? t('you') + ': ' : (c.kind !== 'dm' && c.kind !== 'saved' && l.user_id && S.people[l.user_id] ? who(l.user_id) + ': ' : '');
     if (l.deleted) return '<i>' + esc(t('deleted')) + '</i>';
     var b = { image: '📷 ' + t('photo'), voice: '🎤 ' + t('voice'), file: '📎 ' + ((l.data && l.data.name) || t('file')), progress: '📈 ' + t('progress'), system: t('created') }[l.kind];
-    if (l.kind === 'game') b = (l.data && l.data.type === 'poll' ? '📊 ' + t('poll') : '🎲 ' + t('g_' + (l.data && l.data.type)));
+    if (l.kind === 'game') { var gty = l.data && l.data.type; b = (gty === 'poll' ? '📊 ' + t('poll') : ({ todo: '☑️ ', event: '📅 ', math: '➗ ' }[gty] || '🎲 ') + t('g_' + gty)); }
     if (l.kind === 'system') return '<i>' + esc(b) + '</i>';
     if (l.kind === 'text' && /^:wg-[a-z]+:$/.test(String(l.body || '').trim())) b = '🐺 ' + t('sticker');
     return esc(w) + esc(b || UI.plain(l.body));
@@ -431,7 +432,7 @@
   function rowHTML(c) {
     var un = c.unread || 0, mu = isMuted(c);
     return '<a class="row' + (S.cur === c.id ? ' on' : '') + (c.pinned ? ' pinned' : '') + '" href="#c/' + c.id + '" role="listitem" data-c="' + c.id + '">' + chatAvatar(c, 52) +
-      '<span class="rt"><span class="r1"><b>' + esc(chatTitle(c)) + (c.official ? ' <span class="vf">' + ic('check') + '</span>' : '') + (mu ? ic('mute', 'mi') : '') + '</b>' +
+      '<span class="rt"><span class="r1"><b>' + esc(chatTitle(c)) + (PW ? PW.rowBadge(c) : '') + (c.official ? ' <span class="vf">' + ic('check') + '</span>' : '') + (mu ? ic('mute', 'mi') : '') + '</b>' +
       (c.last && c.last.user_id === DB.me.id && !c.last.deleted ? ic('checks', 'tk' + (c.others_read && new Date(c.others_read) >= new Date(c.last.at) ? ' rd' : '')) : '') + '<time>' + esc(listTime(c.last ? c.last.at : null)) + '</time></span>' +
       '<span class="r2"><span class="pv">' + preview(c) + '</span>' + (c.mentions ? '<em class="at">@</em>' : '') + (un ? '<em class="' + (mu ? 'mut' : '') + '">' + (un > 99 ? '99+' : un) + '</em>' : (c.pinned ? ic('pin', 'pn') : '')) + '</span></span></a>';
   }
@@ -629,6 +630,7 @@
     else if (S.sep[id] && c.unread > 3) { var sp = $('#ml .unsep'); if (sp) sp.scrollIntoView({ block: 'start' }); }
     else scrollEnd(false);
     $('#jat').hidden = !c.mentions;
+    if (PW) PW.openChat(c);
     markRead();
     if (!touch && $('#tx')) $('#tx').focus();
   }
@@ -665,17 +667,19 @@
       { ic: c.pinned ? 'unpin' : 'pin', t: c.pinned ? t('unpinChat') : t('pinChat'), act: function () { setM(c, { pinned: !c.pinned }); } },
       { ic: 'select', t: t('selectMsgs'), act: function () { S.sel = new Set(); header(); renderMsgs(); } },
       { ic: 'wall', t: t('wallpaper'), act: function () { wallSheet(c); } },
+    ].concat(PW ? PW.headerItems(c) : []).concat([
       { ic: 'info', t: c.kind === 'dm' ? t('profile') : t('info'), act: function () { if (c.kind === 'dm' && c.other) profileSheet(c.other.id); else infoSheet(c); } },
       '-',
       { ic: 'clean', t: t('clearHistory'), danger: true, act: function () { clearHistory(c); } },
       (!c.official && c.kind !== 'saved') ? { ic: 'exit', t: c.kind === 'dm' ? t('deleteChat') : t('leave'), danger: true, act: function () { leaveChat(c); } } : null
-    ], { x: e.clientX, y: e.clientY, touch: e.touch });
+    ]), { x: e.clientX, y: e.clientY, touch: e.touch });
   }
   function headerSub() {
     var c = S.byId[S.cur], el = $('#sub'); if (!c || !el) return;
     var tp = S.typing[c.id] || {}, names = Object.keys(tp).filter(function (k) { return tp[k].until > Date.now(); }).map(function (k) { return tp[k].n; });
     if (names.length) { el.innerHTML = '<em class="ty">' + esc(c.kind === 'dm' ? t('typing') : names.slice(0, 2).join(', ') + ' ' + (names.length > 1 ? t('typingMany') : t('typing'))) + '</em>'; return; }
-    if (c.kind === 'dm' && c.other) { el.textContent = seen(S.people[c.other.id] ? Object.assign({}, c.other, S.people[c.other.id]) : c.other); el.className = DB.online(c.other.id) ? 'onl' : ''; }
+    if (c.kind === 'dm' && c.other && PW && PW.statusLine(Object.assign({}, c.other, S.people[c.other.id]))) { el.textContent = PW.statusLine(Object.assign({}, c.other, S.people[c.other.id])); el.className = 'stl'; }
+    else if (c.kind === 'dm' && c.other) { el.textContent = seen(S.people[c.other.id] ? Object.assign({}, c.other, S.people[c.other.id]) : c.other); el.className = DB.online(c.other.id) ? 'onl' : ''; }
     else if (c.kind === 'saved') el.textContent = t('savedP');
     else { var on = 0; (S.mem[c.id] || []).forEach(function (m) { if (DB.online(m.user_id)) on++; }); el.textContent = tf('membersN', { n: c.members || 0 }) + (on > 1 ? ', ' + tf('onlineN', { n: on }) : ''); el.className = ''; if (!S.mem[c.id]) members(c.id).then(headerSub); }
   }
@@ -768,7 +772,7 @@
     list.forEach(function (m, i) {
       var dk = dayKey(m.created_at);
       if (dk !== lastDay) { out.push('<div class="day"><span>' + esc(dayLabel(m.created_at)) + '</span></div>'); lastDay = dk; }
-      if (S.sep[id] === m.id) out.push('<div class="unsep"><span>' + esc(t('unreadMsgs')) + '</span></div>');
+      if (S.sep[id] === m.id) { out.push('<div class="unsep"><span>' + esc(t('unreadMsgs')) + '</span></div>'); if (PW) out.push(PW.catchup(list, i, c)); }
       var prev = list[i - 1], next = list[i + 1];
       var first = !prev || prev.user_id !== m.user_id || prev.kind === 'system' || dayKey(prev.created_at) !== dk || new Date(m.created_at) - new Date(prev.created_at) > 300000 || S.sep[id] === m.id;
       var last = !next || next.user_id !== m.user_id || next.kind === 'system' || dayKey(next.created_at) !== dk || new Date(next.created_at) - new Date(m.created_at) > 300000 || S.sep[id] === next.id;
@@ -776,6 +780,7 @@
     });
     $('#ml').innerHTML = out.join('');
     $$('#ml .msg').forEach(bindMsg);
+    if (PW) PW.afterRender(c);
     keepMsgs(id);
     var opening = S.opening === id && PR.get('motion'), n = list.length;
     if (S.opening === id) S.opening = null;
@@ -835,7 +840,7 @@
     if (m.kind === 'system') { var wh = m.user_id === DB.me.id ? t('you2') : ((m.author && m.author.name) || ''); return '<div class="sys">' + esc(wh + ' ' + t('created')) + '</div>'; }
     var mine = m.user_id === DB.me.id, a = m.author || S.people[m.user_id] || {}, grp = c.kind !== 'dm' && c.kind !== 'saved', d = m.data || {};
     var showName = first && !mine && grp, menMe = d.mentions && d.mentions.indexOf(DB.me.id) >= 0;
-    var cls = 'msg k-' + m.kind + (sticker(m) ? ' stk' : '') + (mine ? ' mine' : '') + (first ? ' first' : '') + (last ? ' last' : '') + (m._tmp ? ' tmp' : '') + (m._fail ? ' fail' : '') + (menMe ? ' menme' : '') + (S.sel && S.sel.has(m.id) ? ' chosen' : '');
+    var cls = 'msg k-' + m.kind + (sticker(m) ? ' stk' : '') + (mine ? ' mine' : '') + (first ? ' first' : '') + (last ? ' last' : '') + (m._tmp ? ' tmp' : '') + (m._fail ? ' fail' : '') + (menMe ? ' menme' : '') + (S.sel && S.sel.has(m.id) ? ' chosen' : '') + (PW ? PW.msgClass(m, c) : '');
     var body;
     if (m.deleted_at) body = '<p class="del">' + ic('trash') + esc(t('deleted')) + '</p>';
     else if (m.kind === 'image') body = '<button class="img" data-img="1"><img data-path="' + esc(d.path || '') + '" alt="" style="aspect-ratio:' + ((d.w && d.h) ? d.w + '/' + d.h : '4/3') + '" draggable="false">' + (PR.get('autoPhotos') ? '' : '<span class="tapl">' + ic('down') + esc(t('tapLoad')) + '</span>') + '</button>' + (m.body ? '<p class="tx">' + UI.fmt(m.body, d.mn, DB.me.id) + '</p>' : '');
@@ -854,7 +859,7 @@
     var meta = '<span class="meta" title="' + esc(full(m.created_at)) + '">' + (d.silent ? ic('silent', 'sl') : '') + (m.edited_at && !m.deleted_at ? esc(t('edited')) + ' ' : '') + esc(time(m.created_at)) + (mine ? tick(m, c) : '') + '</span>';
     return '<div class="' + cls + '" data-id="' + esc(m.id) + '">' + (S.sel ? '<span class="chk">' + ic('check') + '</span>' : '') +
       (!mine && grp ? '<span class="mav">' + (last ? '<button class="avb" data-prof="' + esc(m.user_id) + '">' + avatar(a, 34) + '</button>' : '') + '</span>' : '') +
-      '<div class="bub">' + (showName ? '<button class="nm" data-prof="' + esc(m.user_id) + '" style="color:' + hue(m.user_id) + '">' + esc(a.name || '…') + roleBadge(a) + '</button>' : '') + fw + rp + body + (rx ? '<div class="rx">' + rx + '</div>' : '') + meta + '</div>' +
+      '<div class="bub">' + (showName ? '<button class="nm" data-prof="' + esc(m.user_id) + '" style="color:' + hue(m.user_id) + '">' + esc(a.name || '…') + roleBadge(a) + (PW ? PW.nameBadge(m.user_id, a) : '') + '</button>' : '') + fw + rp + body + (PW ? PW.msgExtra(m, c) : '') + (rx ? '<div class="rx">' + rx + '</div>' : '') + meta + '</div>' +
       (m._fail ? '<button class="retry" data-retry="1">' + esc(t('failed')) + '</button>' : '') + '</div>';
   }
   function fileHTML(d) {
@@ -880,6 +885,7 @@
     var vc = $('.voice', el); if (vc) VO.bind(vc, m.data || {}, function () { return DB.mediaUrl(m.data.path); });
     var g = $('[data-game]', el); if (g) drawGame(g.getAttribute('data-game'));
     $$('a[data-link]', el).forEach(function (a) { UI.hold(a, function (e) { UI.menu([{ ic: 'open', t: t('openLink'), act: function () { window.open(a.href, '_blank', 'noopener'); } }, { ic: 'link', t: t('copyLink'), act: function () { copy(a.href); } }], { x: e.clientX, y: e.clientY, title: a.href.slice(0, 60), touch: e.touch }); }); });
+    if (PW) PW.bindMsg(el, m, c);
     if (m._tmp || m.kind === 'system') return;
     var bub = $('.bub', el);
     UI.hold(el, function (e) { if (S.sel) return toggleSel(id); if (e.target.closest && e.target.closest('a[data-link],[data-prof],[data-re]')) return; msgMenu(m, el, e); });
@@ -980,6 +986,7 @@
       { ic: 'trash', t: t('delete'), danger: true, act: function () { deleteMsgs([m], mine || owner); } },
       !mine && m.user_id ? { ic: 'flag', t: t('report'), danger: true, act: function () { reportSheet(m); } } : null
     ];
+    if (PW) { var px = PW.menuItems(m, c, sel), at = items.indexOf('-'); items.splice.apply(items, [at, 0].concat(px)); }
     var mineR = Object.keys(S.reacts[m.id] || {}).filter(function (k) { return S.reacts[m.id][k].indexOf(DB.me.id) >= 0; });
     UI.menu(items, { x: e.clientX, y: e.clientY, held: el, touch: e.touch, react: DB.me.banned ? null : { list: PR.get('quick'), mine: mineR, more: true, pick: function (em) { toggleReact(m, em); } } });
   }
@@ -1085,6 +1092,7 @@
       grow(tx); sendState(); localStorage.setItem('clivo.d.' + c.id, tx.value);
       if (Date.now() - lastTyping > 2500 && tx.value.trim()) { lastTyping = Date.now(); DB.typing(c.id, DB.me.name.split(' ')[0]); }
       mentionPop();
+      if (PW) PW.composerInput(tx, c);
     });
     tx.addEventListener('keydown', function (e) {
       var mp = $('#mnt');
@@ -1115,6 +1123,7 @@
     main.ondragleave = function (e) { if (!main.contains(e.relatedTarget)) main.classList.remove('drop'); };
     main.ondrop = function (e) { e.preventDefault(); main.classList.remove('drop'); Array.prototype.slice.call(e.dataTransfer.files || [], 0, 10).forEach(sendFile); };
     replyBar();
+    if (PW) PW.composerHint(c);
   }
   function wrap(tx, w) { var a = tx.selectionStart, b = tx.selectionEnd, v = tx.value; tx.value = v.slice(0, a) + w + v.slice(a, b) + w + v.slice(b); tx.selectionStart = a + w.length; tx.selectionEnd = b + w.length; tx.dispatchEvent(new Event('input')); }
   function insertAt(tx, s) { var a = tx.selectionStart || tx.value.length, b = tx.selectionEnd || a; tx.value = tx.value.slice(0, a) + s + tx.value.slice(b); tx.selectionStart = tx.selectionEnd = a + s.length; tx.dispatchEvent(new Event('input')); tx.focus(); }
@@ -1161,10 +1170,12 @@
       try { await DB.edit(em.id, body); } catch (e) { em.body = old; redraw(em.id); toast(errText(e)); }
       return;
     }
+    if (PW && !plain && /^\//.test(body) && PW.command(c, body, tx)) return;
     if (plain) body = body.replace(/(\*\*|__|~~|\|\||`)/g, '​$1');
     var data = {}, mn = (S.ment[c.id] || []).filter(function (x) { return body.indexOf('@' + x.n) >= 0; });
     if (mn.length) { data.mentions = mn.map(function (x) { return x.id; }); data.mn = mn; }
     if (silent) data.silent = true;
+    if (PW) PW.sendData(c, data);
     S.ment[c.id] = [];
     var reply = S.reply; S.reply = null; replyBar();
     tx.value = ''; grow(tx); sendState(); localStorage.removeItem('clivo.d.' + c.id); $('#mnt').hidden = true;
@@ -1203,7 +1214,7 @@
       c.kind !== 'saved' ? { ic: 'poll', t: t('poll'), act: pollSheet } : null,
       { ic: 'chart', t: t('progress'), act: progressSheet },
       c.kind !== 'saved' ? { ic: 'game', t: t('gamesH'), act: gamesSheet } : null
-    ], { x: x, y: y - 330 });
+    ].concat(PW ? PW.attachItems(c) : []), { x: x, y: y - 440 });
   }
   function pick(accept, multi) { var i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = !!multi; i.onchange = function () { Array.prototype.slice.call(i.files, 0, 10).forEach(sendFile); }; i.click(); }
   function sendFile(f) { if (/^image\/(png|jpe?g|webp|gif|bmp)$/.test(f.type)) sendPhoto(f); else sendDoc(f); }
@@ -1390,6 +1401,7 @@
     var el = $('[data-game="' + gid + '"]'); if (!el) return;
     var g = S.games[gid];
     if (!g) { el.innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>'; DB.game(gid).then(function (row) { S.games[gid] = row; drawGame(gid); }).catch(function () {}); return; }
+    if (PW && PW.blocks[g.type]) return PW.drawBlock(g, el);
     var st = GM.state(g), me = DB.me.id, html = '';
     var head = g.type === 'poll' ? '<div class="gh"><span>📊</span><b>' + esc(st.anon ? t('anonPoll') : t('poll')) + (st.closed ? ' · ' + esc(t('closed')) : '') + '</b></div>' : '<div class="gh"><span>' + (GAMES.filter(function (x) { return x[0] === g.type; })[0] || ['', '🎲'])[1] + '</span><b>' + esc(t('g_' + g.type)) + '</b></div>';
     var inGame = st.players && st.players.indexOf(me) >= 0;
@@ -1606,6 +1618,7 @@
       '<button class="pa warn" id="pr">' + ic('flag') + '<span>' + esc(t('report')) + '</span></button>' +
       (owner ? '<button class="pa warn" id="pban">' + ic('shield') + '<span>' + esc(p.banned ? t('unban') : t('ban')) + '</span></button>' : '') + '</div>' +
       '<div class="kv"><span>' + esc(t('joined')) + '</span><b>' + esc(new Date(p.created_at).toLocaleDateString(LOC[lang()], { month: 'long', year: 'numeric' })) + '</b><span>' + esc(t('dms')) + '</span><b>' + esc(p.dm_policy === 'nobody' ? t('dmNobody') : t('dmEveryone')) + '</b></div></div>');
+    if (PW) PW.profileExtra(sh, p);
     $('#pm', sh).onclick = function () { close(sh); dmWith(uid); };
     var pb = $('#pb', sh); if (pb) pb.onclick = function () { close(sh); blockUser(uid); };
     var pu = $('#pu', sh); if (pu) pu.onclick = function () { close(sh); unblockUser(uid); };
@@ -1909,6 +1922,7 @@
     document.addEventListener('keydown', keys);
   }
   function alertNew(c, m, menMe) {
+    if (PW && PW.hold(c, m, menMe)) return;
     if (c.archived && !menMe) return;
     if (isMuted(c) && !menMe) return;
     if (m.data && m.data.silent && !menMe) return;
@@ -1947,6 +1961,10 @@
     if (!typing && S.cur && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !$('.sheet') && !$('.cm')) { var tx = $('#tx'); if (tx) tx.focus(); }
   }
 
+  /* Clivo 3 (power.js) works with these */
+  if (PW) PW.init({ S: S, DB: DB, UI: UI, PR: PR, GM: GM, t: t, tf: tf, tx: tx, esc: esc, ic: ic, lang: lang, LOC: LOC, touch: touch, avatar: avatar, chatAvatar: chatAvatar, chatTitle: chatTitle,
+    sheet: sheet, close: close, toast: toast, errText: errText, copy: copy, findMsg: findMsg, redraw: redraw, renderMsgs: renderMsgs, header: header, headerSub: headerSub, profileSheet: profileSheet,
+    jumpTo: jumpTo, post: post, move: move, startGame: startGame, pollSheet: pollSheet, time: time, isAdmin: isAdmin, canPost: canPost, grow: grow, sendState: sendState, scrollEnd: scrollEnd });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
   start();
 })();

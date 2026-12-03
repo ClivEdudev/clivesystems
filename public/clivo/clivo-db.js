@@ -8,7 +8,7 @@
   function cidToken() { try { var a = JSON.parse(localStorage.getItem(CID_KEY) || 'null'); return a && /^[a-f0-9]{48}$/.test(a.token || '') ? a.token : null; } catch (e) { return null; } }
   function err(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
   function chk(r) { if (r.error) { var e = err(r.error.code || 'db', r.error.message); e.status = r.status; throw e; } return r.data; }
-  var AUTHOR = 'author:profiles!messages_user_id_fkey(id,name,avatar,role)';
+  var AUTHOR = 'author:profiles!messages_user_id_fkey(id,name,avatar,role,status)';
 
   var DB = {
     get me() { return me; },
@@ -80,13 +80,13 @@
     media: async function (chatId, kinds) { return chk(await sb.from('messages').select('id,chat_id,user_id,kind,body,data,created_at').eq('chat_id', chatId).in('kind', kinds).is('deleted_at', null).order('created_at', { ascending: false }).limit(90)); },
     message: async function (id) { return chk(await sb.from('messages').select('*,' + AUTHOR).eq('id', id).maybeSingle()); },
     reactions: async function (ids) { if (!ids.length) return []; return chk(await sb.from('reactions').select('message_id,user_id,emoji').in('message_id', ids)); },
-    members: async function (chatId) { return chk(await sb.from('members').select('user_id,role,profile:profiles(id,name,avatar,role,bio,last_seen,show_seen)').eq('chat_id', chatId)); },
+    members: async function (chatId) { return chk(await sb.from('members').select('user_id,role,profile:profiles(id,name,avatar,role,bio,last_seen,show_seen,status)').eq('chat_id', chatId)); },
     people: async function (q) {
-      var r = sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy').neq('id', me.id).eq('banned', false).order('last_seen', { ascending: false, nullsFirst: false }).limit(30);
+      var r = sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy,status').neq('id', me.id).eq('banned', false).order('last_seen', { ascending: false, nullsFirst: false }).limit(30);
       if (q) r = r.ilike('name', '%' + q.replace(/[%_]/g, '') + '%');
       return chk(await r);
     },
-    profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy,banned,created_at').eq('id', id).single()); },
+    profile: async function (id) { return chk(await sb.from('profiles').select('id,name,avatar,role,bio,last_seen,show_seen,dm_policy,banned,created_at,status').eq('id', id).single()); },
     blocks: async function () { return chk(await sb.from('blocks').select('blocked')).map(function (b) { return b.blocked; }); },
     game: async function (id) { return chk(await sb.from('games').select('*').eq('id', id).single()); },
     reports: async function () { return chk(await sb.from('reports').select('*,reporter_p:profiles!reports_reporter_fkey(name),reported_p:profiles!reports_reported_fkey(id,name,banned)').eq('resolved', false).order('created_at', { ascending: false })); },
@@ -119,6 +119,14 @@
     report: async function (msg, reason) { chk(await sb.from('reports').insert({ reporter: me.id, message_id: msg ? msg.id : null, reported: msg ? msg.user_id : null, reason: reason || '', snapshot: msg ? (msg.body || '').slice(0, 500) : null })); },
     resolveReport: async function (id) { chk(await sb.from('reports').update({ resolved: true }).eq('id', id)); },
     ban: async function (uid, yes) { chk(await sb.rpc('owner_ban', { p: uid, yes: yes })); },
+    /* ---------- questions and answers ---------- */
+    answers: async function (chatId) { return chk(await sb.from('answers').select('question,answer,helper,marked_by,created_at').eq('chat_id', chatId).limit(500)); },
+    questions: async function (chatId) { return chk(await sb.from('messages').select('id,chat_id,user_id,kind,body,created_at,reply_to,' + AUTHOR).eq('chat_id', chatId).eq('kind', 'text').is('deleted_at', null).like('body', '%?').order('created_at', { ascending: false }).limit(80)); },
+    replies: async function (ids) { if (!ids.length) return []; return chk(await sb.from('messages').select('reply_to').in('reply_to', ids).is('deleted_at', null).limit(1000)); },
+    markAnswer: async function (q, a) { chk(await sb.rpc('mark_answer', { q: q, a: a })); },
+    unmarkAnswer: async function (q) { chk(await sb.rpc('unmark_answer', { q: q })); },
+    helped: async function (uid) { return chk(await sb.rpc('helped', { p: uid })); },
+    statusOf: async function (ids) { if (!ids.length) return []; return chk(await sb.from('profiles').select('id,status').in('id', ids)); },
     gameNew: async function (chatId, type, opts) { return chk(await sb.rpc('game_new', { c: chatId, t: type, o: opts || {} })); },
     gameMove: async function (id, move) { return chk(await sb.rpc('game_move', { g: id, m: move })); },
     upload: async function (chatId, blob, ext, type) {
@@ -149,6 +157,7 @@
       live = sb.channel('clivo-db')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function (p) { onMsg(p.new, p.eventType); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'reactions' }, function (p) { emit('reaction', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'answers' }, function (p) { emit('answer', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, function (p) { if (p.new && p.new.id) emit('game', p.new); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, function (p) { emit('member', p.eventType === 'DELETE' ? p.old : p.new, p.eventType); })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'chats' }, function (p) { if (p.new && p.new.id) emit('chat', p.new); })
