@@ -60,7 +60,12 @@
     f.style.width = width + 'px';
     return f;
   }
-  function write(frame, str) { var d = frame.contentDocument; d.open(); d.write(str); d.close(); return d; }
+  function write(frame, str) {
+    var d = frame.contentDocument; d.open(); d.write(str); d.close();
+    /* a picture whose load was cut short by the previous rewrite gets one more try */
+    [].forEach.call(d.images, function (im) { im.addEventListener('error', function retry() { im.removeEventListener('error', retry); var u = im.getAttribute('src'); if (u) setTimeout(function () { if (im.isConnected) { im.src = ''; im.setAttribute('src', u); } }, 120); }); });
+    return d;
+  }
   function load(key, width, files) { var f = probe(key, width); return write(f, compose(files).doc); }
 
   /* ---- comparing values the way a person would ---- */
