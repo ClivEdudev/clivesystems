@@ -397,7 +397,7 @@
   var chessP = null;
   function needChess() {
     if (window.SXO && window.SXB) return Promise.resolve();
-    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=' + ({ 'pieces.js': 2, 'board.js': 2 }[f] || 1); s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
+    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=' + ({ 'pieces.js': 3, 'board.js': 3, 'engine.js': 2 }[f] || 1); s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
     return chessP;
   }
   function chessLook() { var s = null; try { s = JSON.parse(localStorage.getItem('shaxmat.v1') || 'null'); } catch (e) {} return { set: (s && s.set) || 'klassik', board: (s && s.board) || 'yongoq' }; }

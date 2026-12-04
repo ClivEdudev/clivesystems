@@ -71,7 +71,7 @@
   var TCS = [null, [1, 0], [3, 2], [5, 3], [10, 0], [15, 10]];
   function tcLabel(tc) { return tc ? tc[0] + '+' + tc[1] : '∞'; }
   /* the engine thinks in two workers: one plays, one evaluates */
-  function Worker2() { var w = null, id = 0, waits = {}; return { ask: function (q) { if (!w) { w = new Worker('bot.js?v=1'); w.onmessage = function (e) { var f = waits[e.data.id]; delete waits[e.data.id]; if (f) f(e.data); }; } q.id = ++id; return new Promise(function (ok) { waits[q.id] = ok; w.postMessage(q); }); }, stop: function () { if (w) { w.terminate(); w = null; waits = {}; } } }; }
+  function Worker2() { var w = null, id = 0, waits = {}; return { ask: function (q) { if (!w) { w = new Worker('bot.js?v=2'); w.onmessage = function (e) { var f = waits[e.data.id]; delete waits[e.data.id]; if (f) f(e.data); }; } q.id = ++id; return new Promise(function (ok) { waits[q.id] = ok; w.postMessage(q); }); }, stop: function () { if (w) { w.terminate(); w = null; waits = {}; } } }; }
   var BOT = Worker2(), EVAL = Worker2();
 
   /* ---------------- coins ---------------- */
@@ -223,7 +223,7 @@
       '<aside class="side"><div class="gstat" id="gstat"></div><div class="graph" id="graph" hidden></div><div class="moves" id="moves"></div><div class="nav" id="nav"></div><div class="acts" id="acts"></div></aside></main>';
     G.board = new SB.Board($('#board'), { orient: orient, set: S.set, board: S.board, coords: !!S.prefs.coords, anim: S.prefs.anim,
       canMove: function (c) { return canMove(c); }, targets: targets, onMove: userMove });
-    document.documentElement.style.setProperty('--anim', [0, .1, .2, .32][S.prefs.anim] + 's');
+    document.documentElement.style.setProperty('--anim', [0, .2, .34, .5][S.prefs.anim] + 's');
     $('#gq').onclick = function () { location.hash = G && G.mode === 'online' ? 'online' : 'home'; };
     paint(false); bars(); actions();
     var iv = setInterval(tick, 100);
@@ -417,11 +417,23 @@
   function maybeBot() {
     if (!G || G.mode !== 'bot' || G.result || turnColor() === G.my || G.thinking) return;
     G.thinking = true; bars(); var t0 = Date.now(), gameRef = G, lvl = G.cfg.level;
-    BOT.ask({ fen: G.startFen, moves: G.moves, level: lvl }).then(function (r) {
-      var wait = Math.max(0, (lvl < 4 ? 500 : 250) + Math.random() * 500 - (Date.now() - t0));
-      setTimeout(function () { if (G !== gameRef || G.result) return; G.thinking = false; if (r && r.uci) play(r.uci, false); else bars(); }, wait);
-    });
+    /* a person takes a moment to answer: never reply before the player's piece has landed, and think a little longer
+       when the position is busy. If the engine ever fails or hangs, it is restarted and a sensible move is played so
+       the game never freezes. */
+    var nLegal = G.pos.legal().length, done = false;
+    var dog = setTimeout(function () { if (done) return; done = true; BOT.stop(); finishBot(null); }, 15000);
+    BOT.ask({ fen: G.startFen, moves: G.moves, level: lvl }).then(function (r) { if (done) return; done = true; clearTimeout(dog); finishBot(r); });
+    function finishBot(r) {
+      var human = (lvl < 4 ? 900 : 650) + Math.min(700, nLegal * 14) + Math.random() * 600, wait = Math.max(animMs() + 150, human - (Date.now() - t0));
+      setTimeout(function () {
+        if (G !== gameRef || G.result) return; G.thinking = false;
+        var u = r && !r.error && r.uci;
+        if (!u || !G.pos.fromUci(u)) { var leg = G.pos.legal(); if (!leg.length) return bars(); u = G.pos.uci(leg[Math.floor(Math.random() * leg.length)]); }
+        play(u, false);
+      }, wait);
+    }
   }
+  function animMs() { return [0, 200, 340, 500][S.prefs.anim | 0] || 0; }
   function takeback() {
     if (G.thinking || !G.moves.length) return;
     var n = G.mode === 'bot' ? (turnColor() === G.my ? 2 : 1) : 1; n = Math.min(n, G.moves.length);
@@ -661,7 +673,7 @@
         step++;
         if (step >= total || mate) { win(); return true; }
         feed(t('correct'), 'ok');
-        setTimeout(function () { var r = pos.fromUci(p.s[step]); if (!r) return win(); var f = E.sqName(E.from(r)), tt2 = E.sqName(E.to(r)); pos.make(r); step++; sfx('move'); bd.set(pos, { anim: true, last: [f, tt2], check: pos.inCheck() ? E.sqName(pos.king[pos.side]) : null }); if (step >= total) win(); }, 520);
+        setTimeout(function () { var r = pos.fromUci(p.s[step]); if (!r) return win(); var f = E.sqName(E.from(r)), tt2 = E.sqName(E.to(r)); pos.make(r); step++; sfx('move'); bd.set(pos, { anim: true, last: [f, tt2], check: pos.inCheck() ? E.sqName(pos.king[pos.side]) : null }); if (step >= total) win(); }, 800);
         return true;
       } });
     function lastOf() { return null; }
@@ -695,7 +707,7 @@
       h += '<div class="shopgrid">' + items.map(function (it) {
         var B = PZ.boards[S.board];
         var prev = tab === 'sets' ? '<div class="sprev" style="' + esc('--l:' + B.l + ';--d:' + B.d) + '">' + ['wk', 'bq', 'wn', 'bn', 'wr', 'bp'].map(function (c, i) { return '<i class="' + (i % 2 === (i < 3 ? 0 : 1) ? 'l' : 'd') + '"><img alt="" loading="lazy" src="' + PZ.img(it.id, c) + '"></i>'; }).join('') + '</div>'
-          : '<div class="bprev" data-board="' + it.id + '" style="' + esc('--l:' + it.o.l + ';--d:' + it.o.d + ';--tex:' + (it.o.tex || 'none') + ';--texd:' + (it.o.texd || it.o.tex || 'none') + ';--frame:' + it.o.frame + ';--gloss:' + (it.o.gloss || 'none')) + '">' + Array.apply(null, Array(16)).map(function (_, i) { return '<i class="' + ((Math.floor(i / 4) + i) % 2 ? 'd' : 'l') + '" style="background-position:' + (i * 53 % 240) + 'px ' + (i * 97 % 240) + 'px">' + (i === 5 ? '<img alt="" src="' + PZ.img(S.set, 'wn') + '">' : i === 10 ? '<img alt="" src="' + PZ.img(S.set, 'bq') + '">' : '') + '</i>'; }).join('') + '</div>';
+          : '<div class="bprev" data-board="' + it.id + '" style="' + esc('--l:' + it.o.l + ';--d:' + it.o.d + ';--tex:' + (PZ.tex(it.o.tex) || 'none') + ';--texd:' + (PZ.tex(it.o.texd || it.o.tex) || 'none') + ';--frame:' + PZ.tex(it.o.frame) + ';--gloss:' + (it.o.gloss || 'none')) + '">' + Array.apply(null, Array(16)).map(function (_, i) { return '<i class="' + ((Math.floor(i / 4) + i) % 2 ? 'd' : 'l') + '" style="background-position:' + (i * 53 % 240) + 'px ' + (i * 97 % 240) + 'px">' + (i === 5 ? '<img alt="" src="' + PZ.img(S.set, 'wn') + '">' : i === 10 ? '<img alt="" src="' + PZ.img(S.set, 'bq') + '">' : '') + '</i>'; }).join('') + '</div>';
         return '<button class="item' + (it.on ? ' on' : '') + (it.own ? ' own' : '') + '" data-id="' + it.id + '">' + prev + '<span class="iname"><b>' + esc(tx(it.o.name)) + '</b>' + label(it.own, it.on, it.o.price) + '</span></button>';
       }).join('') + '</div>';
     } else {

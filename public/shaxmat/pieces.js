@@ -206,5 +206,38 @@
     snd: { yogoch: { name: { u: 'Yog‘och', e: 'Wood', r: 'Дерево' }, price: 0, icon: '🪵' }, tosh: { name: { u: 'Tosh', e: 'Stone', r: 'Камень' }, price: 150, icon: '🪨' }, retro: { name: { u: 'Retro', e: '8-bit', r: '8-бит' }, price: 150, icon: '👾' }, shisha: { name: { u: 'Billur', e: 'Crystal', r: 'Хрусталь' }, price: 200, icon: '🔔' } }
   };
 
-  G.SXP = { sets: SETS, setOrder: ORDER, boards: BOARDS, boardOrder: BORDER, fx: FX, img: img, svg: svgPiece };
+  /* ---- speed: the lit, textured SVGs are beautiful but slow to paint (lighting and turbulence filters run on every
+     repaint, and the board repaints on every move). So each picture is drawn once into a bitmap and the bitmap is used
+     from then on. img() and tex() hand back the bitmap when it is ready and the SVG until then; prep() waits for both. */
+  var RAS = {}, WAIT = {};
+  function rasterize(src, w, h) {
+    if (RAS[src]) return Promise.resolve(RAS[src]);
+    if (WAIT[src]) return WAIT[src];
+    return (WAIT[src] = new Promise(function (ok) {
+      var im = new Image(), done = function (u) { if (u) RAS[src] = u; delete WAIT[src]; ok(u || null); };
+      im.onload = function () {
+        try {
+          var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+          if (c.toBlob) c.toBlob(function (b) { done(b ? URL.createObjectURL(b) : null); }, 'image/png'); else done(c.toDataURL('image/png'));
+        } catch (e) { done(null); }
+      };
+      im.onerror = function () { done(null); };
+      im.src = src;
+    }));
+  }
+  var PX = 240;
+  function imgFast(setId, code) { var u = img(setId, code); if (RAS[u]) return RAS[u]; rasterize(u, PX, PX); return u; }
+  var URL_RE = /url\("(data:image\/svg\+xml[^"]*)"\)/g;
+  function dims(u) { var d = decodeURIComponent(u.replace(/%(?![0-9a-fA-F]{2})/g, '%25')), w = /width=['"](\d+)/.exec(d), h = /height=['"](\d+)/.exec(d); return [w ? +w[1] : 200, h ? +h[1] : 200]; }
+  function tex(css) {
+    if (!css || css.indexOf('data:image/svg') < 0) return css;
+    return css.replace(URL_RE, function (all, u) { if (RAS[u]) return 'url("' + RAS[u] + '")'; var d = dims(u); rasterize(u, d[0], d[1]); return all; });
+  }
+  function texReady(css) { var jobs = []; String(css || '').replace(URL_RE, function (all, u) { var d = dims(u); jobs.push(rasterize(u, d[0], d[1])); return all; }); return Promise.all(jobs); }
+  function prep(setId, boardId) {
+    var jobs = ['p', 'n', 'b', 'r', 'q', 'k'].reduce(function (a, k) { return a.concat([rasterize(img(setId, 'w' + k), PX, PX), rasterize(img(setId, 'b' + k), PX, PX)]); }, []);
+    var B = BOARDS[boardId]; if (B) jobs.push(texReady(B.tex), texReady(B.texd), texReady(B.frame));
+    return Promise.all(jobs);
+  }
+  G.SXP = { sets: SETS, setOrder: ORDER, boards: BOARDS, boardOrder: BORDER, fx: FX, img: imgFast, svgImg: img, svg: svgPiece, tex: tex, prep: prep };
 })(typeof self !== 'undefined' ? self : typeof globalThis !== 'undefined' ? globalThis : this);

@@ -269,7 +269,10 @@
     if (o.noise || o.blunder) {
       /* the friendly levels: score every root move shallowly, then choose with a little human error */
       var d0 = Math.min(maxD, 3), scored = [];
-      for (var i = 0; i < leg.length; i++) { pos.make(leg[i]); var v = -this.nm(-INF, INF, d0 - 1, 1, true); pos.unmake(); scored.push({ m: leg[i], v: v }); }
+      /* never think forever on a slow phone: after a couple of seconds, choose among the moves looked at so far */
+      if (!this.deadline) this.deadline = t0 + 2500;
+      for (var i = 0; i < leg.length; i++) { pos.make(leg[i]); var v = -this.nm(-INF, INF, d0 - 1, 1, true); pos.unmake(); if (this.stop) break; scored.push({ m: leg[i], v: v }); }
+      if (!scored.length) { var any = leg[Math.floor((o.rand || Math.random)() * leg.length)]; return { move: any, uci: pos.uci(any), score: 0, depth: 0, pv: [pos.uci(any)] }; }
       scored.sort(function (x, y) { return y.v - x.v; });
       var rnd2 = o.rand || Math.random, pick;
       if (o.blunder && rnd2() < o.blunder) { var ok = scored.filter(function (x) { return x.v > scored[0].v - 350; }); pick = ok[Math.floor(rnd2() * ok.length)]; }

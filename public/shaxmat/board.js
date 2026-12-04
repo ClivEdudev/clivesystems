@@ -27,9 +27,12 @@
   };
   BP.theme = function (set, board) {
     this.setId = set || this.setId || 'klassik'; var B = G.SXP.boards[board || this.boardId || 'yongoq'] || G.SXP.boards.yongoq; this.boardId = board || this.boardId || 'yongoq';
-    var s = this.el.style; s.setProperty('--l', B.l); s.setProperty('--d', B.d); s.setProperty('--tex', B.tex || 'none'); s.setProperty('--texd', B.texd || B.tex || 'none'); s.setProperty('--gloss', B.gloss || 'none'); s.setProperty('--frame', B.frame); s.setProperty('--hl', B.hl);
+    var X = G.SXP, s = this.el.style; s.setProperty('--l', B.l); s.setProperty('--d', B.d); s.setProperty('--tex', X.tex(B.tex) || 'none'); s.setProperty('--texd', X.tex(B.texd || B.tex) || 'none'); s.setProperty('--gloss', B.gloss || 'none'); s.setProperty('--frame', X.tex(B.frame)); s.setProperty('--hl', B.hl);
     this.el.setAttribute('data-board', this.boardId);
-    var self = this; Object.keys(this.pieces).forEach(function (k) { var p = self.pieces[k]; p.el.firstChild.src = G.SXP.img(self.setId, p.code); });
+    var self = this; Object.keys(this.pieces).forEach(function (k) { var p = self.pieces[k], u = X.img(self.setId, p.code); if (p.el.firstChild.getAttribute('src') !== u) p.el.firstChild.src = u; });
+    /* once the bitmaps are ready, swap them in (once per set and board) */
+    var key = this.setId + '|' + this.boardId;
+    if (this.rasKey !== key) { this.rasKey = key; X.prep(this.setId, this.boardId).then(function () { if (self.rasKey === key && self.el.isConnected) self.theme(); }); }
   };
   BP.flip = function (o) { this.orient = o || (this.orient === 'w' ? 'b' : 'w'); this.drawSquares(); var self = this; Object.keys(this.pieces).forEach(function (k) { self.place(self.pieces[k], false); }); this.drawArrows(); };
   BP.place = function (p, anim) { var c = this.xy(p.sq); p.el.classList.toggle('na', !anim); p.el.style.transform = 'translate(' + c[0] * 100 + '%,' + c[1] * 100 + '%)'; };
@@ -149,7 +152,7 @@
       var code = ch ? (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase() : '';
       h += '<i class="' + (light ? 'l' : 'd') + (last.indexOf(n) >= 0 ? ' last' : '') + '">' + (code ? '<img alt="" src="' + G.SXP.img(set, code) + '">' : '') + '</i>';
     }
-    return '<div class="mini" style="' + ('--l:' + B.l + ';--d:' + B.d + ';--frame:' + B.frame + ';--hl:' + B.hl + ';--tex:' + (B.tex || 'none') + ';--texd:' + (B.texd || B.tex || 'none')).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + h + '</div>';
+    return '<div class="mini" style="' + ('--l:' + B.l + ';--d:' + B.d + ';--frame:' + B.frame + ';--hl:' + B.hl + ';--tex:' + (G.SXP.tex(B.tex) || 'none') + ';--texd:' + (G.SXP.tex(B.texd || B.tex) || 'none')).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">' + h + '</div>';
   }
   G.SXB = { Board: Board, mini: mini };
 })(window);

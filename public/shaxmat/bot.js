@@ -1,7 +1,7 @@
 /* Shaxmat bot: thinks in the background so the board never freezes.
    message in:  { id, fen, moves: [uci...], level (0..7) | depth/ms, mode: 'move' | 'hint' | 'eval' }
    message out: { id, uci, score (centipawns for the side to move), mate, depth, pv } */
-importScripts('engine.js?v=1');
+importScripts('engine.js?v=2');
 self.onmessage = function (e) {
   var q = e.data || {}, o;
   try {
