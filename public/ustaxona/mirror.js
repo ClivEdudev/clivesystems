@@ -107,7 +107,7 @@
   function check(order, files, lang, task) {
     task = task || order; var watch = task.watch || [], items = [], vps = { desk: 1024 }; watch.forEach(function (w) { if (w.vp === 'phone') vps.phone = 390; });
     var docs = {}; Object.keys(vps).forEach(function (k) { docs[k] = { me: load('me-' + k, vps[k], files), it: task.target ? load('it-' + k, vps[k], task.target) : null }; });
-    var L = function (o) { return o ? (o[lang] || o.e) : ''; };
+    var L = function (o) { return !o ? '' : typeof o === 'string' ? o : (o[lang] || o.e || ''); };
     var W = window.UXW && window.UXW[lang] ? window.UXW[lang] : {};
     var css = compose(files).linked;
     if (task.target && files.css && files.css.trim() && /style\.css/.test(task.target.html) && !css) items.push({ ok: false, key: 'link', label: W.ckLink || 'Link style.css in <head>', hint: '<link rel="stylesheet" href="style.css">' });
@@ -119,7 +119,10 @@
       if (w.all && A.length !== B.length) items.push({ ok: false, key: wi + 'n', sel: w.s, label: name + vpTag, what: (W.ckCount || 'how many') , want: String(B.length), got: String(A.length) });
       pairs.forEach(function (pr) {
         var a = pr[0], b = pr[1], nm = name + (w.all && B.length > 1 ? ' ' + (pr[2] + 1) : '') + vpTag, k = wi + ':' + pr[2];
-        if (!a) { if (!w.all || A.length === B.length) items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', want: '<' + b.tagName.toLowerCase() + '>', got: '—', missing: true }); else items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', missing: true, want: '<' + b.tagName.toLowerCase() + '>' }); return; }
+        if (!a) {
+          var lastSel = w.s.split(/\s*[+>~\s]\s*/).pop(), there = lastSel !== w.s && D.me.querySelector(lastSel);
+          if (there) { items.push({ ok: false, key: k + 'x', sel: lastSel, idx: 0, label: nm, what: W.ckMove || 'in the wrong place', want: '', got: '' }); return; }
+          if (!w.all || A.length === B.length) items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', want: '<' + b.tagName.toLowerCase() + '>', got: '—', missing: true }); else items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', missing: true, want: '<' + b.tagName.toLowerCase() + '>' }); return; }
         if (!w.t && !w.a && !w.ae && !w.p && !w.nz && !w.lk) items.push({ ok: true, key: k + 'h', sel: w.s, idx: pr[2], label: nm, what: '', want: '', got: '' });
         if (w.t) { var ok = looseText(textOf(a)) === looseText(textOf(b)); items.push({ ok: ok, key: k + 't', sel: w.s, idx: pr[2], label: nm, what: W.ckText || 'text', want: '“' + (b.textContent || '').replace(/\s+/g, ' ').trim() + '”', got: '“' + (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '”' }); }
         (w.a || []).forEach(function (at) { var va = (a.getAttribute(at) || '').trim(), vb = (b.getAttribute(at) || '').trim(); items.push({ ok: attrNorm(va) === attrNorm(vb), key: k + 'a' + at, sel: w.s, idx: pr[2], label: nm, what: at + '=', want: '"' + vb + '"', got: va ? '"' + va + '"' : '—' }); });
