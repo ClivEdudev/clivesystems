@@ -71,8 +71,10 @@
     border: ['border-top-width', 'border-top-style', 'border-top-color'], gap: ['row-gap', 'column-gap'], 'border-bottom': ['border-bottom-width', 'border-bottom-style', 'border-bottom-color'], 'border-left': ['border-left-width', 'border-left-style', 'border-left-color']
   };
   function nums(v) { return (String(v).match(/-?\d*\.?\d+/g) || []).map(parseFloat); }
+  function attrNorm(v) { return String(v).replace(/\s+/g, '').toLowerCase().replace(/(\d)\.0+(?!\d)/g, '$1'); }
   function same(prop, a, b) {
     if (a === b) return true;
+    if (prop === 'transition-property') return a.split(',').map(function (x) { return x.trim(); }).every(function (x) { return x === 'all' || b.indexOf(x) >= 0; }) && (b.split(',').every(function (x) { return a.indexOf('all') >= 0 || a.indexOf(x.trim()) >= 0; }));
     if (prop === 'font-family') return fam(a) === fam(b);
     if (LEN.test(prop) || /px/.test(a + b)) {
       var x = nums(a), y = nums(b); if (!x.length || x.length !== y.length) return false;
@@ -118,10 +120,19 @@
       pairs.forEach(function (pr) {
         var a = pr[0], b = pr[1], nm = name + (w.all && B.length > 1 ? ' ' + (pr[2] + 1) : '') + vpTag, k = wi + ':' + pr[2];
         if (!a) { if (!w.all || A.length === B.length) items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', want: '<' + b.tagName.toLowerCase() + '>', got: '—', missing: true }); else items.push({ ok: false, key: k + 'x', sel: w.s, idx: pr[2], label: nm, what: W.ckAdd || 'add it', missing: true, want: '<' + b.tagName.toLowerCase() + '>' }); return; }
-        if (!w.t && !w.a && !w.ae && !w.p) items.push({ ok: true, key: k + 'h', sel: w.s, idx: pr[2], label: nm, what: '', want: '', got: '' });
+        if (!w.t && !w.a && !w.ae && !w.p && !w.nz && !w.lk) items.push({ ok: true, key: k + 'h', sel: w.s, idx: pr[2], label: nm, what: '', want: '', got: '' });
         if (w.t) { var ok = looseText(textOf(a)) === looseText(textOf(b)); items.push({ ok: ok, key: k + 't', sel: w.s, idx: pr[2], label: nm, what: W.ckText || 'text', want: '“' + (b.textContent || '').replace(/\s+/g, ' ').trim() + '”', got: '“' + (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '”' }); }
-        (w.a || []).forEach(function (at) { var va = (a.getAttribute(at) || '').trim(), vb = (b.getAttribute(at) || '').trim(); items.push({ ok: va === vb, key: k + 'a' + at, sel: w.s, idx: pr[2], label: nm, what: at + '=', want: '"' + vb + '"', got: va ? '"' + va + '"' : '—' }); });
+        (w.a || []).forEach(function (at) { var va = (a.getAttribute(at) || '').trim(), vb = (b.getAttribute(at) || '').trim(); items.push({ ok: attrNorm(va) === attrNorm(vb), key: k + 'a' + at, sel: w.s, idx: pr[2], label: nm, what: at + '=', want: '"' + vb + '"', got: va ? '"' + va + '"' : '—' }); });
         (w.ae || []).forEach(function (at) { var va = (a.getAttribute(at) || '').trim(); items.push({ ok: !!va, key: k + 'e' + at, sel: w.s, idx: pr[2], label: nm, what: at, want: W.ckAny || 'write something', got: va ? '✓' : '—' }); });
+        /* nz: any non-zero value will do (e.g. "rounded", "some room inside") */
+        (w.nz || []).forEach(function (p) {
+          var ca = D.me.defaultView.getComputedStyle(a), cb = D.it.defaultView.getComputedStyle(b), q = EXPAND[p] || [p];
+          var has = q.some(function (x) { return nums(ca.getPropertyValue(x)).some(function (v) { return v > 0; }); });
+          items.push({ ok: has, key: k + 'z' + p, sel: w.s, idx: pr[2], label: nm, prop: p, what: p, want: shorthand(p, cb), got: shorthand(p, ca) });
+        });
+        /* lk: a label must be linked to a real field on the page */
+        if (w.lk) { var f = (a.getAttribute('for') || '').trim(), tgt = f && D.me.getElementById(f), okl = !!(tgt && /^(input|textarea|select)$/i.test(tgt.tagName)) || !!a.querySelector('input,textarea,select');
+          items.push({ ok: okl, key: k + 'l', sel: w.s, idx: pr[2], label: nm, what: 'for', want: W.ckLinked || 'for = the id of its field', got: f ? 'for="' + f + '"' : '—' }); }
         if (w.p) {
           var ca = D.me.defaultView.getComputedStyle(a), cb = D.it.defaultView.getComputedStyle(b);
           w.p.forEach(function (p) {

@@ -134,6 +134,15 @@
     if (e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
     var ta = this.ta, v = ta.value, s = ta.selectionStart, en = ta.selectionEnd, ch = e.data, self = this;
     var pairs = { '{': '}', '(': ')', '[': ']', '"': '"', "'": "'" };
+    /* the learner closes a CSS rule on a new line while the editor's own } is waiting below: use that one instead of adding a second */
+    if (ch === '}' && this.lang === 'css' && s === en) {
+      var nb = /^\s*\}/.exec(v.slice(s)), ob = (v.match(/\{/g) || []).length, cb = (v.match(/\}/g) || []).length + 1;
+      if (nb && cb > ob) {
+        e.preventDefault(); var ls2 = v.lastIndexOf('\n', s - 1) + 1, lead2 = v.slice(ls2, s), from = s, put = '}';
+        if (/^\s*$/.test(lead2)) { from = ls2; put = lead2.slice(2) + '}'; }
+        this.insert(put, from, s + nb[0].length); ta.setSelectionRange(from + put.length, from + put.length); this.caret(); return;
+      }
+    }
     if (s === en && (ch === '}' || ch === ')' || ch === ']' || ch === '"' || ch === "'" || (ch === ';' && this.lang === 'css')) && v[s] === ch) { e.preventDefault(); ta.setSelectionRange(s + 1, s + 1); this.caret(); return; }
     if (pairs[ch] && s === en) {
       if ((ch === "'" ) && /\w$/.test(v.slice(0, s))) return; // don’t pair the apostrophe in “o‘zbek”
@@ -141,7 +150,19 @@
       if (this.lang === 'html' && (ch === '"' || ch === "'") && !/<[^>]*$/.test(v.slice(0, s))) return;
       e.preventDefault(); this.insert(ch + pairs[ch]); ta.setSelectionRange(s + 1, s + 1); return;
     }
+    /* typing a closing tag (or }) at the start of an indented line steps it back one level, like a real editor */
+    if (s === en && ((ch === '/' && this.lang === 'html' && v[s - 1] === '<') || (ch === '}' && this.lang === 'css'))) {
+      var ls = v.lastIndexOf('\n', s - 1) + 1, lead = v.slice(ls, ch === '/' ? s - 1 : s);
+      if (/^ {2,}$/.test(lead)) { this.insert('', ls, ls + 2); s = en = s - 2; ta.setSelectionRange(s, s); v = ta.value; }
+    }
     if (ch === '>' && this.lang === 'html' && s === en) {
+      /* the learner typed a closing tag themselves: if the editor had already closed it for them, drop the extra one */
+      var cm = /<\/([a-zA-Z][\w-]*)\s*$/.exec(v.slice(0, s));
+      if (cm) {
+        var nm = cm[1].toLowerCase(), rest = v.slice(s), mm = new RegExp('^(\\s*)</' + nm + '\\s*>', 'i').exec(rest);
+        var opens = (v.match(new RegExp('<' + nm + '(?=[\\s>/])', 'gi')) || []).length, closes = (v.match(new RegExp('</' + nm + '\\s*>', 'gi')) || []).length + 1;
+        if (mm && closes > opens) { e.preventDefault(); this.insert('>', s, s + mm[0].length); ta.setSelectionRange(s + 1, s + 1); this.caret(); return; }
+      }
       var m = /<([a-zA-Z][\w-]*)(?:\s[^<>]*)?$/.exec(v.slice(0, s));
       if (m && !VOID[m[1].toLowerCase()] && v.slice(s - 1, s) !== '/') {
         var tag = m[1], close = '</' + tag + '>';
