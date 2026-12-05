@@ -109,9 +109,9 @@
       rr(8, 8, 624, 384, 44); x.fillStyle = g; x.fill(); x.lineWidth = 4; x.strokeStyle = 'rgba(127,227,255,.8)'; x.stroke();
       x.save(); x.clip(); x.globalAlpha = .12; x.strokeStyle = '#fff'; x.lineWidth = 2;
       for (var i = 0; i < 12; i++) { x.beginPath(); x.ellipse(470, 120, 60 + i * 26, 20 + i * 9, -.4, 0, 7); x.stroke(); } x.restore();
-      x.fillStyle = '#7fe3ff'; x.font = '700 92px Unbounded, Manrope, sans-serif'; x.fillText('c-ID', 52, 150);
-      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '600 30px Manrope, sans-serif'; x.fillText('One ID · the whole orbit', 56, 206);
-      x.fillStyle = '#fff'; x.font = '700 40px Manrope, monospace'; x.fillText('777 777 777 777', 56, 320);
+      x.fillStyle = '#7fe3ff'; x.font = '800 96px "Commissioner Variable", sans-serif'; x.fillText('c-ID', 52, 150);
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '600 30px "Onest Variable", sans-serif'; x.fillText('One ID · the whole orbit', 56, 206);
+      x.fillStyle = '#fff'; x.font = '700 38px "Martian Mono Variable", monospace'; x.fillText('777 777 777 777', 56, 320);
       x.fillStyle = '#f5c04a'; x.beginPath(); x.arc(560, 320, 26, 0, 7); x.fill();
       var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
     }

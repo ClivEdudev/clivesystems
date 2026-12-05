@@ -37,7 +37,7 @@
 .om-card .row{display:flex;gap:8px;flex-wrap:wrap}
 .om-new{font:700 .7rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--green);color:#03170d}
 .om-intro .om-card{width:min(620px,92vw);background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
-.om-intro h1{font:600 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--head);letter-spacing:-.035em;margin:12px 0 14px;color:#1c2340}
+.om-intro h1{font:700 clamp(2.2rem,4.6vw,4rem)/1 var(--display);letter-spacing:0;margin:12px 0 14px;color:#1c2340}
 .om-intro .lead{color:#3c4363;font-size:clamp(1.02rem,1.4vw,1.2rem);max-width:520px}
 .om-intro .crumbs{color:#3c4363}
 .om-intro .crumbs a{color:inherit}

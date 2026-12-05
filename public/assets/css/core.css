@@ -3,7 +3,7 @@ VOICE   personal, confident, a little playful; a maker showing his whole world
 IDEA    a star chart of one person's universe: Clive at the centre, every product a planet
 PICTURE the orbit (home), constellations, phones and browser frames holding the real work
 COLOUR  night ink ground, ClivEdu blue lead, one colour per planet, saffron star accents
-TYPE    Unbounded for titles and numbers, Manrope for reading; both carry Cyrillic and Uzbek Latin
+TYPE    see fonts.css: Science Gothic for page titles, Commissioner for headings, Onest for reading, Martian Mono for labels and numbers
 LAYOUT  1240px column, full-bleed bands, bento grids that stack to one column under 640px
 */
 :root{
