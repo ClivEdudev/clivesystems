@@ -21,7 +21,7 @@
 .om-step{min-height:115svh;display:flex;align-items:center;padding:96px max(4vw,18px) 40px}
 .om-step:first-child{min-height:100svh;align-items:flex-start;padding-top:clamp(110px,14vh,150px)}
 .om-step:last-child{min-height:110svh}
-.om-card{pointer-events:auto;width:min(440px,40vw);padding:26px 26px 22px;border-radius:26px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);box-shadow:0 24px 60px rgba(10,12,40,.28);max-height:calc(100svh - 120px);overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.om-card{pointer-events:auto;width:min(400px,34vw);padding:26px 26px 22px;border-radius:26px;background:color-mix(in srgb,var(--bg) 74%,transparent);border:1px solid var(--gl-brd,var(--line));box-shadow:0 24px 60px rgba(10,12,40,.28);max-height:calc(100svh - 120px);overflow:auto;overscroll-behavior:contain;backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
 .om-live .om-step:not(.cur) .om-card{opacity:.0;transform:translateY(24px) scale(.98)}
 .om-live .om-step.cur .om-card{opacity:1;transform:none}
 .om-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 .74rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--sub)}
@@ -67,3 +67,32 @@
 }
 @media(prefers-reduced-motion:reduce){.om-card{transition:none}.om-cue svg{animation:none}}
 [data-motion=reduced] .om-card{transition:none}
+
+/* compact cards: the map stays in view; "More" opens the screenshot and the facts */
+.om-more{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--gl-brd,var(--line2));background:transparent;color:var(--ink);font:700 .92rem var(--body);cursor:pointer}
+.om-more svg{width:16px;height:16px;transition:transform .25s}
+.om-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.om-more:focus-visible{outline:3px solid var(--c,#7fe3ff);outline-offset:2px}
+.om:not(.om-live) .om-more{display:none}
+.om-live .om-card:not(.open) .om-x{display:none}
+.om-live .om-card:not(.open) .short{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.om-x{animation:omOpen .3s ease}
+@keyframes omOpen{from{opacity:0;transform:translateY(-6px)}}
+.om-card .row{align-items:center}
+.om-card{scrollbar-width:thin}
+@media(max-width:860px){
+ .om-live .om-card:not(.open) .short{display:none}
+ .om-card.open{max-height:64svh}
+ .om-live .om-card:not(.open){max-height:none;overflow:visible}
+ .om-card .row .btn{min-height:44px;padding:0 16px;font-size:.92rem}
+ .om-more{min-height:44px;padding:0 14px}
+ .om-card h2{margin-top:6px}
+ .om-card .tagl{margin-bottom:12px}
+}
+[data-theme=light] .om-card{background:color-mix(in srgb,#fff 58%,transparent)}
+[data-theme=light] .om-intro .om-card{background:none}
+@media(max-width:860px){
+ .om-step{padding-bottom:0}
+ .om-step:not(:first-child) .om-card{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-bottom:12px}
+ .om-page .totop{display:none}
+}

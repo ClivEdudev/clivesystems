@@ -309,6 +309,12 @@
       canvas.style.cursor = ray.intersectObjects(hits, false).length ? 'pointer' : '';
     });
 
+    /* "More" on a card opens its details; moving to another stop folds them away again */
+    function fold(card, open) {
+      card.classList.toggle('open', open); var b = card.querySelector('.om-more'); if (!b) return;
+      b.setAttribute('aria-expanded', String(open)); var k = open ? 'om.less' : 'om.more'; b.firstChild.setAttribute('data-i18n', k); b.firstChild.textContent = Clive.t(k, open ? 'Less' : 'More');
+    }
+    story.addEventListener('click', function (e) { var b = e.target.closest('.om-more'); if (!b) return; var c = b.closest('.om-card'); fold(c, !c.classList.contains('open')); });
     /* progress rail */
     var rail = document.getElementById('om-rail');
     if (rail) {
@@ -361,7 +367,7 @@
       if (st.active !== lastActive) {
         lastActive = st.active; if (B[st.active]) B[st.active].hop = 1;
         railB.forEach(function (b, i) { b.setAttribute('aria-current', KEYS[i].k === st.active ? 'step' : 'false'); });
-        KEYS.forEach(function (s2) { s2.el.classList.toggle('cur', s2.k === st.active); });
+        KEYS.forEach(function (s2) { s2.el.classList.toggle('cur', s2.k === st.active); var c = s2.el.querySelector('.om-card.open'); if (c && s2.k !== st.active) fold(c, false); });
         tagList.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-id') === st.active || (st.active.indexOf('cid') === 0 && b.getAttribute('data-id') === 'hub') || (st.active === 'hub' && b.getAttribute('data-id') === 'hub')); });
       }
       var finale = /^cid|^end/.test(st.active) ? 1 : 0;
