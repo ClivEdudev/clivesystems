@@ -4,11 +4,12 @@
      {a:'join'}  the second player sits down       {a:'mv', m:'e2e4'}  a move (illegal ones are ignored)
      {a:'resign'} {a:'draw'} offer or accept       {a:'nodraw'} decline       {a:'flag'} claim a win on time
      {a:'abort'} before both sides have moved
+     {a:'look', set, board}  the host's piece set and board, which both players see (also opts.look)
    opts: { tc: [minutes, increment seconds] or null, c: 'w' | 'b' | 'r' (the creator's colour) } */
 (function (G) {
   'use strict';
   function reduce(g) {
-    var E = G.SXE, o = g.opts || {}, pos = new E.Pos(), st = { pos: pos, moves: [], sans: [], times: [], players: { w: null, b: null }, result: null, draw: null, tc: null, startT: 0, lastT: 0, clock: null };
+    var E = G.SXE, o = g.opts || {}, pos = new E.Pos(), st = { pos: pos, moves: [], sans: [], times: [], players: { w: null, b: null }, result: null, draw: null, tc: null, startT: 0, lastT: 0, clock: null, look: o.look && o.look.set ? { set: String(o.look.set), board: String(o.look.board || '') } : null };
     var mine = o.c === 'w' ? 'w' : o.c === 'b' ? 'b' : ((g.seed || 0) % 2 ? 'b' : 'w');
     st.players[mine] = g.created_by;
     if (o.tc && o.tc[0]) { st.tc = { base: Math.round(o.tc[0] * 60000), inc: Math.round((o.tc[1] || 0) * 1000) }; st.clock = { w: st.tc.base, b: st.tc.base }; }
@@ -18,6 +19,7 @@
     (g.moves || []).forEach(function (mv) {
       if (st.result) return;
       var u = mv.u, c = colorOf(u), t = mv.t || 0;
+      if (mv.a === 'look') { if (u === g.created_by && mv.set) st.look = { set: String(mv.set), board: String(mv.board || '') }; return; }
       if (mv.a === 'join') { if (!c && (!st.players.w || !st.players.b)) { st.players[st.players.w ? 'b' : 'w'] = u; st.startT = st.lastT = t; } return; }
       if (!st.players.w || !st.players.b) { if (mv.a === 'abort' && c) end('*', 'aborted', null); return; }
       var turn = pos.side ? 'b' : 'w', ply = st.moves.length;

@@ -212,7 +212,7 @@
   function resumeGame() { playScreen(S.cur); }
 
   function playScreen(cfg, online) {
-    G = { cfg: cfg, mode: cfg.mode, startFen: cfg.startFen || E.Pos.START, moves: (cfg.moves || []).slice(), my: cfg.my, view: null, result: null, online: online || null, evals: {}, turnAt: Date.now() };
+    G = { cfg: cfg, mode: cfg.mode, startFen: cfg.startFen || E.Pos.START, moves: (cfg.moves || []).slice(), my: cfg.my, view: null, result: null, online: online || null, evals: {}, turnAt: Date.now(), look: cfg.look || null };
     G.tc = cfg.tc ? { base: cfg.tc[0] * 60000, inc: cfg.tc[1] * 1000 } : null;
     G.clock = cfg.clock ? Object.assign({}, cfg.clock) : G.tc ? { w: G.tc.base, b: G.tc.base } : null;
     rebuild();
@@ -221,7 +221,7 @@
     app.innerHTML = '<header class="gtop"><button class="ib" id="gq" aria-label="' + esc(t('back')) + '"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="gt"><b id="gtt"></b><small id="gts"></small></div>' + coinPill() + '</header>' +
       '<main class="arena"><section class="bcol"><div class="pbar" id="ptop"></div><div class="bwrap"><div class="evb" id="evb"' + ((S.prefs.eval || G.mode === 'analysis') && G.mode !== 'online' ? '' : ' hidden') + '><i id="evf"></i><b id="evn"></b></div><div class="board" id="board"></div></div><div class="pbar me" id="pbot"></div></section>' +
       '<aside class="side"><div class="gstat" id="gstat"></div><div class="graph" id="graph" hidden></div><div class="moves" id="moves"></div><div class="nav" id="nav"></div><div class="acts" id="acts"></div></aside></main>';
-    G.board = new SB.Board($('#board'), { orient: orient, set: S.set, board: S.board, coords: !!S.prefs.coords, anim: S.prefs.anim,
+    G.board = new SB.Board($('#board'), { orient: orient, set: gSet(), board: G.look ? G.look.board : S.board, coords: !!S.prefs.coords, anim: S.prefs.anim,
       canMove: function (c) { return canMove(c); }, targets: targets, onMove: userMove });
     document.documentElement.style.setProperty('--anim', [0, .2, .34, .5][S.prefs.anim] + 's');
     $('#gq').onclick = function () { location.hash = G && G.mode === 'online' ? 'online' : 'home'; };
@@ -232,6 +232,16 @@
     cleanup = function () { clearInterval(iv); document.removeEventListener('keydown', onKey); G = null; };
     if (!G.result) maybeBot();
     if (G.mode === 'bot' && !G.moves.length) say(botLine(G.cfg.level));
+  }
+  /* online games show the host's pieces and board to both players */
+  function gSet() { return G && G.look ? G.look.set : S.set; }
+  function okLook(l) { return l && PZ.sets[l.set] ? { set: l.set, board: PZ.boards[l.board] ? l.board : 'yongoq' } : null; }
+  /* the other side's moves glide slowly enough to follow */
+  var OPP_ANIM = [0, .55, .7, .85];
+  function slowNext() {
+    if (!G || !G.board || !S.prefs.anim) return; var el = G.board.el, d = OPP_ANIM[S.prefs.anim] || .7;
+    el.style.setProperty('--anim', d + 's'); el.classList.add('opp'); clearTimeout(G.slowT);
+    G.slowT = setTimeout(function () { el.style.removeProperty('--anim'); el.classList.remove('opp'); }, Math.max(d * 1000 + 80, 1150));
   }
   function rebuild() { G.pos = new E.Pos(G.startFen); G.sans = []; G.moves.forEach(function (u) { var m = G.pos.fromUci(u); if (!m) return; G.sans.push(G.pos.san(m)); G.pos.make(m); }); G.pos.stack = []; }
   function posAt(n) { var p = new E.Pos(G.startFen); for (var i = 0; i < n && i < G.moves.length; i++) { var m = p.fromUci(G.moves[i]); if (m) p.make(m); } p.stack = []; return p; }
@@ -267,6 +277,7 @@
     sfx(/[+#]/.test(san) ? 'check' : fl & E.F.CASTLE ? 'castle' : fl & E.F.CAP ? 'capture' : 'move');
     if (G.mode === 'local' && S.prefs.rotate) { var want = G.pos.side ? 'b' : 'w'; setTimeout(function () { if (G && G.board.orient !== want && !G.result) { G.board.flip(want); bars(); } }, 420); }
     G.board.arrows([]); G.board.hint(null);
+    if (!mine && (G.mode === 'online' || G.mode === 'bot')) slowNext();
     paint(true); bars(); saveCur();
     if (fl & E.F.CAP) fxCapture(G.board, uci.slice(2, 4), c === 'w' ? 'b' : 'w');
     if (G.mode === 'online' && mine) sendOnline({ a: 'mv', m: uci });
@@ -336,7 +347,7 @@
     var bottom = G.board.orient, top = bottom === 'w' ? 'b' : 'w', p = G.view == null ? G.pos : posAt(G.view), mat = p.material();
     [['#ptop', top], ['#pbot', bottom]].forEach(function (x) {
       var c = x[1], inf = playerInfo(c), lostBy = c === 'w' ? 1 : 0, caps = '', diff = c === 'w' ? mat.w - mat.b : mat.b - mat.w;
-      ['q', 'r', 'b', 'n', 'p'].forEach(function (k, i) { var n = mat.lost[lostBy][[5, 4, 3, 2, 1][i]]; for (var j = 0; j < n; j++) caps += '<img alt="" src="' + PZ.img(S.set, (c === 'w' ? 'b' : 'w') + k) + '">'; });
+      ['q', 'r', 'b', 'n', 'p'].forEach(function (k, i) { var n = mat.lost[lostBy][[5, 4, 3, 2, 1][i]]; for (var j = 0; j < n; j++) caps += '<img alt="" src="' + PZ.img(gSet(), (c === 'w' ? 'b' : 'w') + k) + '">'; });
       var el = $(x[0]);
       el.className = 'pbar' + (x[0] === '#pbot' ? ' me' : '') + (!G.result && turnColor() === c ? ' turn' : '');
       el.innerHTML = (inf.photo ? '<span class="av"><img alt="" src="' + esc(inf.photo) + '"></span>' : avatar(inf)) + '<div class="pn"><b>' + esc(inf.n) + (inf.sub ? ' <small>' + esc(inf.sub) + '</small>' : '') + '</b><span class="caps">' + caps + (diff > 0 ? '<em>+' + Math.round(diff / 100) + '</em>' : '') + '</span></div>' +
@@ -810,7 +821,7 @@
       (done.length ? '<h3 class="lab">' + esc(t('finished')) + '</h3><div class="hist">' + done.map(function (x) { return gRow(x, '<span class="res ' + (x.st.result.result === '1/2-1/2' ? 'd' : x.st.result.winner === me ? 'w' : 'l') + '">' + (x.st.result.result === '1/2-1/2' ? '½' : x.st.result.winner === me ? '+' : '−') + '</span>'); }).join('') + '</div>' : '');
     $$('[data-t]', box).forEach(function (b) { b.onclick = function () { tc = +b.getAttribute('data-t'); $$('[data-t]', box).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
     $$('[data-c]', box).forEach(function (b) { b.onclick = function () { color = b.getAttribute('data-c'); $$('[data-c]', box).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-    $$('[data-ch]', box).forEach(function (b) { b.onclick = async function () { b.disabled = true; try { var id = await DB.gameNew(b.getAttribute('data-ch'), 'chess', { tc: TCS[tc], c: color }); toast('✓ ' + t('sent')); location.hash = 'g/' + id; } catch (e) { b.disabled = false; toast(String(e.message || e)); } }; });
+    $$('[data-ch]', box).forEach(function (b) { b.onclick = async function () { b.disabled = true; try { var id = await DB.gameNew(b.getAttribute('data-ch'), 'chess', { tc: TCS[tc], c: color, look: { set: S.set, board: S.board } }); toast('✓ ' + t('sent')); location.hash = 'g/' + id; } catch (e) { b.disabled = false; toast(String(e.message || e)); } }; });
     $$('[data-acc]', box).forEach(function (b) { b.onclick = async function (e) { e.preventDefault(); var id = b.getAttribute('data-acc'); try { await DB.gameMove(id, { a: 'join' }); location.hash = 'g/' + id; } catch (er) { toast(String(er.message || er)); } }; });
   }
   async function onlineGame(gid) {
@@ -821,12 +832,16 @@
     if (!st.started && !st.result && row.created_by !== me) { try { await DB.gameMove(gid, { a: 'join' }); row = await DB.game(gid); st = O.reduce(row); } catch (e) {} }
     await Promise.all([person(DB, st.players.w), person(DB, st.players.b)]);
     var on = { gid: gid, row: row, st: st, me: me, people: NET.people, off: 0, DB: DB };
-    playScreen({ mode: 'online', moves: st.moves, my: st.colorOf(me) || 'w', tc: st.tc ? [st.tc.base / 60000, st.tc.inc / 1000] : null }, on);
+    var host = row.created_by === me, look = okLook(st.look) || (host ? { set: S.set, board: S.board } : { set: 'klassik', board: 'yongoq' });
+    /* an older game without the host's look: the host adds it the first time they open it */
+    if (host && !st.look && !st.result) DB.gameMove(gid, { a: 'look', set: S.set, board: S.board }).catch(function () {});
+    playScreen({ mode: 'online', moves: st.moves, my: st.colorOf(me) || 'w', tc: st.tc ? [st.tc.base / 60000, st.tc.inc / 1000] : null, look: look }, on);
     if (st.result) { G.result = st.result; paint(false); bars(); actions(); }
     if (!st.started) waitingCard();
     var handler = async function (g) {
       if (!G || !G.online || g.id !== gid) return;
       var prev = G.online.st, ns = O.reduce(g); G.online.row = g; G.online.st = ns;
+      var nl = okLook(ns.look); if (nl && (!G.look || nl.set !== G.look.set || nl.board !== G.look.board)) { G.look = nl; G.board.theme(nl.set, nl.board); bars(); }
       if (!prev.started && ns.started) { await Promise.all([person(DB, ns.players.w), person(DB, ns.players.b)]); G.my = ns.colorOf(me) || G.my; if (G.board.orient !== G.my) G.board.flip(G.my); var wc = $('.waitc'); if (wc) wc.remove(); sfx('ok'); }
       if (ns.moves.length > G.moves.length) { for (var i = G.moves.length; i < ns.moves.length; i++) play(ns.moves[i], false); }
       else if (ns.moves.length < G.moves.length || ns.moves.join() !== G.moves.join()) { G.moves = ns.moves.slice(); rebuild(); paint(true); }

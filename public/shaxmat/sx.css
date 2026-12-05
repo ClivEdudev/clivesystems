@@ -81,6 +81,8 @@ h1,h2,h3{font-family:var(--head);font-weight:600;letter-spacing:-.01em;margin:0;
 .sq.l .cr,.sq.l .cf{color:var(--d)}.sq.d .cr,.sq.d .cf{color:var(--l)}
 .pcs{position:absolute;inset:2.2%;pointer-events:none;z-index:3}
 .pc{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:transform var(--anim) var(--eo);will-change:transform}
+.bd.opp .pc{transition-timing-function:cubic-bezier(.45,.05,.3,1)}
+.bd.opp .sq.last::after{animation:oppl 1.1s ease-out}@keyframes oppl{0%{opacity:0}25%{opacity:1;box-shadow:inset 0 0 0 4px rgba(255,200,60,.9)}100%{box-shadow:inset 0 0 0 0 rgba(255,200,60,0)}}
 .pc.na{transition:none}
 .pc img{width:100%;height:100%;display:block;transition:transform .25s var(--spring),filter .2s;transform-origin:50% 92%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .pc.drag{z-index:10;transition:none}.pc.drag img{transform:scale(1.22) translateY(-6%);filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}

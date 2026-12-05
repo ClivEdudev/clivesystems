@@ -397,7 +397,7 @@
   var chessP = null;
   function needChess() {
     if (window.SXO && window.SXB) return Promise.resolve();
-    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=' + ({ 'pieces.js': 3, 'board.js': 3, 'engine.js': 2 }[f] || 1); s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
+    if (!chessP) chessP = ['engine.js', 'pieces.js', 'board.js', 'online.js'].reduce(function (pr, f) { return pr.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../shaxmat/' + f + '?v=' + ({ 'pieces.js': 3, 'board.js': 3, 'engine.js': 2, 'online.js': 2 }[f] || 1); s.onload = ok; s.onerror = function () { chessP = null; no(new Error('chess')); }; document.head.appendChild(s); }); }); }, Promise.resolve());
     return chessP;
   }
   function chessLook() { var s = null; try { s = JSON.parse(localStorage.getItem('shaxmat.v1') || 'null'); } catch (e) {} return { set: (s && s.set) || 'klassik', board: (s && s.board) || 'yongoq' }; }
@@ -408,7 +408,7 @@
       '<p class="lh">' + esc(t('chColor')) + '</p><div class="seg" id="ccl">' + [['w', '♔', 'chW'], ['r', '🎲', 'chR'], ['b', '♚', 'chB']].map(function (c) { return '<button data-c="' + c[0] + '" class="' + (c[0] === col ? 'on' : '') + '">' + c[1] + ' ' + esc(t(c[2])) + '</button>'; }).join('') + '</div><button class="btn pri block" id="cgo">' + esc(t('create')) + '</button>', 'tall');
     Array.prototype.forEach.call(sh.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { tc = +b.getAttribute('data-i'); Array.prototype.forEach.call(sh.querySelectorAll('[data-i]'), function (x) { x.classList.toggle('on', x === b); }); }; });
     Array.prototype.forEach.call(sh.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { col = b.getAttribute('data-c'); Array.prototype.forEach.call(sh.querySelectorAll('[data-c]'), function (x) { x.classList.toggle('on', x === b); }); }; });
-    sh.querySelector('#cgo').onclick = function () { C.close(sh); newBlock('chess', { tc: TCS[tc], c: col }); };
+    sh.querySelector('#cgo').onclick = function () { C.close(sh); newBlock('chess', { tc: TCS[tc], c: col, look: chessLook() }); };
   }
   function mfmt(m) {
     var s = esc(typeof m === 'string' ? m : (m && (m[C.lang() === 'uz' ? 'u' : C.lang() === 'ru' ? 'r' : 'e'] || m.e)) || '');
@@ -437,7 +437,7 @@
           '<div class="evx"><button class="btn sm" data-reja="1">' + C.ic('cal') + esc(t('evReja')) + '</button><button class="btn sm" data-ics="1">' + C.ic('file') + esc(t('evIcs')) + '</button>' + (g.created_by === myId ? '<button class="lnk" data-cx="1">' + esc(t('evCancel')) + '</button>' : '') + '</div>');
     } else if (g.type === 'chess') {
       if (st.loading) { h += '<p class="muted">' + esc(t('loading')) + '</p>'; el.innerHTML = h; needChess().then(function () { P.drawBlock(C.S.games[g.id] || g, el); }).catch(function () {}); return; }
-      var mc = st.colorOf(myId), n = st.moves.length, lastU = n ? st.moves[n - 1] : null, look = chessLook(), pos = st.pos;
+      var mc = st.colorOf(myId), n = st.moves.length, lastU = n ? st.moves[n - 1] : null, look = st.look && window.SXP && window.SXP.sets[st.look.set] ? { set: st.look.set, board: window.SXP.boards[st.look.board] ? st.look.board : 'yongoq' } : chessLook(), pos = st.pos;
       var chk = pos.inCheck() ? window.SXE.sqName(pos.king[pos.side]) : null;
       var pl = function (c) { var u = st.players[c]; return '<span class="chp ' + c + (st.started && !st.result && st.turn === c ? ' on' : '') + '"><i></i>' + (u ? (u === myId ? esc(t('you')) : esc(first(people(u).name))) : '…') + '</span>'; };
       var stTxt = st.result ? (st.result.result === '*' ? t('chAborted') : st.result.result === '1/2-1/2' ? '🤝 ' + t('chDraw') : '🏆 ' + tf('chWon', { n: st.result.winner === myId ? t('you') : first(people(st.result.winner).name) })) : !st.started ? t('chWait') : st.turn === mc ? t('chYourMove') : tf('chToMove', { n: first(people(st.players[st.turn]).name) });
@@ -550,7 +550,7 @@
     if (cmd === 'calc') { var v = calc(arg); if (v == null || !isFinite(v)) { C.toast(t('calcBad')); return true; } clear(tx, c); C.post(c, 'text', arg.replace(/\*/g, '×').replace(/\//g, '÷') + ' = ' + nfmt(v), { calc: 1 }); return true; }
     if (cmd === 'todo') { clear(tx, c); var parts = arg.split(/\s*[;\n]\s*/).filter(Boolean); if (parts.length > 1) newBlock('todo', { t: parts[0].slice(0, 80), items: parts.slice(1, 41) }); else todoSheet(arg); return true; }
     if (cmd === 'event' && group) { clear(tx, c); eventSheet(arg); return true; }
-    if (cmd === 'chess' && c.kind !== 'saved') { clear(tx, c); var mt = /^(\d+)\s*\+\s*(\d+)$/.exec(arg); if (mt) newBlock('chess', { tc: [Math.min(60, +mt[1]), Math.min(60, +mt[2])], c: 'r' }); else chessSheet(); return true; }
+    if (cmd === 'chess' && c.kind !== 'saved') { clear(tx, c); var mt = /^(\d+)\s*\+\s*(\d+)$/.exec(arg); if (mt) newBlock('chess', { tc: [Math.min(60, +mt[1]), Math.min(60, +mt[2])], c: 'r', look: chessLook() }); else chessSheet(); return true; }
     if (cmd === 'math' && group) { clear(tx, c); if (/^\d+$/.test(arg)) newMath(Math.max(0, Math.min(9, +arg - 1)), 2); else mathSheet(); return true; }
     if (cmd === 'poll' && group) { clear(tx, c); C.pollSheet(); return true; }
     if (cmd === 'roll' && group) { clear(tx, c); C.startGame('dice', {}); return true; }
