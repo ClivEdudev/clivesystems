@@ -18,8 +18,9 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Clive · Journal" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap">
 <link rel="stylesheet" href="assets/css/core.css?v=e1083ec7">
+<link rel="stylesheet" href="assets/css/sunset.css?v=06aeef7b">
 <style>
 .hero{position:relative;min-height:min(94vh,900px);display:grid;align-items:end;overflow:hidden;margin-top:-84px;padding-top:84px}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
@@ -114,15 +115,22 @@
 <button class="iconbtn burger" data-open="sheet" aria-label="Menu" data-i18n-attr="aria-label:a.menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
 </div></div></header>
 <main id="main">
-<section class="hero" aria-label="Intro">
-<canvas id="orbit" aria-hidden="true"></canvas>
-<div class="wrap"><div class="copy">
+<section class="sun" aria-label="Intro"><div class="sun-run" id="sun-run"><div class="sun-scene" id="sun-scene">
+<div class="sun-sky" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><canvas id="sun-stars"></canvas><div class="sun-disc"></div><div class="sun-moon"></div><span class="sun-shoot"></span>
+<svg class="sun-birds" viewBox="0 0 1000 200" preserveAspectRatio="none"><g><path d="M40 60q8-8 16 0q8-8 16 0"/><path d="M80 82q6-6 12 0q6-6 12 0"/></g><g><path d="M10 120q7-7 14 0q7-7 14 0"/></g><g><path d="M60 30q6-6 12 0q6-6 12 0"/><path d="M92 46q5-5 10 0q5-5 10 0"/><path d="M30 50q5-5 10 0q5-5 10 0"/></g></svg></div>
+<svg id="sun-city" aria-hidden="true" preserveAspectRatio="none"></svg>
+<nav class="sun-signs" id="sun-signs" aria-label="Apps" data-i18n-attr="aria-label:hs.apps"></nav>
+<div class="sun-txt"><div class="wrap">
 <div class="when"><svg aria-hidden="true"><use href="#i-sparkle"/></svg><span><span data-i18n="h.when">Uzbekistan · it’s</span></span> <b class="num" data-tash-clock>--:--</b> <span><span data-i18n="h.when2">in Tashkent</span></span></div>
-<h1><span data-i18n="h.t1">Clive</span></h1>
-<p class="roles" aria-live="polite"><span id="role">I teach English to Uzbek students, live, five lessons a week.</span></p>
-<p class="lead" data-i18n="h.lead">One person, one orbit. Every class, app and website I make lives here, and you can switch it all to Uzbek or Russian.</p>
-<div class="row ctas"><a class="btn primary" href="ecosystem.html"><span data-i18n="h.cta1">Explore the orbit</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="vaqt/index.html" style="--c:var(--green)"><svg aria-hidden="true"><use href="#i-leaf"/></svg><span data-i18n="h.cta2">Grow a focus garden</span></a></div>
-<nav class="planets" aria-label="Products"><a href="products/vaqt.html" style="--c:var(--green)"><i></i>Vaqt</a><a href="products/gap.html" style="--c:var(--rose)"><i></i>Gap</a><a href="products/hisob.html" style="--c:var(--amber)"><i></i>Hisob</a><a href="products/shaxmat.html" style="--c:var(--gold)"><i></i>Shaxmat</a><a href="products/class.html" style="--c:var(--turq)"><i></i>ClivEdu Class</a><a href="products/sprachwerk.html" style="--c:var(--gold)"><i></i>Sprachwerk</a><a href="products/clivo.html" style="--c:var(--blue)"><i></i>Clivo</a><a href="products/ustaxona.html" style="--c:var(--amber)"><i></i>Ustaxona</a><a href="products/reja.html" style="--c:var(--violet)"><i></i>Reja</a><a href="shop.html" style="--c:var(--rose)"><i></i><span data-i18n="h.pl.shop">Shop</span></a><a href="work.html" style="--c:var(--violet)"><i></i><span data-i18n="h.pl.work">Client work</span></a></nav>
+<div class="sun-lines">
+<div class="sun-line sun-day"><h1 class="h" data-i18n="hs.d" data-html>I <i>teach</i><br>English.</h1><p data-i18n="hs.dp">English teacher in Tashkent, for Uzbek-speaking students: from the first word to long, brave sentences.</p></div>
+<div class="sun-line sun-night" aria-hidden="true"><p class="h" data-i18n="hs.n" data-html>I <i>build</i><br>the apps.</p><p data-i18n="hs.np">When school is out, I’m a web developer. Nine apps, one maker, and one c-ID that opens them all.</p></div>
+</div>
+<div class="row ctas"><a class="btn primary" href="ecosystem.html"><span data-i18n="h.cta1">Explore the orbit</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="me.html"><svg aria-hidden="true"><use href="#i-id"/></svg><span data-i18n="hs.cid">Get your c-ID</span></a></div>
+</div></div>
+<span class="sun-time" id="sun-time" aria-hidden="true">08:00</span>
+<span class="sun-cue" aria-hidden="true"><svg><use href="#i-chevd"/></svg><span data-i18n="hs.cue">Scroll to sunset</span></span>
+<span class="sun-end" aria-hidden="true"><svg><use href="#i-sparkle"/></svg><span data-i18n="hs.end">Tap a lit sign to visit that app</span></span>
 </div></div></section><div class="marquee" aria-hidden="true"><div class="track"><span><b>Salom</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Hello</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Привет</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Hallo</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Teach</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Build</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Ship</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Focus</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Learn</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>O‘rgan</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Учись</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Lernen</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Salom</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Hello</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Привет</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Hallo</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Teach</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Build</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Ship</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Focus</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Learn</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>O‘rgan</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Учись</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span><b>Lernen</b><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span></div></div><section class="band tight"><div class="wrap">
 <div class="sh" data-reveal><span class="label"><svg aria-hidden="true"><use href="#i-sparkle"/></svg><span data-i18n="h.now.l">Right now</span></span><h2 data-i18n="h.now.h">What’s happening in the orbit today</h2></div>
 <div class="grid now">
@@ -248,8 +256,8 @@
 </div></aside><div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Search">
 <div class="q"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="text" autocomplete="off" spellcheck="false" placeholder="Search pages, products, actions…" data-i18n-attr="placeholder:cmd.ph" aria-label="Search"><span class="kbd">Esc</span></div>
 <ul role="listbox"></ul></div><div class="scrim" id="scrim"></div>
-<script src="assets/js/i18n.js?v=8b82d500"></script>
+<script src="assets/js/i18n.js?v=3c750080"></script>
 <script src="assets/js/core.js?v=167bc69d"></script><script src="assets/js/cidsync.js?v=54d2ae12"></script>
-<script src="assets/js/garden.js?v=9c5002e3"></script><script src="assets/js/orbit.js?v=3296647a"></script><script src="assets/js/home.js?v=9b62e061"></script>
+<script src="assets/js/garden.js?v=9c5002e3"></script><script src="assets/js/sunset.js?v=6724829d"></script><script src="assets/js/home.js?v=0e296bff"></script>
 </body>
 </html>

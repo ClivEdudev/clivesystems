@@ -7,9 +7,9 @@
 
     /* rotating roles */
     var role = $('#role'), ri = 0;
-    function setRole() { role.textContent = t('h.role.' + ri); }
+    function setRole() { if (role) role.textContent = t('h.role.' + ri); }
     setRole();
-    if (document.documentElement.getAttribute('data-motion') !== 'reduced') {
+    if (role && document.documentElement.getAttribute('data-motion') !== 'reduced') {
       setInterval(function () {
         role.classList.add('out');
         setTimeout(function () { ri = (ri + 1) % 5; setRole(); role.classList.remove('out'); }, 450);

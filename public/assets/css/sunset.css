@@ -1,0 +1,68 @@
+/* Home hero: one day in Tashkent. Scrolling sets the sun; the city's windows light up like screens and the apps appear on the rooftops (see assets/js/sunset.js). */
+.sun{position:relative;margin-top:-84px}
+.sun-run{height:250vh;position:relative}
+.sun-scene{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;--p:0;--s2:0;color:#16203f;isolation:isolate}
+.sun-sky,.sun-sky i{position:absolute;inset:0}
+.sun-sky .s1{background:linear-gradient(#5cb8ff,#bfe7ff 68%,#fff3d6)}
+.sun-sky .s2{background:linear-gradient(#2c2a6b,#7a3e8f 40%,#ff7a59 72%,#ffc27a);opacity:var(--s2)}
+.sun-sky .s3{background:linear-gradient(#03061a,#0b1030 55%,#1f2160);opacity:clamp(0,calc((var(--p) - .5) * 3),1)}
+#sun-stars{position:absolute;inset:0;width:100%;height:100%;opacity:clamp(0,calc((var(--p) - .55) * 3),1)}
+.sun-disc{position:absolute;left:64%;top:calc(16% + var(--p) * 78%);width:clamp(110px,13vw,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff9e0,#ffd36b 60%,#ff9a4a);box-shadow:0 0 120px 40px rgba(255,200,100,.45);transform:translate(-50%,-50%)}
+.sun-moon{position:absolute;left:84%;top:calc(100% - var(--p) * 80%);width:clamp(70px,7.5vw,124px);aspect-ratio:1;border-radius:50%;background:#f3f1ff;box-shadow:inset -20px -9px 0 #cfd0f0,0 0 60px rgba(220,225,255,.5);transform:translate(-50%,-50%);opacity:clamp(0,calc((var(--p) - .35) * 3),1)}
+.sun-birds{position:absolute;left:0;top:22%;width:100%;height:20%;opacity:clamp(0,calc(1 - var(--p) * 3),1);pointer-events:none}
+.sun-birds path{fill:none;stroke:#2a3a6a;stroke-width:2;stroke-linecap:round}
+.sun-birds g{animation:sunFly 26s linear infinite}
+.sun-birds g:nth-child(2){animation-duration:34s;animation-delay:-12s}
+.sun-birds g:nth-child(3){animation-duration:30s;animation-delay:-22s}
+@keyframes sunFly{from{transform:translateX(-12%)}to{transform:translateX(112%)}}
+.sun-shoot{position:absolute;top:12%;left:70%;width:160px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(-24deg);opacity:0;pointer-events:none}
+.sun-scene.late .sun-shoot{animation:sunShoot 7s ease-in 1.5s infinite}
+@keyframes sunShoot{0%{opacity:0;transform:translate(0,0) rotate(-24deg)}3%{opacity:1}10%{opacity:0;transform:translate(-340px,150px) rotate(-24deg)}100%{opacity:0}}
+#sun-city{position:absolute;left:0;right:0;bottom:0;width:100%;height:40%;display:block}
+#sun-city .w{fill:#9fe4ff;opacity:clamp(0,calc((var(--p) - .45 - var(--d) * .4) * 8),.95)}
+#sun-city .w.a{fill:#ffd36b}
+.sun-signs{position:absolute;left:0;right:0;bottom:0;height:40%;pointer-events:none}
+.sun-signs a{position:absolute;transform:translate(-50%,-100%) translateY(10px) scale(.9);display:flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:10px;background:rgba(12,16,48,.82);border:1px solid var(--c);color:#fff;font:700 13px/1 var(--body);text-decoration:none;white-space:nowrap;box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent);opacity:0;visibility:hidden;transition:opacity .5s,transform .5s cubic-bezier(.2,.9,.3,1.3),visibility .5s}
+.sun-signs a::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--stem,14px);background:color-mix(in srgb,var(--c) 70%,#000);transform:translateX(-50%)}
+.sun-signs a i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.sun-signs.on a{opacity:1;visibility:visible;transform:translate(-50%,-100%) translateY(calc(-1 * var(--stem,14px)));pointer-events:auto;transition-delay:var(--dl,0s)}
+.sun-signs a:hover,.sun-signs a:focus-visible{background:var(--c);color:#0a1030;outline:none}
+.sun-txt{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;padding-top:clamp(112px,16vh,160px);pointer-events:none}
+.sun-txt a,.sun-txt button{pointer-events:auto}
+.sun-txt .when{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.55);color:#16203f;backdrop-filter:blur(8px);transition:background .6s,color .6s}
+.sun-scene.late .sun-txt .when{background:rgba(20,24,64,.6);color:#dfe5ff}
+.sun-txt .when svg{width:16px;height:16px;color:#e8a21a}
+.sun-lines{display:grid;margin-top:18px}
+.sun-line{grid-area:1/1}
+.sun-line .h{display:block;margin:0;font:400 clamp(3.4rem,9vw,9rem)/.88 'Instrument Serif','Cormorant Garamond',Georgia,serif;letter-spacing:-.02em}
+.sun-line .h i{font-style:italic}
+.sun-line p:not(.h){font-size:clamp(1rem,1.4vw,1.2rem);max-width:470px;margin:16px 0 0;font-weight:500}
+.sun-day{color:#16203f;opacity:clamp(0,calc(1 - (var(--p) - .3) * 5),1);transform:translateY(calc(var(--p) * -50px))}
+.sun-day .h i{color:#e8603c}
+.sun-night{color:#fff;opacity:clamp(0,calc((var(--p) - .5) * 5),1);transform:translateY(calc((1 - var(--p)) * 36px))}
+.sun-night .h i{color:#9fe4ff}
+.sun-day p{color:#24305a}.sun-night p{color:#cdd6ff}
+.sun-txt .ctas{margin-top:26px}
+.sun-txt .ctas .btn.ghost{background:rgba(255,255,255,.6);color:#16203f;border-color:transparent;backdrop-filter:blur(8px)}
+.sun-scene.late .sun-txt .ctas .btn.ghost{background:rgba(20,24,64,.6);color:#fff}
+.sun-time{position:absolute;z-index:2;right:max(4vw,18px);top:clamp(104px,14vh,130px);font:400 clamp(1.8rem,3.4vw,3.2rem) 'Instrument Serif',Georgia,serif;color:color-mix(in srgb,#16203f calc((1 - var(--p)) * 100%),#fff)}
+.sun-cue{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font:700 .85rem var(--body);color:#fff;background:rgba(10,16,48,.35);padding:9px 15px;border-radius:999px;backdrop-filter:blur(6px);opacity:clamp(0,calc(1 - var(--p) * 6),1)}
+.sun-cue svg{width:16px;height:16px;animation:sunBob 1.6s ease-in-out infinite}
+@keyframes sunBob{50%{transform:translateY(4px)}}
+.sun-end{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);font:700 .85rem var(--body);color:#dfe5ff;background:rgba(10,14,44,.7);padding:8px 14px;border-radius:999px;max-width:calc(100% - 32px);text-align:center;opacity:clamp(0,calc((var(--p) - .8) * 6),1);display:flex;gap:8px;align-items:center}
+.sun-end svg{width:16px;height:16px}
+@media(max-width:700px){
+ .sun{margin-top:-68px}
+ .sun-run{height:230vh}
+ .sun-txt{padding-top:92px}
+ .sun-lines{margin-top:12px}
+ .sun-txt .ctas{margin-top:18px;gap:8px}
+ .sun-txt .ctas .btn{min-height:44px;padding-block:10px}
+ #sun-city,.sun-signs{height:44%}
+ .sun-time{display:none}
+ .sun-disc{left:76%}
+ .sun-signs a{font-size:11px;padding:5px 8px 5px 6px;gap:5px}
+ .sun-signs a i{width:8px;height:8px}
+}
+@media(prefers-reduced-motion:reduce){.sun-birds g,.sun-shoot,.sun-cue svg{animation:none!important}}
+[data-motion=reduced] .sun-birds g,[data-motion=reduced] .sun-shoot{animation:none!important}
