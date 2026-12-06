@@ -118,7 +118,7 @@ def build_all():
     steps = [(('Tell Gap your name','Ismingizni ayting','Скажите своё имя'),('It appears in the sentences, written in Cyrillic: Меня зовут …','U gaplarda kirillchada chiqadi: Меня зовут …','Оно появится во фразах кириллицей: Меня зовут …')),
              (('Do lesson one','Birinchi darsni qiling','Пройдите первый урок'),('Match five words, then build ten short sentences. Five minutes.','Beshta so‘zni juftlang, so‘ng o‘nta qisqa gap yig‘ing. Besh daqiqa.','Сопоставьте пять слов и соберите десять коротких фраз. Пять минут.')),
              (('Keep the fire lit','Olovni o‘chirmang','Не дайте огню погаснуть'),('Come back tomorrow: the path opens one lesson at a time, and your mistakes wait in Review.','Ertaga qayting: yo‘l darsma-dars ochiladi, xatolaringiz esa Takror bo‘limida kutadi.','Возвращайтесь завтра: путь открывается урок за уроком, а ошибки ждут в Повторении.'))]
-    out['gap'] = product_page('gap', comp('gap','clivesystems.netlify.app/gap'), feats, steps, 'HTML, CSS, JavaScript · Web Speech · service worker · c-ID sync',
+    out['gap'] = product_page('gap', comp('gap','clivesystems.online/gap'), feats, steps, 'HTML, CSS, JavaScript · Web Speech · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}gap/icon.svg" alt="Gap logo" width="72" height="72"></div>', open_label=T('pp.gap.open','Open Gap','Gap’ni ochish','Открыть Gap'))
 
     # ---------------- Hisob
@@ -148,10 +148,10 @@ def build_all():
     ssteps = [(('Pick an opponent','Raqib tanlang','Выберите соперника'),('A bot, a friend on your phone, or a chat on Clivo. Choose a colour and a clock.','Bot, telefoningizdagi do‘st yoki Clivo’dagi chat. Rang va soatni tanlang.','Бот, друг на вашем телефоне или чат в Clivo. Выберите цвет и часы.')),
              (('Play, then look back','O‘ynang, keyin tahlil qiling','Сыграйте и разберите'),('Every finished game goes into your history with a full review.','Har bir tugagan o‘yin to‘liq tahlil bilan tarixingizga tushadi.','Каждая партия попадает в историю с полным разбором.')),
              (('Spend your coins','Tangalarni sarflang','Тратьте монеты'),('Wins, draws and puzzles pay coins. Turn them into a set and a board that feel like yours.','G‘alaba, durang va jumboqlar tanga beradi. Ularni o‘zingizga yoqqan donalar va taxtaga aylantiring.','Победы, ничьи и задачи приносят монеты. Превратите их в свои фигуры и доску.'))]
-    out['shaxmat'] = product_page('shaxmat', comp('shaxmat','clivesystems.netlify.app/shaxmat'), sfeats, ssteps, 'HTML, CSS, JavaScript · own chess engine in a Web Worker · SVG pieces · Supabase realtime through Clivo · c-ID sync',
+    out['shaxmat'] = product_page('shaxmat', comp('shaxmat','clivesystems.online/shaxmat'), sfeats, ssteps, 'HTML, CSS, JavaScript · own chess engine in a Web Worker · SVG pieces · Supabase realtime through Clivo · c-ID sync',
         logo=f'<div class="logo"><img src="{R}shaxmat/icon.svg" alt="Shaxmat logo" width="72" height="72"></div>', open_label=T('pp.shaxmat.open','Open Shaxmat','Shaxmat’ni ochish','Открыть Shaxmat'))
 
-    out['hisob'] = product_page('hisob', comp('hisob','clivesystems.netlify.app/hisob'), feats, steps, 'HTML, CSS, JavaScript · generated tasks · service worker · c-ID sync',
+    out['hisob'] = product_page('hisob', comp('hisob','clivesystems.online/hisob'), feats, steps, 'HTML, CSS, JavaScript · generated tasks · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}hisob/icon.svg" alt="Hisob logo" width="72" height="72"></div>', open_label=T('pp.hisob.open','Open Hisob','Hisob’ni ochish','Открыть Hisob'))
 
     # ---------------- Ustaxona
@@ -179,7 +179,7 @@ def build_all():
     usteps = [(('Walk down the street','Ko‘chaga chiqing','Пройдитесь по улице'),('The teahouse is open first. Every finished order opens the next shop, and new tools come with it.','Avval choyxona ochiq. Har bir bajarilgan buyurtma keyingi do‘konni ochadi, yangi asboblar ham birga keladi.','Первой открыта чайхана. Каждый выполненный заказ открывает следующую лавку и новые инструменты.')),
              (('Build until it matches','Mos kelguncha quring','Стройте, пока не совпадёт'),('Read the brief, write the code, and watch your page close in on the sketch. The checklist says what is still different.','Topshiriqni o‘qing, kod yozing va sahifangiz eskizga yaqinlashishini kuzating. Ro‘yxat nima hali farq qilishini aytadi.','Прочитайте задание, пишите код и смотрите, как страница приближается к эскизу. Список подскажет, что ещё отличается.')),
              (('Deliver and get paid','Topshiring va haq oling','Сдайте и получите оплату'),('Press Deliver, collect your fee, and see your site land in the portfolio. Then the next client is waiting.','Topshirishni bosing, haqingizni oling va saytingiz portfolioga tushganini ko‘ring. Keyingi mijoz kutyapti.','Нажмите «Сдать», получите гонорар и посмотрите, как сайт попадает в портфолио. Следующий клиент уже ждёт.'))]
-    out['ustaxona'] = product_page('ustaxona', comp('ustaxona','clivesystems.netlify.app/ustaxona'), ufeats, usteps, 'HTML, CSS, JavaScript · live preview in a sandboxed frame · element-by-element style matching · own code editor · service worker · c-ID sync',
+    out['ustaxona'] = product_page('ustaxona', comp('ustaxona','clivesystems.online/ustaxona'), ufeats, usteps, 'HTML, CSS, JavaScript · live preview in a sandboxed frame · element-by-element style matching · own code editor · service worker · c-ID sync',
         logo=f'<div class="logo"><img src="{R}ustaxona/icon.svg" alt="Ustaxona logo" width="72" height="72"></div>', open_label=T('pp.ustaxona.open','Open Ustaxona','Ustaxona’ni ochish','Открыть Ustaxona'))
 
     # ---------------- Clivo
@@ -196,7 +196,7 @@ def build_all():
     steps = [(('Sign in with c-ID','c-ID bilan kiring','Войдите через c-ID'),('Your name and picture come from your c-ID. Nobody sees your c-ID number.','Ismingiz va rasmingiz c-ID’dan olinadi. c-ID raqamingizni hech kim ko‘rmaydi.','Имя и фото берутся из c-ID. Номер c-ID никто не видит.')),
              (('Say hi in Choyxona','Choyxonada salom bering','Поздоровайтесь в Чайхане'),('Every project chat is already in your list. Ask a question, share a win.','Barcha loyiha chatlari ro‘yxatingizda. Savol bering, yutug‘ingizni ulashing.','Все чаты проектов уже в списке. Спросите, поделитесь успехом.')),
              (('Tap + and play','+ ni bosing va o‘ynang','Нажмите + и играйте'),('Send a progress card, a photo, or start a game right in the chat.','Yutuq kartasi, rasm yuboring yoki chatning o‘zida o‘yin boshlang.','Отправьте карточку прогресса, фото или начните игру прямо в чате.'))]
-    out['clivo'] = product_page('clivo', comp('clivo','clivesystems.netlify.app/clivo'), feats, steps, 'HTML, CSS, JavaScript · Supabase (Postgres with row-level security, Realtime, Storage) · Netlify Functions · c-ID sign-in',
+    out['clivo'] = product_page('clivo', comp('clivo','clivesystems.online/clivo'), feats, steps, 'HTML, CSS, JavaScript · Supabase (Postgres with row-level security, Realtime, Storage) · Netlify Functions · c-ID sign-in',
         logo=f'<div class="logo"><img src="{R}clivo/icon.svg" alt="Clivo logo" width="72" height="72"></div>', open_label=T('pp.clivo.open','Open Clivo','Clivo’ni ochish','Открыть Clivo'))
 
     # ---------------- ClivEdu Class
@@ -260,7 +260,7 @@ def build_all():
     steps = [(('Check the timetable','Jadvalni tekshiring','Проверьте расписание'),('Your subjects, pair times and A/B weeks are already in Settings. Drag anything that changed.','Fanlaringiz, juftlik vaqtlari va A/B haftalar Sozlamalarda tayyor. O‘zgarganini surib qo‘ying.','Предметы, время пар и недели A/B уже в настройках. Перетащите то, что изменилось.')),
              (('Add what is due','Muddatlarni qo‘shing','Добавьте дедлайны'),('Each assignment gets a deadline, files and reminders.','Har bir topshiriq muddat, fayl va eslatmalarga ega bo‘ladi.','У каждого задания дедлайн, файлы и напоминания.')),
              (('Open Today','Bugunni oching','Откройте «Сегодня»'),('See the class that is on now, write notes, and tick off what is done.','Hozirgi darsni ko‘ring, qayd yozing va bajarilganini belgilang.','Смотрите текущую пару, пишите заметки и отмечайте сделанное.'))]
-    out['reja'] = product_page('reja', comp('reja','clivesystems.netlify.app/reja'), feats, steps, 'HTML, CSS, JavaScript · IndexedDB for files · Notifications · service worker · .ics export', '',
+    out['reja'] = product_page('reja', comp('reja','clivesystems.online/reja'), feats, steps, 'HTML, CSS, JavaScript · IndexedDB for files · Notifications · service worker · .ics export', '',
         open_label=T('pp.reja.open','Open Reja','Reja’ni ochish','Открыть Reja'))
 
     # ---------------- Vaqt

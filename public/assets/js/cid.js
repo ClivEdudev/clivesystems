@@ -397,7 +397,7 @@
           g.drawImage(f[0], P, P); g.drawImage(f[1], P, P + h + G);
           g.shadowColor = 'transparent';
           g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 26px system-ui,-apple-system,Segoe UI,sans-serif'; g.textAlign = 'center';
-          g.fillText('c-ID · ' + fmtNo(me.user.cid) + ' · clivesystems.netlify.app', out.width / 2, out.height - P + 4);
+          g.fillText('c-ID · ' + fmtNo(me.user.cid) + ' · clivesystems.online', out.width / 2, out.height - P + 4);
           return new Promise(function (ok) { out.toBlob(ok, 'image/png'); });
         })
         .then(function (blob) {

@@ -48,7 +48,7 @@
     return st;
   }
   function pgn(st, names, date) {
-    var tags = '[Event "Shaxmat"]\n[Site "clivesystems.netlify.app/shaxmat"]\n[Date "' + (date || new Date().toISOString().slice(0, 10)).replace(/-/g, '.') + '"]\n[White "' + (names && names.w || '?') + '"]\n[Black "' + (names && names.b || '?') + '"]\n[Result "' + (st.result ? st.result.result : '*') + '"]\n\n';
+    var tags = '[Event "Shaxmat"]\n[Site "clivesystems.online/shaxmat"]\n[Date "' + (date || new Date().toISOString().slice(0, 10)).replace(/-/g, '.') + '"]\n[White "' + (names && names.w || '?') + '"]\n[Black "' + (names && names.b || '?') + '"]\n[Result "' + (st.result ? st.result.result : '*') + '"]\n\n';
     var out = []; st.sans.forEach(function (s, i) { out.push((i % 2 ? '' : (i / 2 + 1) + '. ') + s); });
     return tags + out.join(' ') + ' ' + (st.result ? st.result.result : '*');
   }

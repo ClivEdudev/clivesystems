@@ -257,7 +257,7 @@
   /* ---------------- coming from a project: "talk about this" and screenshots ----------------
      A project hands over { app, name, topic, url, chat, help, img } either through IndexedDB
      (same site) or the address (#share=..., from Sprachwerk and ClivEdu Class). */
-  var SRC_HOSTS = ['clivesystems.netlify.app', 'sprachwerkclive.netlify.app', 'clivedu.me', 'www.clivedu.me', 'cliveduclass.netlify.app', location.host];
+  var SRC_HOSTS = ['clivesystems.online', 'www.clivesystems.online', 'clivesystems.netlify.app', 'sprachwerkclive.netlify.app', 'clivedu.me', 'www.clivedu.me', 'cliveduclass.netlify.app', location.host];
   var APP_CHAT = { vaqt: 'vaqt', reja: 'reja', gap: 'russian', hisob: 'math', sprachwerk: 'german', class: 'english', clivedu: 'english', site: 'clive', games: 'games' };
   function safeUrl(u) { try { var x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && SRC_HOSTS.indexOf(x.host) >= 0 ? x.href : ''; } catch (e) { return ''; } }
   function idb(mode, fn) {
