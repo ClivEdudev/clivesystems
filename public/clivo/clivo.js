@@ -897,9 +897,35 @@
       var n = Date.now(); if (n - lastTap < 300 && !m.deleted_at) { toggleReact(m, PR.get('dbl'), true); lastTap = 0; } else lastTap = n;
     });
     if (touch && PR.get('swipeReply')) {
-      bub.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sw = false; }, { passive: true });
-      bub.addEventListener('touchmove', function (e) { var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if (!sw && mx < -14 && Math.abs(my) < 18) sw = true; if (sw && !m.deleted_at && canPost(c)) { dx = Math.max(-90, Math.min(mx, 0)); el.style.transform = 'translateX(' + dx + 'px)'; el.classList.toggle('swr', dx < -60); } }, { passive: true });
-      bub.addEventListener('touchend', function () { if (sw) { el.style.transform = ''; el.classList.remove('swr'); if (dx < -60) { setReply(m); if (navigator.vibrate) navigator.vibrate(8); } } sw = false; });
+      var badge = null, armed = false;
+      var swEnd = function () {
+        if (!sw) return; sw = false;
+        el.classList.add('swback'); el.style.transform = '';
+        if (badge) { var b0 = badge; badge = null; b0.classList.add('out'); setTimeout(function () { b0.remove(); }, 260); }
+        setTimeout(function () { el.classList.remove('swback', 'swr'); }, 260);
+        if (dx < -60) setReply(m);
+        armed = false;
+      };
+      bub.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; sw = false; armed = false; }, { passive: true });
+      bub.addEventListener('touchmove', function (e) {
+        var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+        if (!sw && mx < -14 && Math.abs(my) < 18 && !m.deleted_at && canPost(c)) {
+          sw = true; el.classList.remove('swback');
+          badge = document.createElement('span'); badge.className = 'swi'; badge.innerHTML = '<svg viewBox="0 0 36 36" class="swr-ring"><circle cx="18" cy="18" r="16"/></svg>' + ic('reply');
+          bub.appendChild(badge);
+        }
+        if (!sw) return;
+        /* rubber band: follows the finger, then resists past the trigger point */
+        var raw = Math.min(mx + 14, 0), d = raw > -64 ? raw : -64 - Math.pow(-raw - 64, .7);
+        dx = Math.max(d, -96);
+        var pr = Math.min(-dx / 64, 1);
+        el.style.transform = 'translateX(' + dx + 'px)';
+        if (badge) badge.style.setProperty('--p', pr.toFixed(3));
+        var on = dx < -60;
+        if (on !== armed) { armed = on; el.classList.toggle('swr', on); if (on && navigator.vibrate) navigator.vibrate(10); }
+      }, { passive: true });
+      bub.addEventListener('touchend', swEnd);
+      bub.addEventListener('touchcancel', function () { dx = 0; swEnd(); });
     }
     if (!touch && !m.deleted_at) {
       var hv = document.createElement('span'); hv.className = 'hov';
@@ -1114,6 +1140,11 @@
     });
     tx.addEventListener('paste', function (e) { var f = e.clipboardData && e.clipboardData.files && e.clipboardData.files[0]; if (f) { e.preventDefault(); sendFile(f); } });
     $('#b-send').onclick = function (e) { if (this.classList.contains('on') || S.editing) send(); else if (e.detail === 0) startVoice(); };
+    /* phones: tapping send must not close the keyboard, so the bar stays where it is */
+    ['#b-send', '#b-emo'].forEach(function (q) { var b = $(q); if (b) b.addEventListener('mousedown', function (e) { if (document.activeElement === tx) e.preventDefault(); }); });
+    var sendT0 = 0; $('#b-send').addEventListener('touchstart', function () { sendT0 = Date.now(); }, { passive: true });
+    $('#b-send').addEventListener('touchend', function (e) { if (Date.now() - sendT0 < 380 && document.activeElement === tx && (this.classList.contains('on') || S.editing)) { e.preventDefault(); send(); } });
+    tx.addEventListener('focus', function () { setTimeout(keepBar, 60); setTimeout(keepBar, 350); });
     holdVoice($('#b-send'), c);
     UI.hold($('#b-send'), function (e) { if (!tx.value.trim()) return; UI.menu([{ ic: 'silent', t: t('sendSilent'), act: function () { send(true); } }, { ic: 'text', t: t('sendPlain'), act: function () { send(false, true); } }], { x: e.clientX - 180, y: e.clientY - 100, touch: e.touch }); });
     $('#b-att').onclick = function () { var r = this.getBoundingClientRect(); attachMenu(r.left, r.top - 8); };
@@ -1128,6 +1159,26 @@
   }
   function wrap(tx, w) { var a = tx.selectionStart, b = tx.selectionEnd, v = tx.value; tx.value = v.slice(0, a) + w + v.slice(a, b) + w + v.slice(b); tx.selectionStart = a + w.length; tx.selectionEnd = b + w.length; tx.dispatchEvent(new Event('input')); }
   function insertAt(tx, s) { var a = tx.selectionStart || tx.value.length, b = tx.selectionEnd || a; tx.value = tx.value.slice(0, a) + s + tx.value.slice(b); tx.selectionStart = tx.selectionEnd = a + s.length; tx.dispatchEvent(new Event('input')); tx.focus(); }
+  /* keyboard: size the app to the part of the screen the keyboard leaves free (iOS ignores interactive-widget) */
+  function keepBar() {
+    var ml = $('#ml'), cm = $('.cmp');
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (ml && S.stick !== false) ml.scrollTop = ml.scrollHeight;
+    if (cm && cm.scrollIntoView && window.visualViewport) { var r = cm.getBoundingClientRect(); if (r.bottom > visualViewport.height + 2) cm.scrollIntoView({ block: 'end' }); }
+  }
+  (function fitViewport() {
+    var vv = window.visualViewport; if (!vv) return;
+    var root = document.documentElement, raf = 0;
+    function fit() {
+      raf = 0;
+      root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+      root.classList.toggle('kb', window.innerHeight - vv.height > 120);
+      if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0);
+    }
+    function q() { if (!raf) raf = requestAnimationFrame(fit); }
+    vv.addEventListener('resize', q); vv.addEventListener('scroll', q); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+    fit();
+  })();
   function grow(tx) { tx.style.height = 'auto'; tx.style.height = Math.min(tx.scrollHeight, 180) + 'px'; }
   function sendState() { var b = $('#b-send'), tx = $('#tx'); if (!b || !tx) return; var on = !!tx.value.trim(); b.classList.toggle('on', on || !!S.editing); b.classList.toggle('mic', !on && !S.editing && VO.supported()); b.setAttribute('aria-label', on ? t('send') : t('recordVoice')); }
   /* @mentions */
