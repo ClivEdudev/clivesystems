@@ -1163,7 +1163,7 @@
   function keepBar() {
     var ml = $('#ml'), cm = $('.cmp');
     if (window.scrollY) window.scrollTo(0, 0);
-    if (ml && S.stick !== false) ml.scrollTop = ml.scrollHeight;
+    if (ml) { S.stick = true; ml.scrollTop = ml.scrollHeight; }
     if (cm && cm.scrollIntoView && window.visualViewport) { var r = cm.getBoundingClientRect(); if (r.bottom > visualViewport.height + 2) cm.scrollIntoView({ block: 'end' }); }
   }
   (function fitViewport() {
@@ -1172,7 +1172,11 @@
     function fit() {
       raf = 0;
       root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-      root.classList.toggle('kb', window.innerHeight - vv.height > 120);
+      var kb = window.innerHeight - vv.height > 120 || (document.activeElement && document.activeElement.id === 'tx' && vv.height < (fit.full || 0) - 120);
+      if (!kb) fit.full = Math.max(fit.full || 0, vv.height);
+      var was = root.classList.contains('kb'); root.classList.toggle('kb', kb);
+      /* keyboard just opened while writing: jump to the newest message */
+      if (kb && !was && document.activeElement && document.activeElement.id === 'tx') keepBar();
       if (window.scrollY || vv.offsetTop) window.scrollTo(0, 0);
     }
     function q() { if (!raf) raf = requestAnimationFrame(fit); }
