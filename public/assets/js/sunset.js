@@ -31,16 +31,51 @@
         tops.push({ x: x + w / 2, y: y, w: w }); x += w + 4 * u;
       }
       svg.innerHTML = '<defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26355f"/><stop offset="1" stop-color="#111a36"/></linearGradient></defs>' + out.join('') + '<g>' + wins.join('') + '</g>';
-      /* the apps stand on the rooftops, evenly spread, on three stem heights so neighbouring names never collide */
-      var narrow = W < 700, lv = [10, 32, 54], minTop = H;
-      tops.forEach(function (t) { if (t.x > 0 && t.x < W) minTop = Math.min(minTop, t.y); });
-      function roofAt(x) { var y = H; tops.forEach(function (t) { if (Math.abs(t.x - x) <= t.w / 2 + 2) y = Math.min(y, t.y); }); return y; }
-      signs.innerHTML = APPS.map(function (a, i) {
-        var tx = (i + .5) / APPS.length * W, row = i % 3;
-        if (narrow) { row = Math.floor(i / 3); tx = Math.max(58, Math.min(W - 58, ((i % 3) + .5) / 3 * W + (row - 1) * W * .1)); }
-        var top = roofAt(tx), stem = narrow ? (H - minTop) - (H - top) + 8 + row * 29 : lv[i % 3];
-        return '<a href="ecosystem.html#' + a[0] + '" style="left:' + (tx / W * 100).toFixed(2) + '%;bottom:' + (H - top).toFixed(0) + 'px;--c:' + a[2] + ';--stem:' + stem + 'px;--dl:' + (i * .06).toFixed(2) + 's" tabindex="-1"><i></i>' + a[1] + '</a>';
-      }).join('');
+      geo = { W: W, H: H, tops: tops };
+      place();
+    }
+    var geo = null;
+    function roofAt(x) { var y = geo.H; geo.tops.forEach(function (t) { if (Math.abs(t.x - x) <= t.w / 2 + 2) y = Math.min(y, t.y); }); return y; }
+    /* the apps stand on the rooftops. Each sign tries its own spot first, then nearby roofs and other stem heights,
+       and takes the first spot that clears the buttons, the text and the other signs. */
+    function place() {
+      if (!geo) return;
+      var W = geo.W, H = geo.H, narrow = W < 700;
+      signs.innerHTML = APPS.map(function (a, i) { return '<a href="ecosystem.html#' + a[0] + '" style="left:0;bottom:0;--c:' + a[2] + ';--dl:' + (i * .06).toFixed(2) + 's" tabindex="' + (signsOn ? 0 : -1) + '"><i></i>' + a[1] + '</a>'; }).join('');
+      var box = signs.getBoundingClientRect(), pad = 8, obs = [];
+      ['.sun-txt .ctas .btn', '.sun-txt .when', '.sun-night .h', '.sun-night p:not(.h)', '.sun-end', '.sun-time'].forEach(function (q) {
+        [].forEach.call(scene.querySelectorAll(q), function (el) {
+          var r = el.getBoundingClientRect(); if (!r.width) return;
+          obs.push({ l: r.left - box.left - pad, r: r.right - box.left + pad, t: r.top - box.top - pad, b: r.bottom - box.top + pad });
+        });
+      });
+      var lv = narrow ? [10, 34, 58, 82, 106] : [16, 44, 72, 100], placed = [], stemsUsed = [];
+      function hit(r) { for (var k = 0; k < obs.length; k++) { var o = obs[k]; if (r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t) return true; } return false; }
+      [].forEach.call(signs.children, function (el, i) {
+        var w = el.offsetWidth, h = el.offsetHeight + 6, half = w / 2 + 6;
+        var home = narrow ? ((i % 3) + .5) / 3 * W + (Math.floor(i / 3) - 1) * W * .1 : (i + .5) / APPS.length * W;
+        var pref = narrow ? Math.floor(i / 3) : i % 3, stems = [lv[pref]].concat(lv.filter(function (_, j) { return j !== pref; }));
+        var best = null, X2 = function (p, q) { return p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t; };
+        for (var d = 0; d <= .4 && !(best && best.score === 0); d += .02) {
+          var xs = d ? [home + d * W, home - d * W] : [home];
+          for (var xi = 0; xi < xs.length; xi++) {
+            var x = Math.max(half, Math.min(W - half, xs[xi])), roof = roofAt(x);
+            for (var si = 0; si < stems.length; si++) {
+              var bot = roof - stems[si], r = { l: x - w / 2 - 4, r: x + w / 2 + 4, t: bot - h, b: bot }, st = { l: x - 3, r: x + 3, t: bot, b: roof };
+              if (r.t < 0) continue;
+              /* a label over a button, the text or another label is bad; a stem crossing a label is only untidy */
+              var score = (hit(r) ? 100 : 0) + placed.filter(function (q) { return X2(r, q); }).length * 40 +
+                placed.filter(function (q) { return X2(st, q); }).length * 3 + stemsUsed.filter(function (q) { return X2(r, q); }).length * 3 + d * 4 + si * .5;
+              if (!best || score < best.score) best = { x: x, roof: roof, stem: stems[si], r: r, st: st, score: score };
+            }
+          }
+          if (best && best.score < 3) break;
+        }
+        placed.push(best.r); if (best.st) stemsUsed.push(best.st);
+        el.style.left = (best.x / W * 100).toFixed(2) + '%';
+        el.style.bottom = (H - best.roof).toFixed(0) + 'px';
+        el.style.setProperty('--stem', best.stem + 'px');
+      });
     }
     function drawStars() {
       var c = stars, w = c.clientWidth, h = c.clientHeight; if (!w) return; var d = Math.min(2, window.devicePixelRatio || 1);
@@ -48,8 +83,9 @@
       for (var i = 0; i < Math.round(w * h / 4200); i++) { x.fillStyle = 'rgba(255,255,255,' + (.3 + r() * .7) + ')'; x.beginPath(); x.arc(r() * w, r() * h * .6, r() * 1.3 + .3, 0, 7); x.fill(); }
     }
     city(); drawStars();
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { city(); drawStars(); }, 150); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(city);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { city(); place(); drawStars(); }, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    document.addEventListener('clive:lang', function () { setTimeout(place, 60); });
 
     var p = 0, goal = 0, signsOn = false, running = false;
     function read() { var r = run.getBoundingClientRect(), span = r.height - window.innerHeight; goal = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) : 0; kick(); }

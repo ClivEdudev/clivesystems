@@ -96,3 +96,8 @@
  .om-step:not(:first-child) .om-card{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));margin-bottom:12px}
  .om-page .totop{display:none}
 }
+
+/* deep links: a short fade covers the jump, then the scene settles in */
+#om-gl,.om-tags{transition:opacity .45s ease}
+.om-cut #om-gl,.om-cut .om-tags{opacity:0;transition:opacity .2s ease}
+html:has(#om){scroll-behavior:auto}

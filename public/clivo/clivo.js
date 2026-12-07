@@ -1172,7 +1172,7 @@
     function fit() {
       raf = 0;
       root.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-      var kb = window.innerHeight - vv.height > 120 || (document.activeElement && document.activeElement.id === 'tx' && vv.height < (fit.full || 0) - 120);
+      var kb = touch && (window.innerHeight - vv.height > 120) || (touch && document.activeElement && document.activeElement.id === 'tx' && vv.height < (fit.full || 0) - 120);
       if (!kb) fit.full = Math.max(fit.full || 0, vv.height);
       var was = root.classList.contains('kb'); root.classList.toggle('kb', kb);
       /* keyboard just opened while writing: jump to the newest message */

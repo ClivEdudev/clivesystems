@@ -281,6 +281,7 @@
       var off = cardW * d;
       if (wide) { x -= Math.cos(yaw) * off * .2; z += Math.sin(yaw) * off * .2; }
       else { x += Math.sin(yaw) * off * .2; z += Math.cos(yaw) * off * .2; }
+      if (settle > 0) { var sk = settle * settle * (3 - 2 * settle); d *= 1 + sk * .42; yaw += sk * .38; e = Math.min(1.25, e + sk * .1); }
       tmpT.set(x, look, z);
       cam.position.set(x + d * Math.cos(e) * Math.sin(yaw), look + d * Math.sin(e), z + d * Math.cos(e) * Math.cos(yaw));
       cam.lookAt(tmpT);
@@ -295,7 +296,28 @@
       tagsEl.appendChild(b); return b;
     });
     function stepIndex(id) { for (var i = 0; i < KEYS.length; i++) if (KEYS[i].k === id) return i; return id === 'hub' ? 1 : -1; }
-    function toStep(i) { if (i < 0) return; var el = KEYS[i].el, r = el.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: reduced() ? 'auto' : 'smooth' }); }
+    function stepTop(i) { var el = KEYS[i].el, r = el.getBoundingClientRect(); return Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight / 2); }
+    /* nearby steps glide; far ones cut: a quick fade, the camera is already there, then a short settle-in */
+    var settle = 0, cutT = 0, lastActive = null, curNight = 0;
+    function arrive(i, fade) {
+      if (i < 0) return;
+      clearTimeout(cutT);
+      var land = function () {
+        window.scrollTo({ top: stepTop(i), behavior: 'instant' });
+        measure(); readScroll(); pNow = pGoal;
+        var s0 = camAt(pNow); curNight = s0.night;
+        IDS.forEach(function (id) { B[id].born = 1; });
+        settle = reduced() ? 0 : 1; lastActive = null;
+        requestAnimationFrame(function () { stage.classList.remove('om-cut'); });
+      };
+      if (fade && !reduced()) { stage.classList.add('om-cut'); cutT = setTimeout(land, 230); } else land();
+    }
+    function toStep(i) {
+      if (i < 0) return;
+      if (Math.abs(i - pNow) > 1.6) return arrive(i, true);
+      window.scrollTo({ top: stepTop(i), behavior: reduced() ? 'auto' : 'smooth' });
+    }
+    function hashStep() { var h = decodeURIComponent((location.hash || '').slice(1)); if (!h) return -1; for (var i = 0; i < KEYS.length; i++) if (KEYS[i].el.id === h || KEYS[i].k === h) return i; return -1; }
     tagsEl.addEventListener('click', function (e) { var b = e.target.closest('.om-tag'); if (b) toStep(stepIndex(b.getAttribute('data-id'))); });
     var down = null;
     canvas.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
@@ -338,13 +360,33 @@
       renderer.setSize(VW, VH, false); cam.aspect = VW / VH; cam.fov = wide ? 36 : 44; cam.updateProjectionMatrix(); measure(); readScroll();
     }
     new ResizeObserver(size).observe(stage); size(); pNow = pGoal;
+    var deep = hashStep();
+    if (deep >= 0) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      stage.classList.add('om-cut'); arrive(deep, false);
+      /* the browser may still jump to the anchor once fonts and images land: hold the step in place */
+      window.addEventListener('load', function () { if (hashStep() === deep && Math.abs(window.scrollY - stepTop(deep)) > 4) { window.scrollTo({ top: stepTop(deep), behavior: 'instant' }); measure(); readScroll(); pNow = pGoal; } });
+    }
+    /* a typed or linked #app also makes the browser glide to the anchor on its own; hold the step until that glide is spent */
+    var holdTop = -1, holdEnd = 0;
+    window.addEventListener('scroll', function () { if (holdTop >= 0 && performance.now() < holdEnd && Math.abs(window.scrollY - holdTop) > 2) { window.scrollTo({ top: holdTop, behavior: 'instant' }); } }, { passive: true });
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { holdTop = -1; }, { passive: true }); });
+    window.addEventListener('hashchange', function () {
+      var i = hashStep(); if (i < 0) return;
+      arrive(i, true);
+      setTimeout(function () { holdTop = stepTop(i); holdEnd = performance.now() + 1200; window.scrollTo({ top: holdTop, behavior: 'instant' }); measure(); readScroll(); pNow = pGoal; }, 240);
+    });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      var h = a.getAttribute('href').slice(1); for (var i = 0; i < KEYS.length; i++) if (KEYS[i].el.id === h) { e.preventDefault(); history.replaceState(null, '', '#' + h); toStep(i); return; }
+    });
     new ResizeObserver(function () { measure(); readScroll(); }).observe(story.querySelector('.om-steps'));
     window.addEventListener('scroll', readScroll, { passive: true });
     window.addEventListener('load', function () { measure(); readScroll(); });
     document.addEventListener('clive:lang', function () { tagList[0].lastChild.textContent = Clive.t('om.tag.hub', 'c-ID · Tashkent'); setTimeout(function () { measure(); readScroll(); }, 50); });
 
     /* ---------- loop ---------- */
-    var vis = true, t0 = performance.now(), start = t0, lastActive = null, curNight = 0;
+    var vis = true, t0 = performance.now(), start = t0; curNight = curNight || 0;
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(stage);
     if (rail) new IntersectionObserver(function (es) { rail.classList.toggle('show', es[0].isIntersecting); }, { threshold: .02 }).observe(story.querySelector('.om-steps'));
     var dayFog = new T.Color('#e9dcc4'), nightFog = new T.Color('#0a1030'), c1 = new T.Color(), cDay = new T.Color('#2f8f83'), cNight = new T.Color('#7fe3ff');
@@ -354,6 +396,7 @@
       requestAnimationFrame(frame); if (!vis) return;
       var dt = Math.min(.05, (now - t0) / 1000); t0 = now; var t = now / 1000, red = reduced();
       pNow += (pGoal - pNow) * (red ? 1 : 1 - Math.exp(-dt * 6)); if (Math.abs(pGoal - pNow) < .0005) pNow = pGoal;
+      if (settle > 0) settle = Math.max(0, settle - dt / 1.5);
       var st = camAt(pNow);
       curNight += (st.night - curNight) * (red ? 1 : 1 - Math.exp(-dt * 5));
       U.uEdge.value = 1.12 - curNight * 1.24; U.uTime.value = t;
