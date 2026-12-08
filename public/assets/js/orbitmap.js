@@ -120,11 +120,12 @@
     var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(small ? 1.75 : 2, window.devicePixelRatio || 1));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     var scene = new T.Scene();
     scene.fog = new T.Fog(0xe9dcc4, 60, 140);
     var cam = new T.PerspectiveCamera(36, 1, .1, 400);
-    var hemi = new T.HemisphereLight(0xfff4e6, 0x8a7aa8, 1.25); scene.add(hemi);
-    var sun = new T.DirectionalLight(0xfff1dc, 1.7); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    var hemi = new T.HemisphereLight(0xfff4e6, 0x8a7aa8, .6); scene.add(hemi);
+    var sun = new T.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     sun.shadow.camera.left = -6; sun.shadow.camera.right = 6; sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -6; sun.shadow.camera.near = .5; sun.shadow.camera.far = 40; sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
     scene.add(sun); scene.add(sun.target);
 
@@ -178,75 +179,58 @@
 
     /* ---------- buildings ---------- */
     var mats = [];
-    function mat(c, o) { var m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .72, metalness: .02 }, o || {})); mats.push(m); return m; }
-    function sh(m) { m.castShadow = true; m.receiveShadow = true; return m; }
-    function box(w, h, d, c, y, x, z) { var m = sh(new T.Mesh(new T.BoxGeometry(w, h, d), mat(c))); m.position.set(x || 0, (y || 0) + h / 2, z || 0); return m; }
-    function rbox(w, h, d, c, y, x, z) { var g = new T.BoxGeometry(w, h, d, 2, 2, 2); var m = sh(new T.Mesh(g, mat(c))); m.position.set(x || 0, (y || 0) + h / 2, z || 0); return m; }
-    function cyl(rt, rb, h, c, y, seg, x, z) { var m = sh(new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 16), mat(c))); m.position.set(x || 0, (y || 0) + h / 2, z || 0); return m; }
-    function cone(r, h, c, y, seg, x, z) { var m = sh(new T.Mesh(new T.ConeGeometry(r, h, seg || 16), mat(c))); m.position.set(x || 0, (y || 0) + h / 2, z || 0); return m; }
-    function ball(r, c, y, x, z) { var m = sh(new T.Mesh(new T.SphereGeometry(r, 20, 14), mat(c))); m.position.set(x || 0, y, z || 0); return m; }
-    function roof(w, d, h, c, y) { var s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(0, h); s.lineTo(w / 2, 0); s.closePath(); var g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); var m = sh(new T.Mesh(g, mat(c))); m.position.y = y; return m; }
-    function win(w, h, x, y, z, ry) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ color: '#39406e', emissive: '#ffd08a', emissiveIntensity: 0, roughness: .4 })); m.position.set(x, y, z); m.rotation.y = ry || 0; m.userData.win = 1; return m; }
-    function ground(r, c) { var m = new T.Mesh(new T.CylinderGeometry(r, r * 1.04, .08, 40), mat(c, { roughness: .95 })); m.position.y = .04; m.receiveShadow = true; return m; }
-    var W = '#fff8ee', D = '#4b3d6e';
-    var BUILD = {
-      shop: function (a) { var G = new T.Group(); G.add(ground(.85, '#efe0c2'), rbox(1.1, .72, .78, W, .08), roof(1.26, .9, .46, a.c, .8), box(.3, .42, .05, D, .08, 0, .41), box(.36, .18, .06, a.c, .5, .32, .42));
-        for (var i = 0; i < 3; i++) G.add(box(.24, .04, .3, i % 2 ? '#fff' : a.c, .62 - i * .001, -.36 + i * .24, .55));
-        G.add(win(.24, .2, -.32, .38, .41), win(.2, .18, .32, .26, .41)); return G; },
-      garden: function (a) { var G = new T.Group(); G.add(ground(.95, '#cfe8b8'), cyl(.08, .11, .55, '#8a6a4a', .08), ball(.42, a.c, .95), ball(.28, '#4aae73', 1.25, .18, .06), ball(.22, '#7fdca2', 1.05, -.24, -.1));
-        for (var i = 0; i < 8; i++) { var an = i / 8 * 6.283; G.add(cone(.07, .2, i % 2 ? '#ff9fb0' : '#ffd36b', .08, 8, Math.cos(an) * .66, Math.sin(an) * .66)); }
-        var l = ball(.06, '#fff2b0', .4, .46, .32); l.material.emissive = new T.Color('#ffcf7a'); l.userData.win = 1; G.add(l); return G; },
-      onion: function (a) { var G = new T.Group(); G.add(ground(.8, '#f2e4d0'), cyl(.32, .36, .85, W, .08), ball(.36, a.c, 1.1), cone(.12, .42, a.c, 1.3, 12), cyl(.13, .15, .55, W, .08, 12, .5, 0), ball(.17, '#ffd36b', .74, .5, 0), cone(.06, .2, '#ffd36b', .88, 8, .5, 0), win(.16, .26, 0, .5, .36)); return G; },
-      blocks: function (a) { var G = new T.Group(); G.add(ground(.8, '#f7ead4'), rbox(.5, .5, .5, a.c, .08, -.26, 0), rbox(.5, .5, .5, '#ff8fa3', .08, .27, .06), rbox(.5, .5, .5, '#7c95ff', .58, 0, 0), rbox(.34, .34, .34, W, 1.08, 0, 0), win(.18, .14, 0, .83, .26)); return G; },
-      rook: function (a) { var G = new T.Group(); G.add(ground(.8, '#efe3cf'), cyl(.44, .52, .26, a.c, .08, 24), cyl(.3, .37, .8, a.c, .34, 24), cyl(.44, .36, .22, a.c, 1.14, 24));
-        for (var i = 0; i < 6; i++) { var an = i / 6 * 6.283; G.add(box(.14, .17, .14, a.c, 1.36, Math.cos(an) * .33, Math.sin(an) * .33)); } G.add(win(.12, .22, 0, .75, .35)); return G; },
-      tower: function (a) { var G = new T.Group(); G.add(ground(.75, '#e3e7f7'), cyl(.08, .24, 1.7, W, .08, 10), ball(.16, a.c, 1.9)); G.userData.blink = G.children[2];
-        for (var i = 0; i < 3; i++) { var t = new T.Mesh(new T.TorusGeometry(.26 - i * .05, .02, 8, 32), mat(a.c, { emissive: a.c, emissiveIntensity: .2 })); t.rotation.x = Math.PI / 2; t.position.y = .65 + i * .38; G.add(t); }
-        G.userData.rings = G.children.slice(3); return G; },
-      school: function (a) { var G = new T.Group(); G.add(ground(.95, '#e8eed8'), rbox(1.34, .62, .72, W, .08), roof(1.5, .82, .36, a.c, .7), rbox(.34, .38, .34, W, .86), cone(.25, .3, a.c, 1.24, 4), cyl(.015, .015, .55, D, 1.4, 6), box(.26, .15, .015, '#ff7a59', 1.78, .13, 0));
-        [-.44, -.2, .2, .44].forEach(function (x) { G.add(win(.15, .18, x, .42, .37)); }); G.add(box(.24, .34, .04, D, .08, 0, .37)); return G; },
-      factory: function (a) { var G = new T.Group(); G.add(ground(.85, '#ece6d6'), rbox(1.12, .58, .7, a.c, .08), cyl(.12, .15, 1.1, W, .08, 12, .36, 0), roof(.62, .7, .26, W, .66));
-        var tor = sh(new T.Mesh(new T.TorusGeometry(.2, .07, 8, 12), mat(D))); tor.position.set(-.25, .38, .38); G.add(tor); G.userData.gear = tor; G.add(win(.18, .16, .15, .38, .36)); G.userData.smoke = true; return G; },
-      clock: function (a) { var G = new T.Group(); G.add(ground(.7, '#ebe4f7'), rbox(.56, 1.25, .56, W, .08), cone(.46, .52, a.c, 1.33, 4));
-        var f = sh(new T.Mesh(new T.CylinderGeometry(.21, .21, .04, 28), mat(a.c))); f.rotation.x = Math.PI / 2; f.position.set(0, .98, .3); G.add(f);
-        var hand = box(.03, .17, .02, D); hand.geometry.translate(0, -.0, 0); hand.position.set(0, 1.04, .33); G.add(hand); G.userData.hand = hand; G.add(win(.14, .2, 0, .5, .29)); return G; }
-    };
+    var OB = window.OrbitBuild(T, { mats: mats, rnd: rnd, small: small }), BUILD = OB.BUILD;
+    scene.environment = OB.env(renderer);
     var hits = [], B = {};
     IDS.forEach(function (id, i) {
       var a = APPS[id], G = BUILD[a.kind](a);
       G.position.set(X(a.lon), 0, Z(a.lat)); G.rotation.y = -.35 + (i % 3) * .15; scene.add(G);
       var o = { id: id, a: a, G: G, wins: [], ms: [], hop: 0, born: 0 };
-      G.traverse(function (m) { if (!m.isMesh) return; m.userData.id = id; hits.push(m); if (m.userData.win) o.wins.push(m.material); else if (m.material !== undefined) o.ms.push(m.material); });
-      var pl = new T.PointLight(a.c, 0, 5, 1.6); pl.position.set(0, 1.5, .6); G.add(pl); o.light = pl;
-      var halo = new T.Sprite(new T.SpriteMaterial({ map: glow, color: a.c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); halo.scale.set(3, 3, 1); halo.position.y = 1; G.add(halo); o.halo = halo;
+      G.traverse(function (m) { if (!m.isMesh) return; m.userData.id = id; hits.push(m); if (m.userData.win) o.wins.push(m.userData.facade || m.material); });
+      var pl = new T.PointLight('#ffd9a8', 0, 4, 1.8); pl.position.set(0, .5, 1.1); G.add(pl); o.light = pl;
+      var halo = new T.Sprite(new T.SpriteMaterial({ map: glow, color: a.c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); halo.scale.set(2.6, 2.6, 1); halo.position.y = .3; G.add(halo); o.halo = halo;
       var ring = new T.Mesh(new T.RingGeometry(.9, 1, 64), new T.MeshBasicMaterial({ color: a.c, transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .03; G.add(ring); o.ring = ring;
       if (G.userData.smoke) { o.puffs = []; for (var k = 0; k < 4; k++) { var p = new T.Mesh(new T.SphereGeometry(.09, 10, 8), new T.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .8, roughness: 1 })); p.position.set(.36, 1.2, 0); G.add(p); o.puffs.push(p); } }
       B[id] = o;
     });
     /* c-ID beacon in Tashkent */
-    var hub = new T.Group(); hub.position.set(X(HUB.lon), 0, Z(HUB.lat)); scene.add(hub);
-    hub.add(ground(.7, '#f4e7e0'), cyl(.3, .38, .2, '#ffffff', .08, 24), cyl(.07, .11, 1.3, '#ffffff', .28, 16));
-    var hubBall = ball(.22, '#ff7a59', 1.75); hubBall.material.emissive = new T.Color('#ff7a59'); hub.add(hubBall);
-    var hubRing = new T.Mesh(new T.TorusGeometry(.42, .03, 10, 64), new T.MeshStandardMaterial({ color: '#7fe3ff', emissive: '#7fe3ff', emissiveIntensity: .5 })); hubRing.rotation.x = Math.PI / 2.3; hubRing.position.y = 1.75; hub.add(hubRing);
-    var hubRing2 = hubRing.clone(); hubRing2.scale.setScalar(1.4); hubRing2.rotation.set(Math.PI / 2, .6, 0); hub.add(hubRing2);
-    var card = new T.Mesh(new T.PlaneGeometry(1.6, 1), new T.MeshBasicMaterial({ map: cardTex(), transparent: true, side: T.DoubleSide })); card.position.y = 2.9; hub.add(card);
-    var cardGlow = new T.Sprite(new T.SpriteMaterial({ map: glow, color: '#7fe3ff', transparent: true, opacity: .35, depthWrite: false, blending: T.AdditiveBlending })); cardGlow.scale.set(3.2, 3.2, 1); cardGlow.position.y = 2.9; hub.add(cardGlow);
-    var hubRingG = new T.Mesh(new T.RingGeometry(.9, 1, 64), new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); hubRingG.rotation.x = -Math.PI / 2; hubRingG.position.y = .03; hub.add(hubRingG);
+    var hub = OB.hub(); hub.position.set(X(HUB.lon), 0, Z(HUB.lat)); scene.add(hub);
+    var hubBall = hub.userData.blink;
+    /* the c-ID pass floats above the tower inside two thin orbit rings of light */
+    var ringM = new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: .75, blending: T.AdditiveBlending, depthWrite: false });
+    var hubRing = new T.Mesh(new T.TorusGeometry(1.05, .006, 6, 160), ringM); hubRing.rotation.x = Math.PI / 2.25; hubRing.position.y = 3.35; hub.add(hubRing);
+    var hubRing2 = new T.Mesh(new T.TorusGeometry(1.2, .004, 6, 160), ringM.clone()); hubRing2.material.color.set('#a985ff'); hubRing2.rotation.set(Math.PI / 1.9, .5, 0); hubRing2.position.y = 3.35; hub.add(hubRing2);
+    var card = new T.Mesh(new T.PlaneGeometry(1.6, 1), new T.MeshBasicMaterial({ map: OB.cardTex(), transparent: true, side: T.DoubleSide, toneMapped: false })); card.position.y = 3.35; hub.add(card);
+    /* a moving sheen across the pass */
+    var sheenC = document.createElement('canvas'); sheenC.width = 256; sheenC.height = 16; (function () { var x = sheenC.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.35)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 16); })();
+    var sheenT = new T.CanvasTexture(sheenC); sheenT.wrapS = T.RepeatWrapping; sheenT.repeat.set(.6, 1);
+    var sheen = new T.Mesh(new T.PlaneGeometry(1.5, .9), new T.MeshBasicMaterial({ map: sheenT, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); sheen.position.z = .002; card.add(sheen);
+    var cardGlow = new T.Sprite(new T.SpriteMaterial({ map: glow, color: '#7fe3ff', transparent: true, opacity: .25, depthWrite: false, blending: T.AdditiveBlending })); cardGlow.scale.set(3.4, 2.4, 1); cardGlow.position.y = 3.35; hub.add(cardGlow);
+    /* a beam of light from the tower up to the pass */
+    var beam = new T.Mesh(new T.CylinderGeometry(.02, .09, 0.9, 16, 1, true), new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: .25, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); beam.position.y = 2.65; hub.add(beam);
+    var hubRingG = new T.Mesh(new T.RingGeometry(.9, 1, 64), new T.MeshBasicMaterial({ color: '#7fe3ff', transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })); hubRingG.rotation.x = -Math.PI / 2; hubRingG.position.y = .1; hub.add(hubRingG);
     hub.traverse(function (m) { if (m.isMesh) { m.userData.id = 'hub'; hits.push(m); } });
 
     /* arcs from c-ID to every app, with travelling sparks and paper planes */
     var arcs = [];
+    /* a small 'signed in' badge: the app's colour ring with a check */
+    function badgeTex(c) { var cv2 = document.createElement('canvas'); cv2.width = cv2.height = 128; var x = cv2.getContext('2d');
+      x.fillStyle = 'rgba(10,14,34,.72)'; x.beginPath(); x.arc(64, 64, 52, 0, 7); x.fill(); x.lineWidth = 7; x.strokeStyle = c; x.stroke();
+      x.strokeStyle = '#fff'; x.lineWidth = 10; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(42, 66); x.lineTo(57, 81); x.lineTo(86, 50); x.stroke();
+      var t = new T.CanvasTexture(cv2); t.colorSpace = T.SRGBColorSpace; return t; }
     function plane(c) { var G = new T.Group(), s = new T.Shape(); s.moveTo(0, .16); s.lineTo(.1, -.1); s.lineTo(0, -.04); s.lineTo(-.1, -.1); s.closePath();
       var m = new T.Mesh(new T.ShapeGeometry(s), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; G.add(m); return G; }
     IDS.forEach(function (id, i) {
-      var s = new T.Vector3(hub.position.x, 1.75, hub.position.z), e = B[id].G.position.clone().setY(1.2), mid = s.clone().lerp(e, .5), dist = s.distanceTo(e);
+      var s = new T.Vector3(hub.position.x, 2.4, hub.position.z), e = B[id].G.position.clone().setY((B[id].G.userData.h || 1.6) * .75), mid = s.clone().lerp(e, .5), dist = s.distanceTo(e);
       mid.y = 1.8 + dist * .22;
       var curve = new T.QuadraticBezierCurve3(s, mid, e);
-      var m = new T.MeshBasicMaterial({ color: '#2f8f83', transparent: true, opacity: .3, depthWrite: false });
-      var tube = new T.Mesh(new T.TubeGeometry(curve, 96, .018, 6, false), m); scene.add(tube);
+      var m = new T.MeshBasicMaterial({ color: APPS[id].c, transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending });
+      var tube = new T.Mesh(new T.TubeGeometry(curve, 120, .007, 5, false), m); scene.add(tube);
       var spark = new T.Sprite(new T.SpriteMaterial({ map: glow, color: APPS[id].c, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); spark.scale.set(.5, .5, 1); scene.add(spark);
       var pl = plane('#ffffff'); pl.scale.setScalar(1.6); pl.visible = false; scene.add(pl);
-      arcs.push({ id: id, curve: curve, m: m, spark: spark, pl: pl, off: i / IDS.length, len: dist });
+      var spark2 = spark.clone(); spark2.material = spark.material.clone(); scene.add(spark2);
+      var badge = new T.Sprite(new T.SpriteMaterial({ map: badgeTex(APPS[id].c), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); badge.scale.set(.36, .36, 1); badge.position.copy(B[id].G.position).setY((B[id].G.userData.h || 1.6) + .55); scene.add(badge);
+      arcs.push({ id: id, curve: curve, m: m, spark: spark, spark2: spark2, badge: badge, pl: pl, off: i / IDS.length, len: dist });
     });
 
     /* ---------- camera keys from the steps ---------- */
@@ -259,8 +243,8 @@
       var s = KEYS[Math.max(0, Math.min(KEYS.length - 1, i))], k = s.k, a = APPS[k], o;
       var aspect = VW / Math.max(1, VH);
       var over = aspect > 1.5 ? 35 : aspect > 1.1 ? 40 : 50;
-      if (a) o = { x: X(a.lon), z: Z(a.lat), d: 7.6, yaw: (IDS.indexOf(k) % 2 ? .32 : -.32), e: .74, card: 1, look: .55 };
-      else if (k === 'hub' || k === 'cid1') o = { x: X(HUB.lon), z: Z(HUB.lat), d: k === 'cid1' ? 6.2 : 9.5, yaw: k === 'cid1' ? .45 : -.2, e: k === 'cid1' ? .55 : .82, card: 1, look: k === 'cid1' ? 1.6 : 0 };
+      if (a) { var bh = (B[k] && B[k].G.userData.h) || 1.6; o = { x: X(a.lon), z: Z(a.lat), d: 6.6 + bh * .9, yaw: (IDS.indexOf(k) % 2 ? .32 : -.32), e: .62, card: 1, look: bh * .38 }; }
+      else if (k === 'hub' || k === 'cid1') o = { x: X(HUB.lon), z: Z(HUB.lat), d: k === 'cid1' ? 5.4 : 10.5, yaw: k === 'cid1' ? .3 : -.2, e: k === 'cid1' ? .28 : .66, card: 1, look: k === 'cid1' ? 3.05 : 1.7 };
       else if (k === 'cid2') o = { x: X(HUB.lon) - 2, z: Z(15), d: over * .95, yaw: 0, e: 1.0, card: 1 };
       else if (k === 'cid3') o = { x: X(HUB.lon), z: Z(HUB.lat), d: 14, yaw: -.5, e: .72, card: 1, look: .6 };
       else if (k === 'dusk') o = { x: X(40), z: Z(18), d: over * 1.02, yaw: .12, e: 1.02, card: 1 };
@@ -425,14 +409,14 @@
         o.hop = Math.max(0, o.hop - dt * 1.1);
         var hopY = red ? 0 : Math.sin((1 - o.hop) * Math.PI * 3) * o.hop * .35;
         G.position.y = Math.max(0, hopY) + (act ? Math.sin(t * 2.4) * .04 + .04 : 0);
-        G.scale.setScalar(Math.max(.001, bs) * (act ? 1.12 : 1));
-        o.wins.forEach(function (m) { m.emissiveIntensity = n * 1.8 + (act ? .3 : 0); });
-        o.ms.forEach(function (m) { if (m.emissive) { m.emissive.set(o.a.c); m.emissiveIntensity = n * .14 + (act ? .06 : 0); } });
-        o.light.intensity = n * 3.2 * (act ? 1.6 : 1);
-        o.halo.material.opacity = n * (act ? .55 : .3) + finale * .15;
+        G.scale.setScalar(Math.max(.001, bs) * (act ? 1.05 : 1));
+        o.wins.forEach(function (m) { m.emissiveIntensity = n * 1.6 + (act ? n * .3 : 0); });
+        o.light.intensity = n * 1.6 * (act ? 1.5 : 1);
+        o.halo.material.opacity = n * (act ? .22 : .1) + finale * .06;
+        if (G.userData.flag && !red) G.userData.flag.rotation.y = Math.sin(t * 2.2 + i) * .35;
         var rp = (t * .6 + i * .1) % 1; o.ring.material.opacity = (act ? .7 : 0) * (1 - rp); o.ring.scale.setScalar(.6 + rp * 1.6);
         U.uGI.value[i] = act ? 1 : finale * .5;
-        if (G.userData.blink) { G.userData.blink.material.emissive.set(o.a.c); G.userData.blink.material.emissiveIntensity = (Math.sin(t * 4) > 0 ? 1 : .1); }
+        if (G.userData.blink) G.userData.blink.material.emissiveIntensity = (Math.sin(t * 3 + i) > .6 ? 2.5 : .15);
         if (G.userData.rings) G.userData.rings.forEach(function (r, k) { r.scale.setScalar(1 + .12 * Math.sin(t * 3 - k)); });
         if (G.userData.gear) G.userData.gear.rotation.z = t * 1.4;
         if (G.userData.hand) G.userData.hand.rotation.z = -t * .9;
@@ -440,26 +424,31 @@
       });
       /* hub */
       var hubAct = st.active === 'hub' || st.active.indexOf('cid') === 0;
-      hubRing.rotation.z = t * .8; hubRing2.rotation.z = -t * .5; hubBall.material.emissiveIntensity = .25 + curNight * .7 + (hubAct ? .4 : 0);
-      card.rotation.y = red ? .3 : Math.sin(t * .6) * .5 + .2; card.position.y = 2.9 + Math.sin(t * 1.3) * .08;
-      var cs = st.active === 'cid1' ? 1.25 : hubAct ? 1 : .7; card.scale.lerp(tmpV.set(cs, cs, cs), 1 - Math.exp(-dt * 4)); cardGlow.material.opacity = .2 + (hubAct ? .35 : 0) * (.5 + curNight);
+      hubRing.rotation.z = t * .35; hubRing2.rotation.z = -t * .25; hubBall.material.emissiveIntensity = Math.sin(t * 3) > .6 ? 2.5 : .15;
+      sheenT.offset.x = red ? 0 : (t * .12) % 1; beam.material.opacity = (hubAct || finale ? .35 : .15) * (.7 + .3 * Math.sin(t * 2));
+      card.rotation.y = red ? .3 : Math.sin(t * .45) * .35 + .25; card.position.y = 3.35 + Math.sin(t * 1.1) * .05;
+      var cs = st.active === 'cid1' ? 1.25 : hubAct ? 1 : .7; card.scale.lerp(tmpV.set(cs, cs, cs), 1 - Math.exp(-dt * 4)); cardGlow.material.opacity = .12 + (hubAct ? .2 : 0) * (.5 + curNight);
       var hp = (t * .55) % 1; hubRingG.material.opacity = (hubAct || finale ? .8 : .25) * (1 - hp); hubRingG.scale.setScalar(.6 + hp * 2.2);
       /* arcs */
       c1.copy(cDay).lerp(cNight, curNight);
       arcs.forEach(function (r) {
         var on = st.active === r.id, all = finale || st.active === 'hub';
-        r.m.color.copy(c1); r.m.opacity = .22 + curNight * .25 + (on ? .45 : 0) + (all ? .3 : 0);
+        r.m.opacity = .14 + curNight * .2 + (on ? .5 : 0) + (all ? .35 : 0);
         var speed = all ? .32 : .16, k = red ? .5 : (t * speed / Math.max(.6, r.len / 10) + r.off) % 1;
         r.curve.getPoint(k, r.spark.position); r.spark.scale.setScalar((on || all ? .7 : .4) * (.8 + .2 * Math.sin(t * 6 + r.off * 9)));
         r.spark.material.opacity = .5 + curNight * .5;
-        r.pl.visible = finale && !red;
+        var k2 = red ? .2 : (k + .5) % 1; r.curve.getPoint(k2, r.spark2.position); r.spark2.scale.setScalar(r.spark.scale.x * .7); r.spark2.material.opacity = (on || all ? .8 : 0);
+        /* signed-in badges rise over every building in the c-ID chapter */
+        var bo = r.badge.material.opacity, bt = finale ? 1 : 0; r.badge.material.opacity = bo + (bt - bo) * (1 - Math.exp(-dt * 3));
+        r.badge.position.y = (B[r.id].G.userData.h || 1.6) + .55 + Math.sin(t * 1.6 + r.off * 6) * .04;
+        r.pl.visible = false;
         if (r.pl.visible) { var kp = (t * .18 + r.off) % 1; r.curve.getPoint(kp, r.pl.position); r.curve.getPoint(Math.min(1, kp + .01), tmpV); r.pl.lookAt(tmpV); r.pl.children[0].material.color.set(APPS[r.id].c); }
       });
       renderer.render(scene, cam);
       /* labels follow their buildings */
       tagList.forEach(function (el, i) {
-        var obj = i === 0 ? hub : B[IDS[i - 1]].G, h = i === 0 ? 3.7 : 2.1;
-        tmpV.copy(obj.position); tmpV.y += h * (i === 0 ? card.scale.y : obj.scale.y); tmpV.project(cam);
+        var obj = i === 0 ? hub : B[IDS[i - 1]].G, h = i === 0 ? 4.1 : (obj.userData.h || 1.8) + .35;
+        tmpV.copy(obj.position); tmpV.y += h * (i === 0 ? 1 : obj.scale.y); tmpV.project(cam);
         var onS = tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
         var far = cam.position.y > (wide ? 27 : 31) && !el.classList.contains('on') && i > 0;
         el.style.opacity = onS && !far ? 1 : 0; el.style.pointerEvents = onS && !far ? 'auto' : 'none';

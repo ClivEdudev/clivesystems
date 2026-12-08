@@ -1,6 +1,6 @@
 /* Clive: the whole-site app. Pages load fresh when you're online and fall back to the last copy when you're not.
    Reja, Vaqt, Gap and Clivo keep their own workers (reja/sw.js, vaqt/sw.js, gap/sw.js, clivo/sw.js), so this one leaves their folders alone. */
-var CACHE = 'clive-site-v4';
+var CACHE = 'clive-site-v5';
 var SHELL = ['./', 'index.html', 'ecosystem.html', 'me.html', 'install.html', '404.html', 'site.webmanifest', 'favicon.svg', 'assets/img/icon-192.png'];
 
 self.addEventListener('install', function (e) {
