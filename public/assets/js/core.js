@@ -4,6 +4,8 @@
   var root = document.documentElement;
   var ROOT = root.getAttribute('data-root') || '';
   var KEY = 'clive.settings';
+  /* stylesheets marked data-async load without holding up the first paint */
+  [].forEach.call(document.querySelectorAll('link[data-async]'), function (l) { l.media = 'all'; });
 
   /* ---------- storage ---------- */
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -181,8 +183,9 @@
     $$('[data-open=sheet]').forEach(function (b) { b.addEventListener('click', function () { sheet.classList.add('open'); document.body.style.overflow = 'hidden'; }); });
     $$('[data-close=sheet]').forEach(function (b) { b.addEventListener('click', function () { if (sheet) sheet.classList.remove('open'); document.body.style.overflow = ''; }); });
     var drawer = $('#drawer'), scrim = $('#scrim');
-    function openD() { if (!drawer) return; drawer.classList.add('open'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); var f = drawer.querySelector('button'); if (f) f.focus(); }
-    function closeD() { if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); } if (scrim) scrim.classList.remove('on'); closeK(); }
+    if (drawer && !drawer.classList.contains('open')) drawer.inert = true;
+    function openD() { if (!drawer) return; drawer.classList.add('open'); scrim.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); drawer.inert = false; var f = drawer.querySelector('button'); if (f) f.focus(); }
+    function closeD() { if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); drawer.inert = true; } if (scrim) scrim.classList.remove('on'); closeK(); }
     $$('[data-open=drawer]').forEach(function (b) { b.addEventListener('click', function () { if (sheet) sheet.classList.remove('open'); document.body.style.overflow = ''; openD(); }); });
     $$('[data-close=drawer]').forEach(function (b) { b.addEventListener('click', closeD); });
     if (scrim) scrim.addEventListener('click', closeD);

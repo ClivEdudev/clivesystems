@@ -392,9 +392,13 @@
     var dayFog = new T.Color('#e9dcc4'), nightFog = new T.Color('#0a1030'), c1 = new T.Color(), cDay = new T.Color('#2f8f83'), cNight = new T.Color('#7fe3ff');
     function nightAt(x) { var u = (x + MW / 2) / MW, e = U.uEdge.value; return Math.min(1, Math.max(0, (u - (e - .045)) / .09)); }
     story.classList.add('om-live');
+    var perf = { n: 0, sum: 0, done: false };
     function frame(now) {
       requestAnimationFrame(frame); if (!vis) return;
-      var dt = Math.min(.05, (now - t0) / 1000); t0 = now; var t = now / 1000, red = reduced();
+      var rawDt = (now - t0) / 1000, dt = Math.min(.05, rawDt); t0 = now; var t = now / 1000, red = reduced();
+      /* slow phones: after a short sample, drop to a lighter render so scrolling stays smooth */
+      if (!document.hidden && rawDt < .5) { perf.n++; perf.sum += rawDt; }
+      if (perf.n === 50 && !perf.done) { perf.done = true; if (perf.sum / perf.n > 1 / 38) { renderer.setPixelRatio(1); renderer.shadowMap.type = T.BasicShadowMap; renderer.shadowMap.needsUpdate = true; size(); } }
       pNow += (pGoal - pNow) * (red ? 1 : 1 - Math.exp(-dt * 6)); if (Math.abs(pGoal - pNow) < .0005) pNow = pGoal;
       if (settle > 0) settle = Math.max(0, settle - dt / 1.5);
       var st = camAt(pNow);

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://YOUR-SITE.netlify.app/sitemap.xml
+Disallow: /admin.html
+Sitemap: https://clivesystems.online/sitemap.xml

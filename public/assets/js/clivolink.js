@@ -1,7 +1,7 @@
 /* Clivo link: a small Clivo chat head on every Clive project.
    Tap it to talk about what you are doing in Clivo, share a screenshot, or ask for help.
    A project may also call ClivoLink.share({ text: 'ready-made message' }) to open Clivo with that message filled in.
-   Usage: <script src=".../clivolink.js" data-app="vaqt" data-name="Vaqt" [data-clivo="https://clivesystems.netlify.app/clivo/"]></script>
+   Usage: <script src=".../clivolink.js" data-app="vaqt" data-name="Vaqt" [data-clivo="https://clivesystems.online/clivo/"]></script>
    A project may set window.clivoTopic = function () { return 'what the learner is doing now'; } */
 (function () {
   'use strict';

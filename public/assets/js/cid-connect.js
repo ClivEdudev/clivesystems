@@ -5,7 +5,7 @@
          CID.signIn()  CID.signOut()  CID.load()  CID.save(data)  CID.user  CID.bar()           */
 (function () {
   'use strict';
-  var HUB = 'https://clivesystems.netlify.app';
+  var HUB = 'https://clivesystems.online';
   var API = 'https://clivedu.me/api';
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { HUB = 'http://localhost:8765'; API = 'http://localhost:8787/api'; }
   var app = '', appName = '', KEY = '';
