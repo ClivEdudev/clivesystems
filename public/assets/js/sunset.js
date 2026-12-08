@@ -207,6 +207,7 @@
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) gl = null;
       } else gl = null;
     }
+    if (!gl) scene.classList.add('nogl');
     if (gl) {
       gl.useProgram(prog);
       var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -216,7 +217,7 @@
       gl.uniform1i(U.uFar, 0); gl.uniform1i(U.uMid, 1); gl.uniform1i(U.uNear, 2);
       scene.querySelector('.sun-sky').appendChild(cv);
       scene.classList.add('gl');
-      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); scene.classList.remove('gl'); gl = null; lastW = 0; city(); });
+      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); scene.classList.remove('gl'); scene.classList.add('nogl'); gl = null; lastW = 0; city(); drawStars(); });
       new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis) loop(); }).observe(scene);
     }
     function upload(i, c) {
@@ -329,6 +330,7 @@
       var L = new Float32Array(24); lights.forEach(function (l, i) { L[i * 4] = l[0]; L[i * 4 + 1] = l[1]; L[i * 4 + 2] = l[2]; });
       gl.uniform4fv(U.uL, L); gl.uniform1f(U.uLn, lights.length);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!cv.classList.contains('on')) requestAnimationFrame(function () { cv.classList.add('on'); });
       /* slow phones: render the sky at a lower resolution */
       if (!fr.done && lastT) { var dt = now - lastT; if (dt < 300) { fr.n++; fr.sum += dt; } if (fr.n === 40) { fr.done = true; if (fr.sum / fr.n > 30) { qual = .6; sizeGL(); } } }
       lastT = now;
@@ -337,7 +339,7 @@
     var looping = false;
     function loop() {
       if (looping || !gl) return; looping = true;
-      var tick = function (now) { if (!vis || !gl || document.hidden) { looping = false; return; } draw(now); requestAnimationFrame(tick); };
+      var last = 0, tick = function (now) { if (!vis || !gl || document.hidden) { looping = false; return; } /* about 30 frames a second is plenty for drifting clouds and saves battery */ if (now - last > 31 || running) { last = now; draw(now); } requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden) loop(); });

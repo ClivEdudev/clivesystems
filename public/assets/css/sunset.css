@@ -1,3 +1,10 @@
+/* title fonts, served from this site */
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/instrument-serif-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/instrument-serif-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/instrument-serif-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(../fonts/instrument-serif-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(../fonts/cormorant-garamond-cyrillic-500-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 /* Home hero: one day in Tashkent. Scrolling sets the sun; the city's windows light up like screens and the apps appear on the rooftops (see assets/js/sunset.js). */
 .sun{position:relative;margin-top:-84px}
 .sun-run{height:250vh;position:relative}
@@ -69,16 +76,18 @@
 @media(max-width:700px) and (max-height:700px){.sun-txt{padding-top:80px}.sun-txt .h{font-size:clamp(2.4rem,11vw,3.2rem)}.sun-txt .ctas{margin-top:12px}}
 /* rendered scene (WebGL): a real sky and skyline replace the drawn one */
 .sun-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sun-scene.gl .sun-sky>i,.sun-scene.gl #sun-stars,.sun-scene.gl .sun-disc,.sun-scene.gl .sun-moon,.sun-scene.gl #sun-city{display:none}
-.sun-scene.gl .sun-birds path{stroke:rgba(20,22,40,.55);stroke-width:1.4}
-.sun-scene.gl{color:#fff}
-.sun-scene.gl .sun-day,.sun-scene.gl .sun-day p{color:#fff}
-.sun-scene.gl .sun-day .h i{color:#ffc58a}
-.sun-scene.gl .sun-line .h,.sun-scene.gl .sun-line p{text-shadow:0 1px 2px rgba(0,10,40,.25),0 6px 30px rgba(0,10,40,.35)}
-.sun-scene.gl .sun-time{color:#fff;text-shadow:0 2px 20px rgba(0,10,40,.35)}
-.sun-scene.gl .sun-txt .when,.sun-scene.gl .sun-txt .ctas .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 30px rgba(0,10,40,.18)}
-.sun-scene.gl .sun-txt .when svg{color:#ffd27a}
+.sun-scene:not(.nogl) .sun-sky>i,.sun-scene:not(.nogl) #sun-stars,.sun-scene:not(.nogl) .sun-disc,.sun-scene:not(.nogl) .sun-moon,.sun-scene:not(.nogl) #sun-city{display:none}
+.sun-scene:not(.nogl) .sun-sky{background:linear-gradient(180deg,#1c4b9c 0%,#3f74c2 38%,#86aedc 62%,#4e5f78 62.5%,#3a475c 100%)}
+.sun-gl{opacity:0;transition:opacity .35s ease}.sun-gl.on{opacity:1}
+.sun-scene:not(.nogl) .sun-birds path{stroke:rgba(20,22,40,.55);stroke-width:1.4}
+.sun-scene:not(.nogl){color:#fff}
+.sun-scene:not(.nogl) .sun-day,.sun-scene:not(.nogl) .sun-day p{color:#fff}
+.sun-scene:not(.nogl) .sun-day .h i{color:#ffc58a}
+.sun-scene:not(.nogl) .sun-line .h,.sun-scene:not(.nogl) .sun-line p{text-shadow:0 1px 2px rgba(0,10,40,.25),0 6px 30px rgba(0,10,40,.35)}
+.sun-scene:not(.nogl) .sun-time{color:#fff;text-shadow:0 2px 20px rgba(0,10,40,.35)}
+.sun-scene:not(.nogl) .sun-txt .when,.sun-scene:not(.nogl) .sun-txt .ctas .btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 30px rgba(0,10,40,.18)}
+.sun-scene:not(.nogl) .sun-txt .when svg{color:#ffd27a}
 /* rooftop signs as small glass panels with a coloured light */
-.sun-scene.gl .sun-signs a{background:rgba(14,18,40,.42);border:1px solid color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.25));-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px color-mix(in srgb,var(--c) 40%,transparent),0 6px 18px rgba(0,0,0,.35)}
-.sun-scene.gl .sun-signs a::after{background:linear-gradient(rgba(180,190,220,.55),rgba(40,44,60,.8));width:1.5px}
-.sun-scene.gl .sun-cue,.sun-scene.gl .sun-end{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.sun-scene:not(.nogl) .sun-signs a{background:rgba(14,18,40,.42);border:1px solid color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.25));-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px color-mix(in srgb,var(--c) 40%,transparent),0 6px 18px rgba(0,0,0,.35)}
+.sun-scene:not(.nogl) .sun-signs a::after{background:linear-gradient(rgba(180,190,220,.55),rgba(40,44,60,.8));width:1.5px}
+.sun-scene:not(.nogl) .sun-cue,.sun-scene:not(.nogl) .sun-end{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
