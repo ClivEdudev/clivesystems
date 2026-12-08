@@ -1,0 +1,16 @@
+/* Glass, matching clivesystems.online: soft colour light behind the app, and the bars, cards and sheets
+   above it are frosted panels that let it through. Light and dark come from the app's own colours. */
+:root{--gx-edge:color-mix(in srgb,var(--ink) 12%,transparent);--gx-hi:rgba(255,255,255,.09);--gx-sh:0 18px 44px -22px rgba(0,0,0,.45)}
+html{background:var(--bg)}
+body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
+  background:radial-gradient(42% 36% at 12% 8%,color-mix(in srgb,#e9b44c 30%,transparent),transparent 70%),
+    radial-gradient(38% 34% at 92% 28%,color-mix(in srgb,#7f6bd6 22%,transparent),transparent 70%),
+    radial-gradient(46% 40% at 50% 104%,color-mix(in srgb,#3a8f7a 20%,transparent),transparent 70%);
+  filter:blur(30px)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ body{background-color:transparent!important}
+ :is(.tabs){background:color-mix(in srgb,var(--bg2) 58%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 0 var(--gx-hi)}
+ :is(.card,.side,.mehero,.sheet,.waitc){background:linear-gradient(180deg,var(--gx-hi),transparent 38%),color-mix(in srgb,var(--bg2) 62%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-color:var(--gx-edge)}
+ :is(.gstat,.pstats>div,.statrow>div,.item,.ptask,.crow,.hrow,.menu button){background:color-mix(in srgb,var(--bg2) 55%,transparent)!important}
+}
+@media (prefers-reduced-transparency:reduce){body::before{display:none}:is(.tabs,.card,.side,.mehero,.sheet,.waitc,.gstat,.pstats>div,.statrow>div,.item,.ptask,.crow,.hrow,.menu button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg2)!important}}
