@@ -1,9 +1,17 @@
-# Cloudflare Pages: static site in public/, functions in functions/ (the /api/* endpoints).
+# Cloudflare Workers with static assets: public/ is the site, worker.js answers /api/*.
 # Secrets are not kept here: set SUPABASE_SERVICE_ROLE_KEY (and, if wanted, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
-# CF_TURN_KEY_ID, CF_TURN_API_TOKEN, CLIVE_OWNER_UID) in the Pages project under Settings > Variables and Secrets.
+# CF_TURN_KEY_ID, CF_TURN_API_TOKEN, CLIVE_OWNER_UID) in the Worker under Settings > Variables and Secrets.
 name = "clivesystems"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2025-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
 
 [vars]
 SUPABASE_URL = "https://kskkoarhjujkcxwlhsoo.supabase.co"
@@ -11,6 +19,9 @@ SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 CLIVE_OWNER_CID = "777777777777"
 CID_API = "https://clivedu.me/api"
 
+# no id: Cloudflare creates the namespace on the first deploy and keeps using it
 [[kv_namespaces]]
 binding = "KV"
-id = "59553c47c4af4a1c84d2dfa5cd72f8fb"
+
+[observability]
+enabled = true

@@ -147,16 +147,15 @@ A standalone app at `/reja/` (plain HTML, CSS and JS, no build step).
 - Reminders: browser notifications while Reja is open or installed, plus a `.ics` export with alarms for phone calendars.
 - Data stays in the browser (`localStorage` key `reja.v1`, files in IndexedDB `reja-files`); JSON backup and restore in Settings.
 
-## Hosting: Cloudflare Pages
+## Hosting: Cloudflare Workers
 
-The site moved from Netlify to Cloudflare Pages (December 2026).
+The site moved from Netlify to Cloudflare (December 2026), as a Worker with static assets, built from this repo on every push.
 
-- Static files: `public/` (set as the build output directory; no build command).
-- API: `functions/api/*` are Pages Functions (`/api/site`, `/api/admin/*`, `/api/clivo/*`, `/api/sync`, `/api/contact`).
-  They keep their data in one KV namespace bound as `KV` (see `wrangler.toml`), with prefixes `admin:`, `sync:`, `rl:`, `contact:`.
-- `wrangler.toml` holds the public settings. Secrets go in the Pages project under Settings > Variables and Secrets:
-  `SUPABASE_SERVICE_ROLE_KEY` (needed for Clivo sign-in), and optionally `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
-  (contact form messages to Telegram), `CF_TURN_KEY_ID` + `CF_TURN_API_TOKEN` (Clivo call relays), `CLIVE_OWNER_UID`.
-- Headers and redirects: `public/_headers`, `public/_redirects`. Pages serves `about.html` at `/about`.
-- Local run: `npx wrangler pages dev public --kv KV`.
+- `wrangler.toml`: `public/` is served as static assets (with `public/_headers` and `public/_redirects`); `worker.js` answers `/api/*`.
+- The endpoint code is in `functions/api/*` (`/api/site`, `/api/admin/*`, `/api/clivo/*`, `/api/sync`, `/api/contact`), kept in one
+  KV namespace bound as `KV` (created automatically on the first deploy), with prefixes `admin:`, `sync:`, `rl:`, `contact:`.
+- Secrets go in the Worker under Settings > Variables and Secrets: `SUPABASE_SERVICE_ROLE_KEY` (needed for Clivo sign-in),
+  and optionally `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, `CF_TURN_KEY_ID` + `CF_TURN_API_TOKEN`, `CLIVE_OWNER_UID`.
+- Pages are served without `.html` (`/about.html` redirects to `/about`).
+- Local run: `npx wrangler dev`.
 - `netlify.toml` and `netlify/functions/` are the old Netlify setup, kept only until the move is finished.
