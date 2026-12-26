@@ -1,0 +1,16 @@
+# Cloudflare Pages: static site in public/, functions in functions/ (the /api/* endpoints).
+# Secrets are not kept here: set SUPABASE_SERVICE_ROLE_KEY (and, if wanted, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
+# CF_TURN_KEY_ID, CF_TURN_API_TOKEN, CLIVE_OWNER_UID) in the Pages project under Settings > Variables and Secrets.
+name = "clivesystems"
+pages_build_output_dir = "public"
+compatibility_date = "2025-12-01"
+
+[vars]
+SUPABASE_URL = "https://kskkoarhjujkcxwlhsoo.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtza2tvYXJoanVqa2N4d2xoc29vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDAwNzQsImV4cCI6MjExMTgxNjA3NH0.IETp4ugDd-ze-GnAsS9Sh040wFH0ZqsTH-xW1qDej5w"
+CLIVE_OWNER_CID = "777777777777"
+CID_API = "https://clivedu.me/api"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "59553c47c4af4a1c84d2dfa5cd72f8fb"

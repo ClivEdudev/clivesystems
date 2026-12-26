@@ -1,7 +1,7 @@
 /* Clive: the whole-site app. Pages load fresh when you're online and fall back to the last copy when you're not.
    Reja, Vaqt, Gap and Clivo keep their own workers (reja/sw.js, vaqt/sw.js, gap/sw.js, clivo/sw.js), so this one leaves their folders alone. */
-var CACHE = 'clive-site-v6';
-var SHELL = ['./', 'index.html', 'ecosystem.html', 'me.html', 'install.html', '404.html', 'site.webmanifest', 'favicon.svg', 'assets/img/icon-192.png'];
+var CACHE = 'clive-site-v7';
+var SHELL = ['./', 'ecosystem', 'me', 'install', '404', 'site.webmanifest', 'favicon.svg', 'assets/img/icon-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL).catch(function () {}); }).then(function () { return self.skipWaiting(); }));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', function (e) {
       if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match(BASE + 'index.html'); }).then(function (hit) { return hit || caches.match(BASE); });
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match(BASE); }).then(function (hit) { return hit || caches.match(BASE); });
     }));
     return;
   }
