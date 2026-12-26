@@ -158,4 +158,3 @@ The site moved from Netlify to Cloudflare (December 2026), as a Worker with stat
   and optionally `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, `CF_TURN_KEY_ID` + `CF_TURN_API_TOKEN`, `CLIVE_OWNER_UID`.
 - Pages are served without `.html` (`/about.html` redirects to `/about`).
 - Local run: `npx wrangler dev`.
-- `netlify.toml` and `netlify/functions/` are the old Netlify setup, kept only until the move is finished.
