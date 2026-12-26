@@ -5,6 +5,8 @@ name = "clivesystems"
 main = "worker.js"
 compatibility_date = "2025-12-01"
 workers_dev = true
+# keep variables added in the dashboard when the repo deploys (secrets are always kept)
+keep_vars = true
 
 [assets]
 directory = "./public"
